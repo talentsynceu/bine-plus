@@ -199,12 +199,15 @@ footer{background:#fff;border-top:1px solid var(--line)}
 .legal-links {padding:16px clamp(16px,3vw,32px);gap:12px 22px;color:var(--mute);font-size:.9rem}
 .legal-links small {font-size:inherit;margin-right:auto}
 
-.footer-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:32px;padding:28px clamp(16px,3vw,32px)}
+.footer-columns {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:32px;padding:28px clamp(16px,3vw,32px)}
 .company-links {display:grid;justify-items:start;gap:10px}
 .company-links h2 {font-size:1.2rem;margin:0 0 8px}
 .company-links a {color:var(--mute);text-decoration:none}
 .company-links a:hover,.company-links a:focus-visible {color:var(--actd);text-decoration:underline}
 @media(max-width:600px){.footer-columns{grid-template-columns:1fr}}
+
+.quiz-brand {color:var(--ink);white-space:nowrap}
+.quiz-brand .raised-plus {color:var(--brand)}
 </style>
 </head>
 <body>
@@ -219,6 +222,14 @@ footer{background:#fff;border-top:1px solid var(--line)}
   <a id="companyNews" href="https://felicia.md/news/">Noutăți</a>
   <a id="companyCareers" href="https://felicia.md/cariere/">Cariere</a>
   <a href="https://felicia.md/felicia-eco/">Felicia Eco</a>
+ </nav>
+ <nav class="company-links" aria-labelledby="infoTitle">
+  <h2 id="infoTitle">Informații</h2>
+  <a id="infoStores" href="https://felicia.md/contacts/stores/">Farmacii</a>
+  <a id="infoCookies" href="https://felicia.md/cookies-policy/">Politica cookie</a>
+  <a id="infoContacts" href="https://felicia.md/contact-us/">Contacte</a>
+  <a id="infoCard" href="https://felicia.md/regulament-card-frumos/">Regulament Card Frumos</a>
+  <a id="infoOptics" href="https://felicia.md/adrese-optici.php">Adrese Optici</a>
  </nav>
  <div class="contact-block">
   <h2 id="contactTitle">Contacte</h2>
@@ -477,6 +488,12 @@ function titleText(){
  searchInput.placeholder=tr('Caută după denumire, ingredient sau cod…','Название, ингредиент или код товара…');
  const l=document.getElementById('switchLang');l.textContent=tr('RU','RO');l.lang=tr('ru','ro');l.setAttribute('aria-label',tr('Переключить на русский','Schimbă în română'));
  const end=document.getElementById('endVisit');end.textContent=tr('Încheie sesiunea','Завершить');end.hidden=!visit&&!state.quiz&&!state.profile;
+ document.getElementById('infoTitle').textContent=tr('Informații','Информация');
+ document.getElementById('infoStores').textContent=tr('Farmacii','Аптеки');
+ document.getElementById('infoCookies').textContent=tr('Politica cookie','Политика файлов cookie');
+ document.getElementById('infoContacts').textContent=tr('Contacte','Контакты');
+ document.getElementById('infoCard').textContent=tr('Regulament Card Frumos','Правила программы Card Frumos');
+ document.getElementById('infoOptics').textContent=tr('Adrese Optici','Адреса салонов оптики');
  document.getElementById('companyTitle').textContent=tr('Companie','Компания');
  document.getElementById('companyAbout').textContent=tr('Despre companie','О компании');
  document.getElementById('companyNews').textContent=tr('Noutăți','Новости');
@@ -490,7 +507,7 @@ function titleText(){
 function bar(mode){
  const b=document.querySelector('.bar');b.hidden=mode!=='browse';
  document.body.classList.toggle('qmode',mode==='quiz'||mode==='counter');
- b.querySelector('a').innerHTML='<span>'+tr('Ce e BINE<span class="raised-plus">+</span> pentru tine?','Что подойдёт вам?')+'</span>';
+ b.querySelector('a').innerHTML='<span>'+tr('Ce e <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> pentru tine?','Что подойдёт вам?')+'</span>';
  document.getElementById('barq').textContent=tr('Nu știi ce să alegi?','Нужна помощь с выбором?');
 }
 const backButton=()=>'<button class="btn" data-back>'+tr('Înapoi','Назад')+'</button>';
@@ -539,7 +556,7 @@ window.addEventListener('resize',()=>{
 });
 function home(){
  bar('browse');
- app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 6 întrebări','Анкета · 6 вопросов')+'</small><h1>'+tr('Ce e BINE<span class="raised-plus">+</span> pentru tine?','Что подойдёт вам?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.')+'</p></span><span class="go">'+tr('Începe','Начать')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
+ app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 6 întrebări','Анкета · 6 вопросов')+'</small><h1>'+tr('Ce e <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> pentru tine?','Что подойдёт вам?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.')+'</p></span><span class="go">'+tr('Începe','Начать')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
  const list=inShelf(c[0]);if(!list.length)return '';
  return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все')+' '+list.length+'</a></div><div class="home-shelf" role="region" tabindex="0" aria-label="'+esc(categoryName(c))+'">'+list.map(card).join('')+'</div><div class="shelf-nav" hidden><button type="button" aria-label="'+tr('Produsele precedente','Предыдущие товары')+'">‹</button><span aria-hidden="true"><i></i></span><button type="button" aria-label="'+tr('Produsele următoare','Следующие товары')+'">›</button></div></section>';}).join('');
  for(const shelf of app.querySelectorAll('.home-shelf'))enableShelfNavigation(shelf);
