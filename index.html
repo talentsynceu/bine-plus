@@ -299,7 +299,15 @@ const subRu = {
  'Sănătate urinară':'Мочевыводящие пути','Echilibru hormonal & Vitamine femei':'Гормональный баланс и витамины для женщин','Prostată & Vitalitate bărbați':'Простата и мужское здоровье','Sarcină & Alăptare':'Беременность и грудное вскармливание','Menopauză':'Менопауза','Păr, Piele & Unghii':'Волосы, кожа и ногти','Control greutate':'Контроль веса','Detox':'Детокс'
 };
 function subName(p) { return p.c===7 ? tr(...kidGroups[p.ks]) : tr(p.s,subRu[p.s] || p.s); }
+const extraCategory = new Map([
+ ['Vitamina C & Zinc','vitamine'], ['Oase & Calciu','vitamine'],
+ ['Energie & Tonus','vitamine'], ['Sarcină & Alăptare','vitamine'],
+ ['Prostată & Vitalitate bărbați','vitamine'], ['Magneziu','somn']
+]);
 function inCategory(p, slug) {
+  return inPrimaryCategory(p,slug) || extraCategory.get(p.s)===slug;
+}
+function inPrimaryCategory(p, slug) {
   if (slug==='urinar') return p.c===5 && p.g==='A';
   if (slug==='femei' || slug==='barbati') return p.c===5 && (p.g==='A' || p.g===(slug==='femei'?'F':'M'));
   if (slug==='circulatie') return p.c===4 && p.s==='Circulație & Venotonice';
@@ -321,11 +329,12 @@ function availableCats(profile=state.profile) {
 function categoryOf(p, preferred=state.origin) {
   if (catBySlug[preferred] && inCategory(p,preferred)) return catBySlug[preferred];
   if (p.c===5 && p.g==='A' && !state.profile) return urinary;
-  return availableCats().find(c=>inCategory(p,c[0])) || categories.find(c=>inCategory(p,c[0])) || urinary;
+  return availableCats().find(c=>inPrimaryCategory(p,c[0])) || categories.find(c=>inPrimaryCategory(p,c[0])) || urinary;
 }
 function inShelf(slug, profile=state.profile) {
   const list=products.filter(p=>eligible(p,profile) && inCategory(p,slug));
   if (slug==='femei' || slug==='barbati') list.sort((a,b)=>Number(a.g==='A')-Number(b.g==='A'));
+  if (slug==='vitamine' || slug==='somn') list.sort((a,b)=>Number(inPrimaryCategory(b,slug))-Number(inPrimaryCategory(a,slug)));
   return list;
 }
 const typeRu = {'Supliment alimentar':'Пищевая добавка','Dispozitiv medical – prin farmacist':'Медицинское изделие','Produs de uz extern':'Средство для наружного применения','Produs cosmetic de uz extern':'Косметическое средство для наружного применения','Aliment cu destinație medicală specială – prin farmacist':'Продукт для специального медицинского питания'};
@@ -672,7 +681,7 @@ function resultsView(q){
  const category=groups.find(g=>g.id===q.resultCategory);
  const subs=category?resultSubgroups(category):null;
  const products=subs?.get(q.resultSub);
- const total=groups.reduce((sum,g)=>sum+g.list.length,0);
+ const total=new Set(groups.flatMap(g=>g.list.map(p=>p.id))).size;
  const title=products?subName(products[0]):category?tr('Alege subcategoria','Выберите подкатегорию'):tr('Alege categoria','Выберите категорию');
  const backLabel=products?tr('Înapoi la subcategorii','Назад к подкатегориям'):tr('Înapoi la categorii','Назад к категориям');
  const tile=(key,name,count)=>'<button class="result-choice" data-result-choice="'+esc(key)+'"><b>'+esc(name)+'</b><span>'+quantity(count)+'</span></button>';
