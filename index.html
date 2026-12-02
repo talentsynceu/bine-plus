@@ -178,7 +178,7 @@ footer{background:#fff;border-top:1px solid var(--line)}
 .bd .expected-result {padding:8px 10px;border-radius:10px;font-size:1rem;line-height:1.4}
 .box.expected-result p {color:inherit;font-weight:700}
 
-.contact-block {padding:28px clamp(16px,3vw,32px);display:grid;justify-items:start;gap:9px}
+.contact-block {display:grid;justify-items:start;gap:9px}
 .contact-block h2,.contact-block p {margin:0}
 .contact-block h2 {font-size:1.2rem}
 .contact-block address {font-style:normal}
@@ -198,6 +198,13 @@ footer{background:#fff;border-top:1px solid var(--line)}
 .legal-line {border-top:1px solid var(--line)}
 .legal-links {padding:16px clamp(16px,3vw,32px);gap:12px 22px;color:var(--mute);font-size:.9rem}
 .legal-links small {font-size:inherit;margin-right:auto}
+
+.footer-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:32px;padding:28px clamp(16px,3vw,32px)}
+.company-links {display:grid;justify-items:start;gap:10px}
+.company-links h2 {font-size:1.2rem;margin:0 0 8px}
+.company-links a {color:var(--mute);text-decoration:none}
+.company-links a:hover,.company-links a:focus-visible {color:var(--actd);text-decoration:underline}
+@media(max-width:600px){.footer-columns{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -205,7 +212,15 @@ footer{background:#fff;border-top:1px solid var(--line)}
 <main id="app" class="wrap" aria-live="polite"></main>
 <div class="bar" hidden><div class="wrap"><span id="barq"></span><a class="btn pri" data-start href="#chestionar"></a></div></div>
 <footer id="contacte">
- <div class="wrap contact-block">
+ <div class="wrap footer-columns">
+ <nav class="company-links" aria-labelledby="companyTitle">
+  <h2 id="companyTitle">Companie</h2>
+  <a id="companyAbout" href="https://felicia.md/company/">Despre companie</a>
+  <a id="companyNews" href="https://felicia.md/news/">Noutăți</a>
+  <a id="companyCareers" href="https://felicia.md/cariere/">Cariere</a>
+  <a href="https://felicia.md/felicia-eco/">Felicia Eco</a>
+ </nav>
+ <div class="contact-block">
   <h2 id="contactTitle">Contacte</h2>
   <a class="contact-phone" href="tel:+37322323333">022 323 333</a>
   <a href="mailto:magazin@felicia.md">magazin@felicia.md</a>
@@ -217,6 +232,7 @@ footer{background:#fff;border-top:1px solid var(--line)}
    <a href="https://www.youtube.com/channel/UCrINJdQh1CTQX52qjxpHZSQ" aria-label="YouTube" title="YouTube"><span class="yt">▶</span></a>
    <a href="viber://pa?chatURI=farmaciafelicia" aria-label="Viber" title="Viber"><span class="vb">☎</span></a>
   </nav>
+ </div>
  </div>
  <div class="legal-line"><div class="wrap legal-links"><small>© 2026 felicia.md Farmacii-Sanatate-Frumusete</small><a class="statsLink" href="#statistica"></a><a id="privacyLink" href="https://felicia.md/include/licenses_detail.php">Confidențialitate</a></div></div>
 </footer>
@@ -461,6 +477,10 @@ function titleText(){
  searchInput.placeholder=tr('Caută după denumire, ingredient sau cod…','Название, ингредиент или код товара…');
  const l=document.getElementById('switchLang');l.textContent=tr('RU','RO');l.lang=tr('ru','ro');l.setAttribute('aria-label',tr('Переключить на русский','Schimbă în română'));
  const end=document.getElementById('endVisit');end.textContent=tr('Încheie sesiunea','Завершить');end.hidden=!visit&&!state.quiz&&!state.profile;
+ document.getElementById('companyTitle').textContent=tr('Companie','Компания');
+ document.getElementById('companyAbout').textContent=tr('Despre companie','О компании');
+ document.getElementById('companyNews').textContent=tr('Noutăți','Новости');
+ document.getElementById('companyCareers').textContent=tr('Cariere','Карьера');
  document.getElementById('contactTitle').textContent=tr('Contacte','Контакты');
  document.getElementById('contactAddress').textContent=tr('Chișinău, str. Milescu Spătaru 36','Кишинёв, ул. Милеску Спэтару, 36');
  document.getElementById('socialTitle').textContent=tr('Suntem pe rețelele sociale','Мы в социальных сетях');
