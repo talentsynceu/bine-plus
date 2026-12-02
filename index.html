@@ -141,6 +141,23 @@ footer{background:#fff;border-top:1px solid var(--line)}
 
 .article-code{margin:20px 0;color:var(--mute)}
 .article-code small{font-size:13px}
+
+.home-shelf {
+ display:grid;
+ grid-auto-flow:column;
+ grid-auto-columns:calc((100% - 36px) / 3);
+ gap:18px;
+ overflow-x:auto;
+ scroll-snap-type:x proximity;
+ padding-bottom:6px;
+}
+.home-shelf > .pc {min-width:0;scroll-snap-align:start}
+@media (max-width:900px) {
+ .home-shelf {grid-auto-columns:45%}
+}
+@media (max-width:600px) {
+ .home-shelf {grid-auto-columns:80%;gap:12px}
+}
 </style>
 </head>
 <body>
@@ -417,7 +434,7 @@ function home(){
  bar('browse');
  app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 4 întrebări','Анкета · 4 вопроса')+'</small><h1>'+tr('Ce e bine+ pentru tine?','Что подойдёт вам?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.')+'</p></span><span class="go">'+tr('Începe','Начать')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
  const list=inShelf(c[0]);if(!list.length)return '';
- return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все')+' '+list.length+'</a></div><div class="grid g3">'+list.slice(0,3).map(card).join('')+'</div></section>';}).join('');
+ return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все')+' '+list.length+'</a></div><div class="home-shelf" role="region" tabindex="0" aria-label="'+esc(categoryName(c))+'">'+list.map(card).join('')+'</div></section>';}).join('');
 }
 function grouped(items,key){
  const groups=new Map();for(const p of items){const k=key(p);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);}return groups;
@@ -458,8 +475,8 @@ function product(p){
    app.innerHTML+=box(tr('Rezultat așteptat','Ожидаемый результат'),benefit)+(r.comp.length?'<section class="box"><h2>'+tr('Compoziție','Состав')+'</h2>'+r.comp.map(([i,d,e])=>'<div class="comp"><b>'+esc(i)+'</b><b>'+esc(d)+'</b><span>'+esc(e)+'</span></div>').join('')+'</section>':'')+'<div class="two">'+box(tr('Mod de administrare','Способ применения'),r.adm)+box(tr('Atenționări','Предупреждения'),r.at,'warn')+'</div>';
  }
  if(sch.length)app.innerHTML+='<section class="sec"><h2>'+tr('Asocieri validate de farmacist','Сочетания, проверенные фармацевтом')+'</h2><div class="grid">'+sch.map(card).join('')+'</div></section>';
- if(same.length)app.innerHTML+='<section class="sec"><h2>'+tr('Din aceeași categorie','Из той же категории')+'</h2><div class="grid">'+same.map(card).join('')+'</div></section>';
  app.innerHTML+='<p class="article-code"><small>'+tr('Articol','Артикул')+' '+esc(p.id)+'</small></p>';
+ if(same.length)app.innerHTML+='<section class="sec"><h2>'+tr('Din aceeași categorie','Из той же категории')+'</h2><div class="grid">'+same.map(card).join('')+'</div></section>';
 }
 function counter(p){
  bar('counter');if(privateProduct(p))return unavailable();
