@@ -38,7 +38,7 @@ main{padding:28px 32px 48px;display:flex;flex-direction:column;gap:36px}
 .btn.pri{background:var(--act);border-color:var(--act);color:#fff}
 .btn.soft{background:var(--tint);border-color:var(--tint);color:var(--actd)}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--act);color:#fff;border-radius:16px;padding:32px;text-decoration:none}
-.hero small{font-size:16px;font-weight:700}.hero h2{font-size:40px;font-weight:800;margin:8px 0}.hero p{margin:0;font-size:18px;max-width:560px}
+.hero small{font-size:16px;font-weight:700}.hero h2{font-size:40px;font-weight:800;margin:8px 0}.hero p{margin:12px 0 0;font-size:18px;max-width:560px}
 .hero .go{flex:none;background:#fff;color:var(--actd);font-weight:800;font-size:19px;height:64px;padding:0 28px;border-radius:12px;display:inline-flex;align-items:center}
 .sec{display:flex;flex-direction:column;gap:16px}
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -69,7 +69,7 @@ main{padding:28px 32px 48px;display:flex;flex-direction:column;gap:36px}
 .subtiles .tile.on{background:var(--act)}
 .bar{position:sticky;bottom:0;z-index:15;background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px 20px}
-.bar span{font-size:18px;color:var(--ink2)}
+.bar .wrap > span{font-size:18px;color:var(--ink2)}
 body.qmode .bar,body.nobar .bar{display:none}
 /* product page */
 .ptop{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px}
@@ -133,7 +133,7 @@ footer{background:#fff;border-top:1px solid var(--line)}
 .fbot{display:flex;justify-content:space-between;gap:16px;padding:18px 32px 24px;border-top:1px solid var(--line2);font-size:14px;color:var(--mute)}.fbot a{color:var(--mute)}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:36px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 @media(max-width:820px){.tiles,.subtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ptop{grid-template-columns:minmax(0,1fr)}.pimg{height:300px}.two,.sch,.sum{grid-template-columns:minmax(0,1fr)}.grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.fcols{grid-template-columns:repeat(2,minmax(0,1fr))}.q{padding:28px 20px}.qt{font-size:34px}.next{min-width:0;flex:1}.hero{flex-direction:column;align-items:flex-start}}
-@media(max-width:600px){.top .wrap{flex-wrap:wrap;padding:12px 16px}.search{flex-basis:100%}main{padding:20px 16px 40px}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:140px}.comp{grid-template-columns:minmax(0,1fr) auto}.comp span{grid-column:1/-1}.res{flex-direction:column;align-items:flex-start}.bar .wrap{padding:12px 16px}.bar span{display:none}}
+@media(max-width:600px){.top .wrap{flex-wrap:wrap;padding:12px 16px}.search{flex-basis:100%}main{padding:20px 16px 40px}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:140px}.comp{grid-template-columns:minmax(0,1fr) auto}.comp span{grid-column:1/-1}.res{flex-direction:column;align-items:flex-start}.bar .wrap{padding:12px 16px}.bar .wrap > span{display:none}}
 @media(prefers-reduced-motion:no-preference){.pc,.tile,.opt{transition:border-color .15s,transform .15s}.pc:active,.tile:active,.opt:active{transform:scale(.98)}}
 
 [hidden]{display:none!important}.top .wrap{gap:14px;padding:12px 26px}.toolbar{display:flex;gap:8px;margin-left:auto;align-items:center}.langbtn,.exitbtn{min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px;font-weight:700;cursor:pointer;color:var(--actd)}.langbtn{min-width:48px}.foot{display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px;padding:25px 32px}.foot a{color:var(--ink2)}.statsLink{margin-left:auto}.cards-home{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}.tile{min-height:98px;justify-content:center;gap:6px}.tile b{font-size:18px}.hint{color:var(--mute);margin:0}.price-block{display:flex;flex-direction:column;gap:4px}.sku{font-weight:700;overflow-wrap:anywhere}.pinfo .btn{align-self:flex-start}.ref-card{max-width:760px;width:100%;border:1px solid var(--line);border-radius:22px;padding:26px;background:white;display:grid;gap:15px;margin:10px auto}.ref-card img{height:200px;max-width:100%;object-fit:contain;justify-self:center}.ref-card h1{font-size:32px}.ref-number{font-size:32px;font-weight:800;letter-spacing:.04em}.qnav{margin-top:14px;flex-wrap:wrap}.opt{min-height:130px}.q{display:flex;flex-direction:column;gap:22px;padding:8px 0}.opt i{display:none}.q h1{font-size:clamp(26px,4vw,42px)}.qbox{gap:13px}.age-select{padding:12px 18px;border:1.5px solid var(--line);border-radius:12px;font:inherit;width:min(100%,420px);min-height:54px;background:#fff}.q .next{min-width:150px;height:64px}.chip[aria-pressed=true],.langbtn[aria-pressed=true]{background:var(--act);color:#fff}.chip,.tile,.selb,.btn{touch-action:manipulation}.tile,.opt,.selb{text-align:center}.stage{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar{box-shadow:0 -3px 12px #1736380b}.search span:last-child{font-size:27px;color:var(--actd)}.pimg img{object-fit:contain}.safepanel{border-left:4px solid var(--act);background:var(--tint);padding:14px 18px;border-radius:9px;margin:0}.ref-group{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.admin{display:flex;flex-wrap:wrap;align-items:end;gap:16px}.admin label{display:grid;gap:4px;font-size:15px}.admin input,.admin select{padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;min-height:48px}.stats-table{border-collapse:collapse;width:100%;font-size:15px}.stats-table td,.stats-table th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.foot b{color:var(--actd)}.qmode .search{display:none}.stockname{margin:0;font-size:16px;color:var(--ink2)}.results-nav{display:flex;gap:8px;flex-wrap:wrap}.results-nav .chip{height:auto;line-height:1.3;padding:8px 13px}.btnwrap{display:flex;flex-wrap:wrap;gap:10px}.pc .bd small{color:var(--mute)}.q .selb{height:60px;padding:6px 12px}.brand:focus-visible,.btn:focus-visible,button:focus-visible{outline:3px solid var(--actd)}.qmedia{display:flex;gap:12px;flex-wrap:wrap}
@@ -430,7 +430,7 @@ function titleText(){
 function bar(mode){
  const b=document.querySelector('.bar');b.hidden=mode!=='browse';
  document.body.classList.toggle('qmode',mode==='quiz'||mode==='counter');
- b.querySelector('a').innerHTML=tr('Ce e BINE<span class="raised-plus">+</span> pentru tine?','Что подойдёт вам?');
+ b.querySelector('a').innerHTML='<span>'+tr('Ce e BINE<span class="raised-plus">+</span> pentru tine?','Что подойдёт вам?')+'</span>';
  document.getElementById('barq').textContent=tr('Nu știi ce să alegi?','Нужна помощь с выбором?');
 }
 const backButton=()=>'<button class="btn" data-back>'+tr('Înapoi','Назад')+'</button>';
@@ -479,7 +479,7 @@ window.addEventListener('resize',()=>{
 });
 function home(){
  bar('browse');
- app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 4 întrebări','Анкета · 4 вопроса')+'</small><h1>'+tr('Ce e BINE<span class="raised-plus">+</span> pentru tine?','Что подойдёт вам?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.')+'</p></span><span class="go">'+tr('Începe','Начать')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
+ app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 6 întrebări','Анкета · 6 вопросов')+'</small><h1>'+tr('Ce e BINE<span class="raised-plus">+</span> pentru tine?','Что подойдёт вам?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.')+'</p></span><span class="go">'+tr('Începe','Начать')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
  const list=inShelf(c[0]);if(!list.length)return '';
  return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все')+' '+list.length+'</a></div><div class="home-shelf" role="region" tabindex="0" aria-label="'+esc(categoryName(c))+'">'+list.map(card).join('')+'</div><div class="shelf-nav" hidden><button type="button" aria-label="'+tr('Produsele precedente','Предыдущие товары')+'">‹</button><span aria-hidden="true"><i></i></span><button type="button" aria-label="'+tr('Produsele următoare','Следующие товары')+'">›</button></div></section>';}).join('');
  for(const shelf of app.querySelectorAll('.home-shelf'))enableShelfNavigation(shelf);
