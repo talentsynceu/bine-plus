@@ -165,6 +165,14 @@ footer{background:#fff;border-top:1px solid var(--line)}
 .shelf-nav button:disabled {color:var(--mute);opacity:.45;cursor:default}
 .shelf-nav span {position:relative;width:90px;height:5px;border-radius:4px;background:var(--line);overflow:hidden}
 .shelf-nav i {position:absolute;height:100%;border-radius:inherit;background:var(--act)}
+
+.result-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.result-choice {min-height:clamp(110px,15vh,170px);padding:20px;border:1px solid var(--line);border-radius:16px;background:white;color:var(--ink);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.result-choice b {font-size:clamp(19px,2vw,27px);line-height:1.2}
+.result-choice span {color:var(--mute)}
+.result-choice:hover,.result-choice:focus-visible {border-color:var(--act);background:var(--tint)}
+@media(min-width:1100px){.result-choices {grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.result-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.result-choice {padding:14px}}
 </style>
 </head>
 <body>
@@ -566,31 +574,32 @@ function pharmacistView(q){
  app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту')+'</h1><p class="farmtxt">'+tr('Arătați acest rezumat farmacistului pentru a continua alegerea produsului.','Покажите эти ответы фармацевту, чтобы вместе подобрать товар.')+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ')+'</button><button class="btn pri" data-end>'+tr('Încheie sesiunea','Завершить сеанс')+'</button></div></section>';
 }
 function resultGroups(profile){
- const groups=[];
- if(profile.who==='kid'){
-   for(let i=0;i<kidGroups.length;i++){
-     const list=inShelf('copii',profile).filter(p=>p.ks===i);
-     if(list.length)groups.push({id:'kid'+i,n:tr(...kidGroups[i]),list});
-   }
- }
- const cats=availableCats(profile).filter(c=>c[0]!=='copii');
- for(const c of cats){
-   const list=inShelf(c[0],profile);if(list.length)groups.push({id:c[0],n:categoryName(c),list});
- }
- return groups;
+ return availableCats(profile).map(c=>({
+   id:c[0], n:categoryName(c), list:inShelf(c[0],profile)
+ })).filter(group=>group.list.length);
+}
+function resultSubgroups(group){
+ const items=grouped(group.list,p=>group.id==='copii'?String(p.ks):p.s);
+ if(group.id==='copii')return new Map([...items].sort(([a],[b])=>Number(a)-Number(b)));
+ return items;
 }
 function resultsView(q){
- bar('none');const groups=resultGroups(state.profile);
- const allKid=groups.filter(g=>g.id.startsWith('kid')).flatMap(g=>g.list);
- const total=groups.reduce((a,g)=>a+g.list.length,0);
- const focus=state.selected;
- const chips=[['',tr('Toate','Все'),total],...(allKid.length?[['copii',categoryName(catBySlug.copii),allKid.length]]:[]),...groups.map(g=>[g.id,g.n,g.list.length])];
- app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(total)+'</span></div><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы')+'</button></section><section class="sec"><h2>'+tr('Alege categoria','Выберите категорию')+'</h2><div class="results-nav">'+chips.map(([id,n,count])=>'<button class="chip" aria-pressed="'+((focus||'')===id)+'" data-result="'+id+'">'+esc(n)+' · '+count+'</button>').join('')+'</div></section>';
- const filtered=groups.filter(g=>!focus||focus===g.id||focus==='copii'&&g.id.startsWith('kid'));
- for(const g of filtered){
-   const open=state.expanded.has(g.id)||focus===g.id;
-   app.innerHTML+='<section class="sec"><div class="sechead"><h2>'+esc(g.n)+' <span>· '+quantity(g.list.length)+'</span></h2>'+(g.list.length>4&&focus!==g.id?'<button class="btn soft" aria-expanded="'+open+'" data-expand="'+g.id+'">'+(open?tr('Arată mai puține','Свернуть'):tr('Arată toate','Показать все')+' '+g.list.length)+'</button>':'')+'</div><div class="grid">'+(open?g.list:g.list.slice(0,4)).map(card).join('')+'</div></section>';
+ bar('none');
+ const groups=resultGroups(state.profile);
+ const category=groups.find(g=>g.id===q.resultCategory);
+ const subs=category?resultSubgroups(category):null;
+ const products=subs?.get(q.resultSub);
+ const total=groups.reduce((sum,g)=>sum+g.list.length,0);
+ const title=products?subName(products[0]):category?tr('Alege subcategoria','Выберите подкатегорию'):tr('Alege categoria','Выберите категорию');
+ const backLabel=products?tr('Înapoi la subcategorii','Назад к подкатегориям'):tr('Înapoi la categorii','Назад к категориям');
+ const tile=(key,name,count)=>'<button class="result-choice" data-result-choice="'+esc(key)+'"><b>'+esc(name)+'</b><span>'+quantity(count)+'</span></button>';
+ let content;
+ if(products)content='<div class="grid">'+products.map(card).join('')+'</div>';
+ else{
+   const tiles=category?[...subs].map(([key,list])=>tile(key,subName(list[0]),list.length)):groups.map(g=>tile(g.id,g.n,g.list.length));
+   content='<div class="result-choices">'+tiles.join('')+'</div>';
  }
+ app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(total)+'</span></div><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы')+'</button></section><section class="sec">'+(category?'<div class="ref-group"><button class="btn" data-result-back>'+backLabel+'</button><span>'+esc(category.n)+'</span></div>':'')+'<h2>'+esc(title)+'</h2>'+content+'</section>';
 }
 function advance(action){
  const q=state.quiz;if(!q)return;
@@ -611,9 +620,7 @@ function advance(action){
    const i=questions.indexOf(q.step);q.step=i===3?'results':questions[i+1];
    if(q.step==='results'){
      state.profile={who:q.who,gender:q.gender,months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null};
-     const groups=resultGroups(state.profile);
-     const origin=q.origin;
-     state.selected=groups.some(g=>g.id===origin)||origin==='copii'&&groups.some(g=>g.id.startsWith('kid'))?origin:null;
+     q.resultCategory=null;q.resultSub=null;
      if(!q.finished){tick('finished');q.finished=true;}tick('pages','rezultate');
    }
  }
@@ -706,8 +713,15 @@ document.addEventListener('click',e=>{
    if(q.unit!==el.dataset.unit){q.unit=el.dataset.unit;q.age=null;}quizView();return;
  }
  if(el.hasAttribute('data-sub')){state.sub[state.origin]=el.dataset.sub;category(catBySlug[state.origin]);return;}
- if(el.hasAttribute('data-result')){state.selected=el.dataset.result||null;state.expanded.clear();resultsView(state.quiz);return;}
- if(el.hasAttribute('data-expand')){const k=el.dataset.expand;if(state.expanded.has(k))state.expanded.delete(k);else state.expanded.add(k);resultsView(state.quiz);return;}
+ if(el.hasAttribute('data-result-choice')||el.hasAttribute('data-result-back')){
+   const q=state.quiz;
+   if(el.hasAttribute('data-result-back')){
+     if(q.resultSub!=null)q.resultSub=null;
+     else q.resultCategory=null;
+   }else if(q.resultCategory)q.resultSub=el.dataset.resultChoice;
+   else q.resultCategory=el.dataset.resultChoice;
+   resultsView(q);window.scrollTo(0,0);return;
+ }
  if(el.hasAttribute('data-days')){state.days=Number(el.dataset.days);stats();return;}
  if(el.hasAttribute('data-branch')){
    const input=document.getElementById('branch');
