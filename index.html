@@ -158,6 +158,13 @@ footer{background:#fff;border-top:1px solid var(--line)}
 @media (max-width:600px) {
  .home-shelf {grid-auto-columns:80%;gap:12px}
 }
+
+.shelf-nav {display:flex;align-items:center;align-self:center;gap:12px}
+.shelf-nav[hidden] {display:none}
+.shelf-nav button {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:white;color:var(--actd);font:600 28px/1 sans-serif;cursor:pointer}
+.shelf-nav button:disabled {color:var(--mute);opacity:.45;cursor:default}
+.shelf-nav span {position:relative;width:90px;height:5px;border-radius:4px;background:var(--line);overflow:hidden}
+.shelf-nav i {position:absolute;height:100%;border-radius:inherit;background:var(--act)}
 </style>
 </head>
 <body>
@@ -430,11 +437,40 @@ function card(p){
  return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><small>'+tr('Rezultat așteptat','Ожидаемый результат')+' · '+esc(result)+'</small>'+(volume?'<span>'+esc(volume)+'</span>':'')+'<span class="pr">'+esc(money(p))+'</span></div></a>';
 }
 function tile(c){const list=inShelf(c[0]);return list.length?'<a class="tile" href="#categorie-'+c[0]+'"><b>'+esc(categoryName(c))+'</b><span>'+quantity(list.length)+'</span></a>':'';}
+function enableShelfNavigation(shelf){
+ const nav=shelf.nextElementSibling;
+ const [prev,next]=nav.querySelectorAll('button');
+ const track=nav.querySelector('i');
+ function update(){
+   const end=shelf.scrollWidth-shelf.clientWidth;
+   nav.hidden=end<=1;
+   prev.disabled=shelf.scrollLeft<=1;
+   next.disabled=shelf.scrollLeft>=end-1;
+   if(end>1){
+     track.style.width=(100*shelf.clientWidth/shelf.scrollWidth)+'%';
+     track.style.left=(100*shelf.scrollLeft/shelf.scrollWidth)+'%';
+   }
+ }
+ function move(direction){
+   const step=shelf.children[1].offsetLeft-shelf.children[0].offsetLeft;
+   const cards=Math.max(1,Math.floor((shelf.clientWidth+1)/step));
+   shelf.scrollBy({left:direction*cards*step,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+ prev.onclick=()=>move(-1);
+ next.onclick=()=>move(1);
+ shelf.addEventListener('scroll',update,{passive:true});
+ update();
+
+}
+window.addEventListener('resize',()=>{
+ for(const shelf of app.querySelectorAll('.home-shelf'))shelf.dispatchEvent(new Event('scroll'));
+});
 function home(){
  bar('browse');
  app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 4 întrebări','Анкета · 4 вопроса')+'</small><h1>'+tr('Ce e bine+ pentru tine?','Что подойдёт вам?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.')+'</p></span><span class="go">'+tr('Începe','Начать')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
  const list=inShelf(c[0]);if(!list.length)return '';
- return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все')+' '+list.length+'</a></div><div class="home-shelf" role="region" tabindex="0" aria-label="'+esc(categoryName(c))+'">'+list.map(card).join('')+'</div></section>';}).join('');
+ return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все')+' '+list.length+'</a></div><div class="home-shelf" role="region" tabindex="0" aria-label="'+esc(categoryName(c))+'">'+list.map(card).join('')+'</div><div class="shelf-nav" hidden><button type="button" aria-label="'+tr('Produsele precedente','Предыдущие товары')+'">‹</button><span aria-hidden="true"><i></i></span><button type="button" aria-label="'+tr('Produsele următoare','Следующие товары')+'">›</button></div></section>';}).join('');
+ for(const shelf of app.querySelectorAll('.home-shelf'))enableShelfNavigation(shelf);
 }
 function grouped(items,key){
  const groups=new Map();for(const p of items){const k=key(p);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);}return groups;
