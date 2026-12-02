@@ -407,7 +407,7 @@ function card(p){
  const alt=nameOf(p), source=img(p), volume=cardVolume(p);
  const result=(record(p).rez||'').replace(/^(?:Rezultat așteptat|Ожидаемый результат)\s*:\s*/i,'').trim()
    || tr('Nespecificat în catalog','Не указан в каталоге');
- return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><small>'+tr('Rezultat așteptat','Ожидаемый результат')+' · '+esc(result)+'</small>'+(volume?'<span>'+esc(volume)+'</span>':'')+'</div></a>';
+ return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><small>'+tr('Rezultat așteptat','Ожидаемый результат')+' · '+esc(result)+'</small>'+(volume?'<span>'+esc(volume)+'</span>':'')+'<span class="pr">'+esc(money(p))+'</span></div></a>';
 }
 function tile(c){const list=inShelf(c[0]);return list.length?'<a class="tile" href="#categorie-'+c[0]+'"><b>'+esc(categoryName(c))+'</b><span>'+quantity(list.length)+'</span></a>':'';}
 function home(){
