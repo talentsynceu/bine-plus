@@ -480,8 +480,8 @@ function category(c){
  const groups=grouped(all,subkey);
  if(kids){const sorted=[...groups].sort(([a],[b])=>+a-+b);groups.clear();for(const [k,v] of sorted)groups.set(k,v);}
  const sel=groups.has(state.sub[c[0]])?state.sub[c[0]]:'';
- const choice=(key,label,n)=>'<button class="'+(kids?'tile':'chip')+(sel===key?' on':'')+'" data-sub="'+esc(key)+'" aria-pressed="'+(sel===key)+'">'+(kids?'<b>'+esc(label)+'</b><span>'+quantity(n)+'</span>':esc(label)+' · '+n)+'</button>';
- app.innerHTML='<div class="ref-group"><a class="btn" href="#acasa">'+tr('Toate categoriile','Все категории')+'</a></div><section class="box sec"><h1>'+esc(categoryName(c))+'</h1><p class="hint">'+quantity(all.length)+'</p><div class="'+(kids?'subtiles':'chips')+'">'+choice('',tr('Toate produsele','Все товары'),all.length)+[...groups].map(([k,l])=>choice(k,subName(l[0]),l.length)).join('')+'</div></section>'+[...groups].filter(([k])=>!sel||sel===k).map(([,l])=>'<section class="sec"><h2>'+esc(subName(l[0]))+'</h2><div class="grid'+(kids?' g5':'')+'">'+l.map(card).join('')+'</div></section>').join('');
+ const choice=(key,label,n)=>'<button class="chip'+(sel===key?' on':'')+'" data-sub="'+esc(key)+'" aria-pressed="'+(sel===key)+'">'+esc(label)+' · '+n+'</button>';
+ app.innerHTML='<div class="ref-group"><a class="btn" href="#acasa">'+tr('Toate categoriile','Все категории')+'</a></div><section class="box sec"><h1>'+esc(categoryName(c))+'</h1><p class="hint">'+quantity(all.length)+'</p><div class="chips">'+choice('',tr('Toate produsele','Все товары'),all.length)+[...groups].map(([k,l])=>choice(k,subName(l[0]),l.length)).join('')+'</div></section>'+[...groups].filter(([k])=>!sel||sel===k).map(([,l])=>'<section class="sec"><h2>'+esc(subName(l[0]))+'</h2><div class="grid'+(kids?' g5':'')+'">'+l.map(card).join('')+'</div></section>').join('');
 }
 function legacyCategories(){
  bar('browse');app.innerHTML='<h1>'+tr('Alege categoria','Выберите категорию')+'</h1><div class="tiles">'+['femei','barbati'].map(slug=>catBySlug[slug]).filter(c=>availableCats().includes(c)).map(tile).join('')+'</div>';
