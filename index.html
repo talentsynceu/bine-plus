@@ -395,9 +395,19 @@ function bar(mode){
  document.getElementById('barq').textContent=tr('Nu știi ce să alegi?','Нужна помощь с выбором?');
 }
 const backButton=()=>'<button class="btn" data-back>'+tr('Înapoi','Назад')+'</button>';
+function cardVolume(p){
+ const label=data.sku[p.id].label;
+ if(/\b(?:gel|crem[aă]|balsam)\b/iu.test(label))return '';
+ const match=label.match(/(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*ml\b/i);
+ if(!match)return '';
+ const count=match[1] || label.match(/\bN\s*(\d+)\b/i)?.[1];
+ return (Number(count)>1?count+' × ':'')+match[2].replace('.',',')+tr(' ml',' мл');
+}
 function card(p){
- const alt=nameOf(p), source=img(p);
- return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><small>'+esc(p.pack||'')+'</small><span class="pr">'+esc(money(p))+'</span></div></a>';
+ const alt=nameOf(p), source=img(p), volume=cardVolume(p);
+ const result=(record(p).rez||'').replace(/^(?:Rezultat așteptat|Ожидаемый результат)\s*:\s*/i,'').trim()
+   || tr('Nespecificat în catalog','Не указан в каталоге');
+ return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><small>'+tr('Rezultat așteptat','Ожидаемый результат')+' · '+esc(result)+'</small>'+(volume?'<span>'+esc(volume)+'</span>':'')+'</div></a>';
 }
 function tile(c){const list=inShelf(c[0]);return list.length?'<a class="tile" href="#categorie-'+c[0]+'"><b>'+esc(categoryName(c))+'</b><span>'+quantity(list.length)+'</span></a>':'';}
 function home(){
