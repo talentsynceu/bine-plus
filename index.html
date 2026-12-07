@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#187F88">
+<script id="scroll-policy">try{history.scrollRestoration='manual';}catch{}</script>
 <title>BINE+ Felicia</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <style>
@@ -17,7 +18,7 @@
 html{scroll-padding-top:100px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Nunito Sans','Segoe UI',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.mont{font-family:Montserrat,sans-serif;margin:0;line-height:1.12;text-wrap:balance}
-a{color:var(--act)}
+a{color:var(--actd)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto}
@@ -208,6 +209,8 @@ footer{background:#fff;border-top:1px solid var(--line)}
 
 .quiz-brand {color:var(--ink);white-space:nowrap}
 .quiz-brand .raised-plus {color:var(--brand)}
+.bar .quiz-brand {font-size:19px;font-weight:800}
+.sechead h1 {max-width:100%;overflow-wrap:anywhere}
 
 footer[hidden] {display:none}
 
@@ -357,6 +360,7 @@ const extraCategory = new Map([
  ['Prostată & Vitalitate bărbați','vitamine'], ['Magneziu','somn']
 ]);
 function inCategory(p, slug) {
+  if(!Object.hasOwn(catBySlug,slug))return false;
   return inPrimaryCategory(p,slug) || extraCategory.get(p.s)===slug;
 }
 function inPrimaryCategory(p, slug) {
@@ -379,7 +383,7 @@ function availableCats(profile=state.profile) {
   return categories.filter(c=>!['femei','barbati'].includes(c[0])).concat([urinary]);
 }
 function categoryOf(p, preferred=state.origin) {
-  if (catBySlug[preferred] && inCategory(p,preferred)) return catBySlug[preferred];
+  if (Object.hasOwn(catBySlug,preferred) && inCategory(p,preferred)) return catBySlug[preferred];
   if (p.c===5 && p.g==='A' && !state.profile) return urinary;
   return availableCats().find(c=>inPrimaryCategory(p,c[0])) || categories.find(c=>inPrimaryCategory(p,c[0])) || urinary;
 }
@@ -615,6 +619,10 @@ function exportStats(){
  const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='BINE-Plus-statistica.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+function focusHeading(){
+ const heading=app.querySelector('h1');
+ if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+}
 function titleText(){
  document.documentElement.lang=state.lang;
  document.getElementById('brand').setAttribute('aria-label',tr('BINE+ Felicia, pagina principală','BINE+ Felicia, главная','BINE+ Felicia, home'));
@@ -695,7 +703,7 @@ window.addEventListener('resize',()=>{
 });
 function home(){
  bar('browse');
- app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 6 întrebări','Анкета · 6 вопросов','Questionnaire · 6 questions')+'</small><h1>'+tr('Ce e <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> pentru tine?','Что подойдёт вам?','Which <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> product is right for you?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.','Answer a few questions to explore products for you.')+'</p></span><span class="go">'+tr('Începe','Начать','Start')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории','Categories')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
+ app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 4 pași','Анкета · 4 шага','Questionnaire · 4 steps')+'</small><h1>'+tr('Ce e <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> pentru tine?','Что подойдёт вам?','Which <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> product is right for you?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.','Answer a few questions to explore products for you.')+'</p></span><span class="go">'+tr('Începe','Начать','Start')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории','Categories')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
  const list=inShelf(c[0]);if(!list.length)return '';
  return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все','View all')+' '+list.length+'</a></div><div class="home-shelf" role="region" tabindex="0" aria-label="'+esc(categoryName(c))+'">'+list.map(card).join('')+'</div><div class="shelf-nav" hidden><button type="button" aria-label="'+tr('Produsele precedente','Предыдущие товары','Previous products')+'">‹</button><span aria-hidden="true"><i></i></span><button type="button" aria-label="'+tr('Produsele următoare','Следующие товары','Next products')+'">›</button></div></section>';}).join('');
  for(const shelf of app.querySelectorAll('.home-shelf'))enableShelfNavigation(shelf);
@@ -791,7 +799,7 @@ function quizView(){
  }else{
    controls='<div class="opts">'+opt('yes',tr('Da','Да','Yes'),q.answers[q.step]==='yes',tr('Vă îndrumăm la farmacist','Обратитесь к фармацевту','We’ll direct you to a pharmacist'))+opt('no',tr('Nu','Нет','No'),q.answers[q.step]==='no',index===3?tr('Vedeți produsele','Посмотреть товары','See products'):tr('Mergem mai departe','Дальше','Go to the next question'))+'</div>';
  }
- app.innerHTML='<section class="q"><div class="stage"><strong>'+tr('Întrebarea','Вопрос','Question')+' '+(index+1)+tr(' din 4',' из 4',' of 4')+'</strong><a href="#acasa" data-exit>'+tr('Ieși','Выйти','Exit')+'</a></div><div class="prog">'+questions.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div><h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+'<button class="next" data-qa="next" '+((index===0?completeIdentity(q):q.answers[q.step])?'':'disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div></section>';
+ app.innerHTML='<section class="q"><div class="stage"><strong>'+tr('Pasul','Шаг','Step')+' '+(index+1)+tr(' din 4',' из 4',' of 4')+'</strong><a href="#acasa" data-exit>'+tr('Ieși','Выйти','Exit')+'</a></div><div class="prog">'+questions.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div><h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+'<button class="next" data-qa="next" '+((index===0?completeIdentity(q):q.answers[q.step])?'':'disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div></section>';
 }
 function pharmacistView(q){
  const kind={allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства','Other supplements or medicines')};
@@ -849,7 +857,10 @@ function advance(action){
      if(!q.finished){tick('finished');q.finished=true;}tick('pages','rezultate');
    }
  }
- quizView();titleText();window.scrollTo(0,0);
+ quizView();titleText();
+ if(['kid','adult','M','F'].includes(action))app.querySelector('[data-qa="'+action+'"]').focus({preventScroll:true});
+ else focusHeading();
+ window.scrollTo(0,0);
 }
 
 let epoch=randomKey(), searchTimer=null, current='', depth=0;
@@ -884,7 +895,7 @@ function render(log=false){
    state.origin=null;
    home();
  }else if(page==='categorie-femei-barbati'){state.origin=null;legacyCategories();}
- else if(page.startsWith('categorie-') && catBySlug[page.slice(10)]){
+ else if(page.startsWith('categorie-') && Object.hasOwn(catBySlug,page.slice(10))){
    const slug=page.slice(10);state.origin=slug;category(catBySlug[slug]);if(log)tick('pages',slug);
  }else if(page.startsWith('produs-')){
    const p=byId.get(page.slice(7));product(p);
@@ -903,6 +914,7 @@ function render(log=false){
  else{unavailable();}
  if(log && page==='acasa' && visit)tick('pages','acasa');
  titleText();
+ if(log && document.activeElement!==searchInput)focusHeading();
 }
 function historyNav(){
  if(history.state?.bp && history.state.bp!==epoch){endCustomer();return;}
@@ -966,9 +978,13 @@ document.addEventListener('click',e=>{
  if(el.hasAttribute('data-qa')){advance(el.dataset.qa);return;}
  if(el.hasAttribute('data-unit')){
    const q=state.quiz;if(!q)return;
-   if(q.unit!==el.dataset.unit){q.unit=el.dataset.unit;q.age=null;}quizView();return;
+   if(q.unit!==el.dataset.unit){q.unit=el.dataset.unit;q.age=null;}quizView();
+   app.querySelector('[data-unit="'+q.unit+'"]').focus({preventScroll:true});return;
  }
- if(el.hasAttribute('data-sub')){state.sub[state.origin]=el.dataset.sub;category(catBySlug[state.origin]);return;}
+ if(el.hasAttribute('data-sub')){
+   state.sub[state.origin]=el.dataset.sub;category(catBySlug[state.origin]);
+   [...app.querySelectorAll('[data-sub]')].find(b=>b.dataset.sub===el.dataset.sub)?.focus({preventScroll:true});return;
+ }
  if(el.hasAttribute('data-result-choice')||el.hasAttribute('data-result-back')){
    const q=state.quiz;
    if(el.hasAttribute('data-result-back')){
@@ -976,7 +992,7 @@ document.addEventListener('click',e=>{
      else q.resultCategory=null;
    }else if(q.resultCategory)q.resultSub=el.dataset.resultChoice;
    else q.resultCategory=el.dataset.resultChoice;
-   resultsView(q);window.scrollTo(0,0);return;
+   resultsView(q);focusHeading();window.scrollTo(0,0);return;
  }
  if(el.hasAttribute('data-days')){state.days=Number(el.dataset.days);stats();return;}
  if(el.hasAttribute('data-branch')){
@@ -999,6 +1015,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden && lastTou
 window.addEventListener('pageshow',event=>{if(event.persisted)endCustomer();});
 current=routeName();try{history.replaceState({bp:epoch,depth:0},'');}catch{}
 if(current==='cautare')nav('acasa',{replace:true});else render(current!=='acasa');
+window.scrollTo(0,0);
 touch();
 document.getElementById('contacte').hidden=false;
 </script>
