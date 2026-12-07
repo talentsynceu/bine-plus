@@ -411,50 +411,116 @@ function related(p) {
   return products.filter(q=>q.id!==p.id && eligible(q,state.profile) && q.c===p.c && (p.c===7 ? q.ks===p.ks : q.s===p.s)).slice(0,4);
 }
 const STOP=new Set(['de','la','cu','si','pentru','din','the','for','of','and','by','sau','in','для','от','и','с','по','на']);
-const canon={iron:'fier',calcium:'calciu',sleep:'somn',liver:'ficat',immunity:'imunitate',energy:'energie',colds:'raceala',stress:'stres',витамин:'vitamina',витамины:'vitamina',витамина:'vitamina',vitamin:'vitamina',vit:'vitamina',vitamine:'vitamina',vitamins:'vitamina',д:'d',д3:'d3',д2:'d2',б12:'b12',б6:'b6',с:'c',ц:'c',магний:'magneziu',магния:'magneziu',магнезий:'magneziu',magnesium:'magneziu',цинк:'zinc',цинка:'zinc',железо:'fier',железа:'fier',омега:'omega',кальций:'calciu',кальция:'calciu',сон:'somn',иммунитет:'imunitate',пищеварение:'digestie',простуда:'raceala',энергия:'energie',стресс:'stres',колики:'colici',педиакид:'pediakid',педиакід:'pediakid',бален:'balen',аланин:'alanin',алинан:'alinan',гербион:'herbion',квикс:'quixx',маркоcепт:'markosept',маркосепт:'markosept',изомар:'isomar',эубиотик:'eubiotic',пиколинат:'picolinat'};
+const canon={iron:'fier',calcium:'calciu',sleep:'somn',liver:'ficat',immunity:'imunitate',energy:'energie',colds:'raceala',stress:'stres',витамин:'vitamina',витамины:'vitamina',витамина:'vitamina',витамином:'vitamina',витаминов:'vitamina',витаминами:'vitamina',vitamin:'vitamina',vit:'vitamina',vitamine:'vitamina',vitamins:'vitamina',д:'d',д3:'d3',д2:'d2',б12:'b12',б6:'b6',с:'c',ц:'c',магнием:'magneziu',цинком:'zinc',кальцием:'calciu',железом:'fier',магний:'magneziu',магния:'magneziu',магнезий:'magneziu',magnesium:'magneziu',цинк:'zinc',цинка:'zinc',железо:'fier',железа:'fier',омега:'omega',кальций:'calciu',кальция:'calciu',сон:'somn',иммунитет:'imunitate',пищеварение:'digestie',простуда:'raceala',энергия:'energie',стресс:'stres',колики:'colici',педиакид:'pediakid',педиакід:'pediakid',бален:'balen',аланин:'alanin',алинан:'alinan',гербион:'herbion',квикс:'quixx',маркоcепт:'markosept',маркосепт:'markosept',изомар:'isomar',эубиотик:'eubiotic',пиколинат:'picolinat'};
+function canonical(word) {
+  return Object.hasOwn(canon,word) ? canon[word] : word;
+}
+function searchWords(value) {
+  const text=String(value ?? '').toLowerCase().replace(/ё/g,'е')
+    .normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1').normalize('NFC')
+    .replace(/(^|[^\p{L}\d])(omega|омега)(?=\d)/gu,'$1$2 ')
+    .replace(/(^|[^\p{L}\d])(vit(?:amin[ase]?)?|вит(?:амин[аы]?)?)(?=[bcdekбвсдек](?:\d{1,2})?(?![\p{L}\d]))/gu,'$1$2 ')
+    .replace(/(^|[^\p{L}\d])([dд])[\s‐‑–—-]*([23])(?![\p{L}\d])/gu,'$1d$3')
+    .replace(/(^|[^\p{L}\d])[bбв][\s‐‑–—-]*(12|[1235679])(?![\p{L}\d])/gu,'$1b$2')
+    .replace(/(^|[^\p{L}\d])[kк][\s‐‑–—-]*([12])(?![\p{L}\d])/gu,'$1k$2');
+  const matches=Array.from(text.matchAll(/[\p{L}\d]+/gu));
+  // Russian "с" usually means "with". Keep it as vitamin C in a vitamin list.
+  let inVitaminList=false;
+  return matches.filter(({0:word,index},i)=>{
+    if(word==='с' && matches.length>1){
+      const previous=matches[i-1];
+      const separator=previous ? text.slice(previous.index+previous[0].length,index) : '';
+      const inList=inVitaminList && (canonical(previous[0])==='vitamina' || previous[0]==='и' || /[,/&+;]/.test(separator));
+      if(!inList || /(?:ом|ем|ами|ями)$/u.test(matches[i+1]?.[0] || ''))return false;
+    }
+    if(canonical(word)==='vitamina')inVitaminList=true;
+    else if(!/^(?:[abcdekабвсекдц]\d{0,2}|and|и|si)$/u.test(word))inVitaminList=false;
+    return true;
+  }).map(match=>match[0]);
+}
 function tokens(value) {
-  const words=String(value||'').toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/\p{M}/gu,'').replace(/\b(?:vit\.?\s*)?(?:d|д)\s*[-–]\s*([23])\b/gi,' d$1 ').match(/[\p{L}\d]+/gu)||[];
-  return words.map(w=>canon[w]||w).filter(w=>!STOP.has(w));
+  return searchWords(value).map(canonical).filter(word=>!STOP.has(word));
 }
 function searchFields(p) {
   const ru=data.ru[p.id], en=data.en[p.id];
-  return [tokens([p.n,ru.n,en.n,data.sku[p.id].label].join(' ')),
-    tokens([...p.comp,...ru.comp,...en.comp].map(row=>row[0]).join(' ')),
-    tokens([p.s,subRu[p.s],subEn[p.s],p.la,ru.la,en.la,p.c===7?kidGroups[p.ks].join(' '):''].join(' '))];
+  const names=[p.n,ru.n,en.n,data.sku[p.id].label];
+  const ingredients=[...p.comp,...ru.comp,...en.comp].map(row=>row[0]);
+  const descriptions=[p.s,subRu[p.s],subEn[p.s],p.la,ru.la,en.la];
+  if(p.c===7)descriptions.push(...kidGroups[p.ks]);
+  const vitaminD=new Set();
+  let vitaminC=false;
+  const fullNames=new Set();
+  const fields=[names,ingredients,descriptions].map((labels,field)=>{
+    const vocabulary=new Set();
+    for(const label of labels){
+      const words=searchWords(label);
+      if(field===0)fullNames.add(words.join(' '));
+      for(const [i,word] of words.entries()){
+        const key=canonical(word);
+        if(STOP.has(key))continue;
+        vocabulary.add(word);
+        vocabulary.add(key);
+        if(field>1)continue;
+        if(key==='c' && (field===1 || (i>0 && canonical(words[i-1])==='vitamina')))vitaminC=true;
+        if(['d','d2','d3'].includes(key))vitaminD.add(key);
+        if(['colecalciferol','cholecalciferol','колекальциферол','холекальциферол'].includes(key))vitaminD.add('d3');
+        if(['ergocalciferol','эргокальциферол'].includes(key))vitaminD.add('d2');
+      }
+    }
+    return Array.from(vocabulary);
+  });
+  return {fields,fullNames,vitaminD,vitaminC};
 }
-const index = new Map(products.map(p=>[p.id,searchFields(p)]));
-function matchWord(word,tok) {
-  if (word===tok) return true;
-  if (word==='d' && ['d2','d3'].includes(tok)) return true;
-  return word.length>=4 && tok.startsWith(word);
-}
+const index=new Map(products.map(p=>[p.id,searchFields(p)]));
 function searchProducts(text,profile=state.profile) {
-  const exact=String(text).trim().match(/^(?:(?:art\.?|код|cod|item(?: code)?|code)\s*)?(\d{5,6})$/i);
-  if(exact){const p=byId.get(exact[1]);return p&&eligible(p,profile)?[p]:[];}
-  const terms=tokens(text);
-  if(!terms.length)return [];
+  const input=String(text ?? '').trim();
+  const code=input.match(/^(?:(?:art(?:icol|ikul)?\.?|cod(?:ul)?(?:\s+(?:de\s+)?articol(?:ului)?)?|item(?:\s+code)?|code|код(?:\s+товара)?|артикул|арт\.?)\s*[:#№.-]?\s*|[#№]\s*)?(\d+)$/iu);
+  if(code){
+    const digits=code[1];
+    const matches=products.filter(p=>p.id.startsWith(digits) && eligible(p,profile));
+    if(input!==digits || digits.length>=5){
+      const exact=matches.find(p=>p.id===digits);
+      return exact?[exact]:matches;
+    }
+  }
+  const words=searchWords(input);
+  if(!words.length)return [];
+  let terms=words.filter(word=>!STOP.has(canonical(word)));
+  if(!terms.length)terms=words;
+  const phrase=words.join(' ');
+  const query=terms.map(word=>({word,key:canonical(word),
+    prefix:!/^\d+$/.test(word) && (word.length>=2 || words.length===1)}));
+  const vitaminD=query.some(t=>t.key==='vitamina') ? query.filter(t=>['d','d2','d3'].includes(t.key)) : [];
+  const onlyVitaminC=query.length===2 && query.some(t=>t.key==='vitamina') && query.some(t=>t.key==='c');
   const results=[];
   for(const p of products){
     if(!eligible(p,profile))continue;
-    const fields=index.get(p.id);
-    if (terms.includes('vitamina') && terms.some(w=>['d','d2','d3'].includes(w))){
-      const d=terms.find(w=>['d','d2','d3'].includes(w)), russian=data.ru[p.id];
-      const labels=[p.n, russian?.n, ...p.comp.map(r=>r[0])];
-      const forms=d==='d'?'d[23]?':d;
-      const labelMatch=new RegExp('(?:^| )(?:vitamina '+forms+'|'+forms+' [0-9]+|colecalciferol|cholecalciferol)(?: |$)');
-      if(!labels.some(s=>labelMatch.test(tokens(s).join(' '))))continue;
+    if(code && p.id.startsWith(code[1])){
+      results.push({p,score:200});
+      continue;
     }
-    const best=terms.map(w=>fields.findIndex(f=>f.some(t=>matchWord(w,t))));
-    if(best.includes(-1))continue;
-    // A one-character vitamin name must match a name or an ingredient, never incidental prose.
-    if(terms.some((w,i)=>w.length===1 && best[i]>1))continue;
-    let score=best.reduce((v,i)=>v+[12,7,2][i],0);
-    const name=fields[0].join(' '), phrase=terms.join(' ');
-    if(name.includes(phrase))score+=10;
-    if(terms.every(w=>fields[0].some(t=>matchWord(w,t))))score+=12;
-    results.push({p,score});
+    const {fields,fullNames,vitaminD:forms,vitaminC}=index.get(p.id);
+    if(onlyVitaminC && !vitaminC)continue;
+    if(vitaminD.some(t=>t.key==='d' ? !forms.size : !forms.has(t.key)))continue;
+    let score=0;
+    for(const term of query){
+      let strength=0;
+      for(let i=0;i<fields.length;i++){
+        if(term.word.length===1 && query.length>1 && i===2)break;
+        const field=fields[i];
+        const exact=field.includes(term.word) || field.includes(term.key);
+        const variant=term.key==='d' && (field.includes('d2') || field.includes('d3'));
+        if(exact || variant || (term.prefix && field.some(t=>t.startsWith(term.word)))){
+          strength=[16,9,3][i]+(exact?2:0);
+          break;
+        }
+      }
+      if(!strength){score=0;break;}
+      score+=strength;
+    }
+    if(score)results.push({p,score:score+(fullNames.has(phrase)?100:0)});
   }
-  return results.sort((a,b)=>b.score-a.score || a.p.p-b.p.p).map(x=>x.p);
+  return results.sort((a,b)=>b.score-a.score || a.p.p-b.p.p).map(r=>r.p);
 }
 
 const VISIT_LIMIT=5*60*1000;
@@ -787,10 +853,19 @@ function advance(action){
 }
 
 let epoch=randomKey(), searchTimer=null, current='', depth=0;
+// Search text stays in memory for Back/Forward during this customer's session.
+const searchQueries=new Map();
+function setSearchQuery(value){
+ state.query=value;
+ if(searchInput.value!==value)searchInput.value=value;
+}
 function nav(page,{reset=false,replace=false}={}){
  if(page===current && !reset){render(false);return;}
  if(current==='cautare'){clearTimeout(searchTimer);if(pendingSearch)commitSearch();}
+ if(reset)searchQueries.clear();
  depth=(reset?0:replace?depth:depth+1);
+ if(page==='cautare')searchQueries.set(depth,state.query);
+ else{searchQueries.delete(depth);setSearchQuery('');}
  const marker={bp:epoch,depth};
  try{
    if(replace||reset)history.replaceState(marker,'','#'+page);
@@ -807,7 +882,6 @@ function render(log=false){
  if(state.quiz?.step==='pharm' && !['chestionar','statistica'].includes(page)){endCustomer();return;}
  if(page==='acasa'){
    state.origin=null;
-   if(document.activeElement!==searchInput){state.query='';searchInput.value='';}
    home();
  }else if(page==='categorie-femei-barbati'){state.origin=null;legacyCategories();}
  else if(page.startsWith('categorie-') && catBySlug[page.slice(10)]){
@@ -832,10 +906,14 @@ function render(log=false){
 }
 function historyNav(){
  if(history.state?.bp && history.state.bp!==epoch){endCustomer();return;}
- const page=routeName();if(page===current)return;
+ const page=routeName();if(page===current && history.state?.depth===depth)return;
+ if(current==='cautare'){clearTimeout(searchTimer);commitSearch();}
  if(page==='chestionar' && !state.quiz && history.state?.bp){nav('acasa',{reset:true});return;}
  if(!history.state?.bp){try{history.replaceState({bp:epoch,depth:depth+1},'');}catch{}}
- depth=history.state?.depth||0;current=page;render(true);window.scrollTo(0,0);
+ depth=history.state?.depth||0;current=page;
+ setSearchQuery(page==='cautare'?searchQueries.get(depth)||'':'');
+ if(page==='cautare'&&!state.query){nav('acasa',{replace:true});return;}
+ render(true);window.scrollTo(0,0);
 }
 window.addEventListener('popstate',historyNav);window.addEventListener('hashchange',historyNav);
 let pendingSearch=false;
@@ -843,10 +921,11 @@ function commitSearch(){if(pendingSearch && state.query.trim()){recordSearch();}
 searchInput.addEventListener('input',()=>{
  touch();beginVisit();state.query=searchInput.value;
  clearTimeout(searchTimer);pendingSearch=state.query.trim().length>=2;
- if(pendingSearch){
+ if(state.query.trim()){
    state.origin=null;
-   if(current!=='cautare')nav('cautare');else render(false);
-   searchTimer=setTimeout(commitSearch,1100);
+   if(current!=='cautare')nav('cautare');
+   else{searchQueries.set(depth,state.query);render(false);window.scrollTo(0,0);}
+   if(pendingSearch)searchTimer=setTimeout(commitSearch,1100);
  }else if(current==='cautare'){pendingSearch=false;nav('acasa',{replace:true});}
 });
 const langMenu=document.getElementById('langMenu');
@@ -919,7 +998,8 @@ for(const event of ['pointerdown','keydown','touchstart','wheel','scroll'])docum
 document.addEventListener('visibilitychange',()=>{if(!document.hidden && lastTouch && Date.now()-lastTouch>=VISIT_LIMIT)endCustomer();});
 window.addEventListener('pageshow',event=>{if(event.persisted)endCustomer();});
 current=routeName();try{history.replaceState({bp:epoch,depth:0},'');}catch{}
-render(current!=='acasa');touch();
+if(current==='cautare')nav('acasa',{replace:true});else render(current!=='acasa');
+touch();
 document.getElementById('contacte').hidden=false;
 </script>
 </body></html>
