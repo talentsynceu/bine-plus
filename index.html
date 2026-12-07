@@ -273,7 +273,7 @@ const categories = [
  ['copii','Copii & Bebeluși','Дети и малыши',7],
  ['vitamine','Vitamine & Minerale','Витамины и минералы',1],
  ['imunitate','Imunitate & Răceală','Иммунитет и простуда',0],
- ['femei','Femei','Женщины',5],['barbati','Bărbați','Мужчины',5],
+ ['femei','Pentru femei','Для женщин',5],['barbati','Pentru bărbați','Для мужчин',5],
  ['digestie','Digestie & Ficat','Пищеварение и печень',2],
  ['somn','Somn, Stres & Energie','Сон, стресс и энергия',3],
  ['articulatii','Articulații & Oase','Суставы и кости',4],
@@ -468,7 +468,7 @@ function statRows(){
 }
 const metrics={
  starts:['Chestionare începute','Начато анкет'],finished:['Chestionare cu rezultate','Анкет с результатами'],
- referrals:['Trimiteri la farmacist','Направлений к фармацевту'],handoffs:['Afișări la tejghea','Показов карточки фармацевту']
+ referrals:['Trimiteri la farmacist','Направлений к фармацевту'],handoffs:['Afișări la tejghea','Показов экрана эксперту']
 };
 function total(rows,field){return rows.reduce((v,r)=>v+(r[field]||0),0);}
 function tally(rows,field){const out=new Map();for(const r of rows)for(const [k,v] of Object.entries(r[field]||{}))out.set(k,(out.get(k)||0)+v);return [...out].sort((a,b)=>b[1]-a[1]);}
@@ -590,7 +590,7 @@ function searchView(){
  bar('browse');const hits=searchProducts(state.query);
  app.innerHTML='<section class="sec"><div class="sechead"><h1>'+tr('Rezultate pentru','Результаты поиска')+' „'+esc(state.query)+'”</h1><span>'+quantity(hits.length)+'</span></div>'+(hits.length?'<div class="grid">'+hits.map(card).join('')+'</div>':'<div class="empty"><h2>'+tr('Niciun produs găsit','Товары не найдены')+'</h2><p>'+tr('Încearcă denumirea de pe cutie, ingredientul sau codul articolului.','Попробуйте название с упаковки, ингредиент или код товара.')+'</p><a class="btn" href="#acasa">'+tr('Vezi categoriile','К категориям')+'</a></div>')+'</section>';
 }
-const pharmacyCTA=p=>needsPharmacist(p)?tr('Discută cu farmacistul','Обсудить с фармацевтом'):tr('Arată produsul farmacistului','Показать товар фармацевту');
+const showExpertScreen = () => tr('Arată acest ecran expertului','Покажите этот экран эксперту');
 function displaySKU(p){
  const name=data.sku[p.id].label;
  return '<div class="price-block"><small>'+tr('Ambalajul din lista Felicia','Упаковка по каталогу Felicia')+'</small><p class="stockname" lang="ro">'+esc(name)+'</p></div>';
@@ -604,7 +604,7 @@ function product(p){
  const flagged=data.reviewVariant.includes(p.id);
  const benefit=String(r.rez||'').replace(/^\s*(?:Rezultat a[șs]teptat|Ожидаемы[йе] результат[ы]?)\s*:?\s*/i,'');
  const box=(heading,txt,cls='')=>txt && !/^\s*[—–-]\s*$/.test(txt)?'<section class="box '+cls+'"><h2>'+heading+'</h2><p>'+esc(txt)+'</p></section>':'';
- app.innerHTML='<nav class="ref-group">'+backButton()+'<a href="#categorie-'+cat[0]+'">'+esc(categoryName(cat))+'</a><span>› '+esc(subName(p))+'</span></nav><section class="ptop"><div class="pimg">'+picture(p)+'</div><div class="pinfo">'+(typ?'<span class="pill">'+esc(typ)+'</span>':'')+'<h1>'+esc(nameOf(p))+'</h1>'+(!flagged&&r.la?'<p>'+esc(r.la)+'</p>':'')+'<strong class="price">'+money(p)+'</strong><a class="btn pri" href="#tejghea-'+p.id+'">'+pharmacyCTA(p)+'</a></div></section>';
+ app.innerHTML='<nav class="ref-group">'+backButton()+'<a href="#categorie-'+cat[0]+'">'+esc(categoryName(cat))+'</a><span>› '+esc(subName(p))+'</span></nav><section class="ptop"><div class="pimg">'+picture(p)+'</div><div class="pinfo">'+(typ?'<span class="pill">'+esc(typ)+'</span>':'')+'<h1>'+esc(nameOf(p))+'</h1>'+(!flagged&&r.la?'<p>'+esc(r.la)+'</p>':'')+'<strong class="price">'+money(p)+'</strong><a class="btn pri" href="#tejghea-'+p.id+'">'+showExpertScreen()+'</a>'+(needsPharmacist(p) && !flagged?'<p class="hint">'+tr('Discută cu farmacistul.','Проконсультируйтесь с фармацевтом.')+'</p>':'')+'</div></section>';
  if(flagged){
    app.innerHTML+='<p class="safepanel">'+tr('Pentru acest ambalaj, cere farmacistului fișa actualizată cu ingredientele, administrarea și atenționările.','Уточните у фармацевта состав, способ применения и предупреждения именно для этой упаковки.')+'</p>';
  }else{
@@ -616,7 +616,7 @@ function product(p){
 }
 function counter(p){
  bar('counter');if(privateProduct(p))return unavailable();
- app.innerHTML='<section class="ref-card"><h2>'+tr('Arată acest ecran farmacistului','Покажите экран фармацевту')+'</h2>'+picture(p)+'<h1>'+esc(nameOf(p))+'</h1>'+displaySKU(p)+'<div><small>'+tr('Cod articol','Код товара')+'</small><div class="ref-number">'+p.id+'</div></div><strong class="price">'+money(p)+'</strong><div class="btnwrap"><a class="btn" href="#produs-'+p.id+'">'+tr('Fișa produsului','Карточка товара')+'</a><button class="btn pri" data-end>'+tr('Încheie sesiunea','Завершить сеанс')+'</button></div></section>';
+ app.innerHTML='<section class="ref-card"><h2>'+showExpertScreen()+'</h2>'+picture(p)+'<h1>'+esc(nameOf(p))+'</h1>'+displaySKU(p)+'<div><small>'+tr('Cod articol','Код товара')+'</small><div class="ref-number">'+p.id+'</div></div><strong class="price">'+money(p)+'</strong><div class="btnwrap"><a class="btn" href="#produs-'+p.id+'">'+tr('Fișa produsului','Карточка товара')+'</a><button class="btn pri" data-end>'+tr('Încheie sesiunea','Завершить сеанс')+'</button></div></section>';
 }
 function unavailable(){
  bar('none');app.innerHTML='<section class="empty"><h1>'+tr('Produs indisponibil pentru această selecție','Товар недоступен для этого выбора')+'</h1><a class="btn" href="'+(state.profile?'#chestionar':'#acasa')+'">'+tr('Înapoi la produse','Вернуться к товарам')+'</a></section>';
@@ -663,7 +663,7 @@ function quizView(){
 function pharmacistView(q){
  const kind={allergy:tr('Alergii','Аллергия'),chronic:tr('Boli cronice','Хронические заболевания'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства')};
  const rows=[[tr('Pentru cine','Для кого'),profileText(q)],...Object.keys(kind).map((key,i)=>[kind[key],questions.indexOf(q.reason)===i+1?tr('Da','Да'):questions.indexOf(q.reason)>i+1?tr('Nu','Нет'):'—'])];
- app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту')+'</h1><p class="farmtxt">'+tr('Arătați acest rezumat farmacistului pentru a continua alegerea produsului.','Покажите эти ответы фармацевту, чтобы вместе подобрать товар.')+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ')+'</button><button class="btn pri" data-end>'+tr('Încheie sesiunea','Завершить сеанс')+'</button></div></section>';
+ app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту')+'</h1><p class="farmtxt">'+showExpertScreen()+'.'+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ')+'</button><button class="btn pri" data-end>'+tr('Încheie sesiunea','Завершить сеанс')+'</button></div></section>';
 }
 function resultGroups(profile){
  return availableCats(profile).map(c=>({
