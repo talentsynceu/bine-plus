@@ -539,9 +539,16 @@ try {
 function validBranch(s){return /^[\p{L}\d][\p{L}\d ._-]{0,23}$/u.test(String(s||'').trim());}
 function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function randomKey(){return globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
+function refreshVisitActivity(){
+ const now=Date.now();
+ // Rotate anonymous statistics without resetting the catalogue or its language.
+ if(visit&&!state.quiz&&(now-(visit.lastActive??visit.start)>=VISIT_LIMIT||visit.day!==dateKey(new Date())))visit=null;
+ if(visit)visit.lastActive=now;
+}
 function beginVisit(){
+ refreshVisitActivity();
  if(visit || routeName()==='statistica')return;
- visit={id:randomKey(),day:dateKey(new Date()),branch,start:Date.now(),pages:current==='acasa'?{acasa:1}:{},products:{},queries:{},starts:0,finished:0,referrals:0,handoffs:0,firstMs:null};
+ visit={id:randomKey(),day:dateKey(new Date()),branch,start:Date.now(),lastActive:Date.now(),pages:current==='acasa'?{acasa:1}:{},products:{},queries:{},starts:0,finished:0,referrals:0,handoffs:0,firstMs:null};
 }
 function storeVisit(){
  if(!visit)return;
@@ -584,6 +591,7 @@ function clearCustomer(){
 function endCustomer({resetLanguage=true}={}){closeLanguageMenu();clearCustomer();if(resetLanguage)state.lang='ro';epoch=randomKey();nav('acasa',{reset:true});}
 function leaveQuiz(){endCustomer({resetLanguage:false});}
 function touch(){
+ refreshVisitActivity();
  // A catalogue visit is anonymous browsing; only questionnaire answers expire.
  if(!state.quiz||routeName()==='statistica'){clearTimeout(idleTimer);lastTouch=0;return;}
  if(lastTouch && Date.now()-lastTouch>=VISIT_LIMIT){endCustomer();return;}
