@@ -9,7 +9,7 @@ Ordinea pașilor:
 5. Întrebările existente: alergii, boli cronice, alte suplimente sau medicamente.
 6. Produsele eligibile din subcategoria selectată, după toate răspunsurile „Nu”.
 
-Sunt 6 pași. Întrebarea „Alăptați?” apare automat sub alegerea „Femeie”, în același pas; răspunsul este obligatoriu înainte de „Continuă”. Răspunsurile se selectează vizual și se confirmă prin „Continuă”.
+În „Pentru bărbați”, profilul este automat Bărbat și alegerea genului este omisă (5 pași). În „Pentru femei”, profilul este automat Femeie și apare direct „Alăptați?”. În celelalte categorii sunt 6 pași. Întrebarea „Alăptați?” apare automat sub alegerea „Femeie”, în același pas; răspunsul este obligatoriu înainte de „Continuă”. Răspunsurile se selectează vizual și se confirmă prin „Continuă”.
 
 Un răspuns „Da” păstrează logica de îndrumare la expert. La alergii trebuie selectată cel puțin o variantă înainte de continuare. Alăptarea nu este tratată ca un filtru de compatibilitate a produselor: catalogul nu conține o validare per produs pentru acest caz.
 
