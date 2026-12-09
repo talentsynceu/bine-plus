@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE: calm, clear pharmacy counter — large, friendly, trustworthy
-   IDEA: the Felicia shelf turned into a tablet: categories, product cards, a pharmacist's 4 questions
+   IDEA: the Felicia shelf turned into a tablet: categories, product cards, a guided questionnaire
    PICTURE: real product photos on white cards; the questionnaire card in brand teal
    COLOUR and TYPE: Felicia teal #2FA5AF, action teal #187F88, grey #F8F8F8 ground; Montserrat + Nunito Sans
    LAYOUT: one 1032px tablet column, sticky quiz bar, Felicia footer */
@@ -94,7 +94,7 @@ body.qmode .bar,body.nobar .bar{display:none}
 .sc b{display:block;font-size:18px;line-height:1.3}.sc span{display:block;font-size:16px;color:var(--ink2);margin:4px 0}.sc em{font:normal 700 21px Montserrat,sans-serif}
 /* quiz */
 .q{min-height:calc(100vh - 89px);padding:44px 64px 48px;gap:32px}
-.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.prog i{height:8px;border-radius:4px;background:var(--line)}.prog i.on{background:var(--brand)}
+.prog{display:grid;grid-template-columns:repeat(var(--quiz-steps,4),minmax(0,1fr));gap:8px}.prog i{height:8px;border-radius:4px;background:var(--line)}.prog i.on{background:var(--brand)}
 .qt{font-size:46px;font-weight:800}.qh{margin:12px 0 0;font-size:20px;color:var(--mute);max-width:760px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .opt{min-height:220px;border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:pointer;background:#fff;border:1.5px solid var(--line)}
@@ -244,7 +244,7 @@ footer[hidden] {display:none}
 @media(max-width:820px){.allergy-options {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.allergy-panel {padding:18px}.allergy-panel h2 {font-size:22px}.allergy-options {grid-template-columns:1fr}}
 
-/* Category photographs share one layout in the catalogue and quiz results. */
+/* Category photographs share one layout in the catalogue and questionnaire. */
 .cards-home {grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 .category-choices {grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .category-card.tile,.category-card.result-choice {position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:4/5;min-height:220px;padding:18px 16px;border:0;border-radius:18px;background:#205a60;color:#fff;display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:8px;text-align:left;box-shadow:0 3px 12px #18383c12;transition:box-shadow .2s ease,transform .2s ease}
@@ -264,6 +264,14 @@ footer[hidden] {display:none}
 @media(max-width:600px){.cards-home,.category-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.category-card.tile,.category-card.result-choice {min-height:220px;padding:15px 12px;border-radius:15px}.category-card .category-caption b {font-size:17px}.category-card .category-arrow {width:24px;height:24px;font-size:23px}}
 @media(max-width:359px){.category-card .category-caption b,.category-card.result-choice .category-caption b {font-size:15px}.category-card .category-count {font-size:13px}.category-card .category-arrow {display:none}.category-card.tile,.category-card.result-choice {min-height:205px}}
 @media(prefers-reduced-motion:reduce){.category-card.tile,.category-card.result-choice,.category-card .category-photo {transition:none}.category-card:hover,.category-card:hover .category-photo {transform:none}}
+.quiz-context {margin:0;color:var(--mute);font-size:16px;line-height:1.5}
+.quiz-context span {padding:0 7px}
+.quiz-choice {border:3px solid transparent;box-shadow:0 0 0 1px var(--line);touch-action:manipulation}
+.quiz-choice.on:not(.category-card) {border-color:var(--act);background:var(--tint);box-shadow:none}
+.category-card.quiz-choice.on {outline:4px solid var(--act);outline-offset:-4px;box-shadow:0 0 0 3px var(--tint)}
+.category-card .quiz-check {position:absolute;top:12px;right:12px;background:var(--act);color:white;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:22px;font-weight:800;box-shadow:0 1px 6px #0003}
+.quiz-check::before {content:"";width:7px;height:13px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+@media(min-width:1000px){.quiz-category-choices {grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -857,7 +865,7 @@ window.addEventListener('resize',()=>{
 });
 function home(){
  bar('browse');
- app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar · 4 pași','Анкета · 4 шага','Questionnaire · 4 steps')+'</small><h1>'+tr('Ce e <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> pentru tine?','Что подойдёт вам?','Which <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> product is right for you?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.','Answer a few questions to explore products for you.')+'</p></span><span class="go">'+tr('Începe','Начать','Start')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории','Categories')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
+ app.innerHTML='<a class="hero" href="#chestionar" data-start><span><small>'+tr('Chestionar ghidat','Пошаговая анкета','Guided questionnaire')+'</small><h1>'+tr('Ce e <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> pentru tine?','Что подойдёт вам?','Which <span class="quiz-brand">BINE<span class="raised-plus">+</span></span> product is right for you?')+'</h1><p>'+tr('Răspunde la câteva întrebări pentru a explora produsele.','Ответьте на несколько вопросов, чтобы подобрать товары по профилю.','Answer a few questions to explore products for you.')+'</p></span><span class="go">'+tr('Începe','Начать','Start')+'</span></a><section class="sec"><h2>'+tr('Categorii','Категории','Categories')+'</h2><div class="tiles cards-home">'+availableCats().map(tile).join('')+'</div></section>'+availableCats().map(c=>{
  const list=inShelf(c[0]);if(!list.length)return '';
  return '<section class="sec"><div class="sechead"><h2>'+categoryName(c)+'</h2><a class="btn soft" href="#categorie-'+c[0]+'">'+tr('Toate','Все','View all')+' '+list.length+'</a></div><div class="home-shelf" role="region" tabindex="0" aria-label="'+esc(categoryName(c))+'">'+list.map(card).join('')+'</div><div class="shelf-nav" hidden><button type="button" aria-label="'+tr('Produsele precedente','Предыдущие товары','Previous products')+'">‹</button><span aria-hidden="true"><i></i></span><button type="button" aria-label="'+tr('Produsele următoare','Следующие товары','Next products')+'">›</button></div></section>';}).join('');
  for(const shelf of app.querySelectorAll('.home-shelf'))enableShelfNavigation(shelf);
@@ -917,7 +925,8 @@ function unavailable(){
  bar('none');app.innerHTML='<section class="empty"><h1>'+tr('Produs indisponibil pentru această selecție','Товар недоступен для этого выбора','This product is unavailable for your selection')+'</h1><a class="btn" href="'+(state.profile?'#chestionar':'#acasa')+'">'+tr('Înapoi la produse','Вернуться к товарам','Back to products')+'</a></section>';
 }
 
-const questions=['who','allergy','chronic','supp'];
+const screeningQuestions=['allergy','chronic','supp'];
+function quizSteps(q){return ['category','subcategory','who',...(q.who==='adult'&&q.gender==='F'?['breastfeeding']:[]),...screeningQuestions];}
 // Source: Chestionar_BINE+_varianta adaptata.xlsx, Întrebări actuale, row 8;
 // aspirin is also listed in Întrebări pe situații, S02. These are declared
 // allergies for the pharmacist, not a product-allergen compatibility filter.
@@ -936,9 +945,38 @@ const allergyOptions=[
  ['other','Altă alergie','Другая аллергия','Other allergy'],
  ['unknown','Nu știu exact','Точно не знаю','I’m not sure']
 ];
-const blankQuiz=origin=>({step:'who',answers:{},allergies:[],allergyDetails:'',who:null,gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
+const blankQuiz=origin=>({step:'category',category:Object.hasOwn(catBySlug,origin)?origin:null,subcategory:null,answers:{},allergies:[],allergyDetails:'',who:origin==='copii'?'kid':'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
 const selectedAllergies=q=>allergyOptions.filter(([id])=>q.allergies.includes(id));
+function quizSubgroups(q,profile=null){
+ const list=inShelf(q.category,profile);
+ const groups=grouped(list,p=>q.category==='copii'?String(p.ks):p.s);
+ return q.category==='copii'?new Map([...groups].sort(([a],[b])=>Number(a)-Number(b))):groups;
+}
+function selectedQuizProducts(q,profile=state.profile){return quizSubgroups(q,profile).get(q.subcategory)||[];}
+function quizSelectionRows(q){
+ const selected=selectedQuizProducts(q,null);
+ return [[tr('Categoria','Категория','Category'),catBySlug[q.category]?categoryName(catBySlug[q.category]):'—'],[tr('Subcategoria','Подкатегория','Subcategory'),selected.length?subName(selected[0]):'—']];
+}
+function clearQuizAnswers(q,resetIdentity=false){
+ q.answers={};q.allergies=[];q.allergyDetails='';q.reason=null;
+ state.profile=null;state.selected=null;state.expanded.clear();
+ if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=null;q.age=null;q.unit='years';}
+}
+function chooseQuizCategory(slug){
+ const q=state.quiz;if(!q||q.step!=='category'||!Object.hasOwn(catBySlug,slug))return;
+ if(q.category!==slug){q.category=slug;q.subcategory=null;clearQuizAnswers(q,true);}
+ state.origin=slug;quizView();titleText();
+ app.querySelector('[data-quiz-category="'+slug+'"]').focus({preventScroll:true});
+}
+function chooseQuizSubcategory(key){
+ const q=state.quiz;if(!q||q.step!=='subcategory'||!quizSubgroups(q).has(key))return;
+ if(q.subcategory!==key){q.subcategory=key;clearQuizAnswers(q,true);}
+ quizView();titleText();
+ [...app.querySelectorAll('[data-quiz-subcategory]')].find(el=>el.dataset.quizSubcategory===key)?.focus({preventScroll:true});
+}
 function canContinueQuiz(q){
+ if(q.step==='category')return Object.hasOwn(catBySlug,q.category);
+ if(q.step==='subcategory')return quizSubgroups(q).has(q.subcategory);
  if(q.step==='who')return completeIdentity(q);
  if(q.step==='allergy'&&q.answers.allergy==='yes')return selectedAllergies(q).length>0;
  return ['yes','no'].includes(q.answers[q.step]);
@@ -962,7 +1000,7 @@ function ageText(q){
  if(q.unit==='months')return q.age+' '+tr(q.age===1?'lună':'luni',pluralRu(q.age,'месяц','месяца','месяцев'),q.age===1?'month':'months');
  return q.age+' '+tr(q.age===1?'an':'ani',pluralRu(q.age,'год','года','лет'),q.age===1?'year':'years');
 }
-function profileText(q){return q.who==='kid'?tr('Copil','Ребёнок','Child')+' · '+ageText(q):tr('Adult','Взрослый','Adult')+' · '+(q.gender==='F'?tr('Feminin','Женский пол','Female'):tr('Masculin','Мужской пол','Male'));}
+function profileText(q){return q.who==='kid'?tr('Copil','Ребёнок','Child')+' · '+ageText(q):(q.gender==='F'?tr('Femeie','Женщина','Woman'):tr('Bărbat','Мужчина','Man'));}
 function completeIdentity(q){return q.who==='adult'?['M','F'].includes(q.gender):q.who==='kid'&&Number.isInteger(q.age)&&q.age>=(q.unit==='years'?1:0)&&q.age<=(q.unit==='years'?17:11);}
 function startQuiz(origin){
  state.quiz=blankQuiz(origin);state.profile=null;state.selected=null;state.expanded.clear();lastTouch=0;touch();tick('starts');
@@ -972,71 +1010,63 @@ function quizView(){
  bar('quiz');
  if(q.step==='pharm')return pharmacistView(q);
  if(q.step==='results')return resultsView(q);
- const index=questions.indexOf(q.step),kid=q.who==='kid';
+ const steps=quizSteps(q),index=steps.indexOf(q.step),kid=q.who==='kid';
  const titles={
- who:tr('Pentru cine este produsul?','Для кого подбираете товар?','Who is the product for?'),
+ category:tr('Alege categoria','Выберите категорию','Choose a category'),
+ subcategory:tr('Alege subcategoria','Выберите подкатегорию','Choose a subcategory'),
+ who:kid?tr('Ce vârstă are copilul?','Сколько лет ребёнку?','How old is the child?'):tr('Pentru cine este produsul?','Для кого подбираете товар?','Who is the product for?'),
+ breastfeeding:tr('Alăptați?','Вы кормите грудью?','Are you breastfeeding?'),
  allergy:kid?tr('Copilul are vreo alergie?','У ребёнка есть аллергия?','Does the child have any allergies?'):tr('Aveți vreo alergie?','У вас есть аллергия?','Do you have any allergies?'),
  chronic:kid?tr('Copilul are boli cronice?','У ребёнка есть хронические заболевания?','Does the child have any chronic conditions?'):tr('Aveți boli cronice?','У вас есть хронические заболевания?','Do you have any chronic conditions?'),
  supp:kid?tr('Copilul ia alte suplimente sau medicamente?','Ребёнок принимает добавки или лекарства?','Is the child taking any other supplements or medicines?'):tr('Luați alte suplimente sau medicamente?','Вы принимаете другие добавки или лекарства?','Are you taking any other supplements or medicines?')
  };
  const opt=(act,label,selected,hint='')=>'<button class="opt'+(selected?' on':'')+'" data-qa="'+act+'" aria-pressed="'+!!selected+'"'+(act==='yes'&&q.step==='allergy'?' aria-expanded="'+(q.answers.allergy==='yes')+'" aria-controls="allergy-details"':'')+'><b>'+label+'</b>'+(hint?'<span>'+hint+'</span>':'')+'</button>';
  let controls='';
- if(q.step==='who'){
-   controls='<div class="opts">'+opt('kid',tr('Copil','Ребёнок','Child'),kid)+opt('adult',tr('Adult','Взрослый','Adult'),q.who==='adult')+'</div>';
+ if(q.step==='category'){
+   const choices=categories.concat(q.category==='urinar'?[urinary]:[]);
+   controls='<div class="result-choices category-choices quiz-category-choices">'+choices.map(c=>'<button class="result-choice category-card quiz-choice'+(q.category===c[0]?' on':'')+'" data-quiz-category="'+c[0]+'" aria-pressed="'+(q.category===c[0])+'">'+categoryTileContent(c[0],categoryName(c),inShelf(c[0],null).length)+(q.category===c[0]?'<span class="quiz-check" aria-hidden="true"></span>':'')+'</button>').join('')+'</div>';
+ }else if(q.step==='subcategory'){
+   controls='<div class="result-choices quiz-subcategory-choices">'+[...quizSubgroups(q)].map(([key,list])=>'<button class="result-choice quiz-choice'+(q.subcategory===key?' on':'')+'" data-quiz-subcategory="'+esc(key)+'" aria-pressed="'+(q.subcategory===key)+'"><b>'+esc(subName(list[0]))+'</b><span>'+quantity(list.length)+'</span></button>').join('')+'</div>';
+ }else if(q.step==='who'){
    if(kid){
      const months=q.unit==='months', min=months?0:1, max=months?11:17;
      const opts=Array.from({length:max-min+1},(_,i)=>{const n=i+min;return '<option value="'+n+'" '+(q.age===n?'selected':'')+'>'+((months&&n===0)?tr('0 luni (sub o lună)','0 месяцев (младше месяца)','0 months (under 1 month)'):ageText({...q,age:n}))+'</option>';}).join('');
      controls+='<section class="qbox"><h3>'+tr('Vârsta copilului','Возраст ребёнка','Child’s age')+'</h3><div class="chips">'+[['months',tr('Sub un an','До года','Under 1 year')],['years',tr('1–17 ani','1–17 лет','1–17 years')]].map(([id,txt])=>'<button class="chip" data-unit="'+id+'" aria-pressed="'+(q.unit===id)+'">'+txt+'</button>').join('')+'</div><label for="age">'+(months?tr('Luni împlinite','Полных месяцев','Age in months'):tr('Ani împliniți','Полных лет','Age in years'))+'</label><select class="age-select" id="age"><option disabled value="" '+(q.age===null?'selected':'')+'>'+tr('Alege vârsta','Выберите возраст','Select an age')+'</option>'+opts+'</select></section>';
    }
-   if(q.who==='adult')controls+='<section class="qbox"><h3>'+tr('Gen','Пол','Gender')+'</h3><div class="age">'+[['M',tr('Masculin','Мужской','Male')],['F',tr('Feminin','Женский','Female')]].map(([g,label])=>'<button class="selb'+(q.gender===g?' on':'')+'" data-qa="'+g+'" aria-pressed="'+(q.gender===g)+'">'+label+'</button>').join('')+'</div></section>';
+   if(q.who==='adult')controls='<div class="opts">'+opt('F',tr('Femeie','Женщина','Woman'),q.gender==='F')+opt('M',tr('Bărbat','Мужчина','Man'),q.gender==='M')+'</div>';
  }else{
-   controls='<div class="opts">'+opt('yes',tr('Da','Да','Yes'),q.answers[q.step]==='yes',q.step==='allergy'?tr('Alegeți alergiile din listă','Укажите аллергии в списке','Select allergies from the list'):tr('Vă îndrumăm la farmacist','Обратитесь к фармацевту','We’ll direct you to a pharmacist'))+opt('no',tr('Nu','Нет','No'),q.answers[q.step]==='no',index===3?tr('Vedeți produsele','Посмотреть товары','See products'):tr('Mergem mai departe','Дальше','Go to the next question'))+'</div>';
+   controls='<div class="opts">'+opt('yes',tr('Da','Да','Yes'),q.answers[q.step]==='yes',q.step==='allergy'?tr('Alegeți alergiile din listă','Укажите аллергии в списке','Select allergies from the list'):tr('Vă îndrumăm la farmacist','Обратитесь к фармацевту','We’ll direct you to a pharmacist'))+opt('no',tr('Nu','Нет','No'),q.answers[q.step]==='no',q.step==='supp'?tr('Vedeți produsele','Посмотреть товары','See products'):tr('Mergem mai departe','Дальше','Go to the next question'))+'</div>';
    if(q.step==='allergy')controls+=allergyPanel(q);
  }
- app.innerHTML='<section class="q"><div class="stage"><strong>'+tr('Pasul','Шаг','Step')+' '+(index+1)+tr(' din 4',' из 4',' of 4')+'</strong><a class="btn quiz-exit" href="#acasa" data-exit>'+tr('Ieși din chestionar','Выйти из анкеты','Exit questionnaire')+'</a></div><div class="prog">'+questions.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div><h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+'<button class="next" data-qa="next" '+(canContinueQuiz(q)?'':'disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div></section>';
+ const context=q.step!=='category'&&catBySlug[q.category]?'<p class="quiz-context">'+quizSelectionRows(q).filter((_,i)=>i===0||q.step!=='subcategory').map(([,name])=>esc(name)).join(' <span aria-hidden="true">›</span> ')+'</p>':'';
+ app.innerHTML='<section class="q"><div class="stage"><strong>'+tr('Pasul','Шаг','Step')+' '+(index+1)+tr(' din ',' из ',' of ')+steps.length+'</strong><a class="btn quiz-exit" href="#acasa" data-exit>'+tr('Ieși din chestionar','Выйти из анкеты','Exit questionnaire')+'</a></div><div class="prog" style="--quiz-steps:'+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div>'+context+'<h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+'<button class="next" data-qa="next" '+(canContinueQuiz(q)?'':'disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div></section>';
 }
 function pharmacistView(q){
- const kind={allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства','Other supplements or medicines')};
- const rows=[[tr('Pentru cine','Для кого','Who the product is for'),profileText(q)],...Object.keys(kind).map((key,i)=>[kind[key],questions.indexOf(q.reason)===i+1?tr('Da','Да','Yes'):questions.indexOf(q.reason)>i+1?tr('Nu','Нет','No'):'—'])];
+ const kind={...(q.who==='adult'&&q.gender==='F'?{breastfeeding:tr('Alăptare','Грудное вскармливание','Breastfeeding')} : {}),allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства','Other supplements or medicines')};
+ const rows=[...quizSelectionRows(q),[tr('Pentru cine','Для кого','Who the product is for'),profileText(q)],...Object.entries(kind).map(([key,label])=>[label,q.answers[key]==='yes'?tr('Da','Да','Yes'):q.answers[key]==='no'?tr('Nu','Нет','No'):'—'])];
  app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту','Please speak to a pharmacist')+'</h1><p class="farmtxt">'+showExpertScreen()+'.'+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+allergySummary(q)+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button><button class="btn pri" data-browse-all>'+browseAllLabel()+'</button></div></section>';
-}
-function resultGroups(profile){
- return availableCats(profile).map(c=>({
-   id:c[0], n:categoryName(c), list:inShelf(c[0],profile)
- })).filter(group=>group.list.length);
-}
-function resultSubgroups(group){
- const items=grouped(group.list,p=>group.id==='copii'?String(p.ks):p.s);
- if(group.id==='copii')return new Map([...items].sort(([a],[b])=>Number(a)-Number(b)));
- return items;
 }
 function resultsView(q){
  bar('none');
- const groups=resultGroups(state.profile);
- const category=groups.find(g=>g.id===q.resultCategory);
- const subs=category?resultSubgroups(category):null;
- const products=subs?.get(q.resultSub);
- const total=new Set(groups.flatMap(g=>g.list.map(p=>p.id))).size;
- const title=products?subName(products[0]):category?tr('Alege subcategoria','Выберите подкатегорию','Choose a subcategory'):tr('Alege categoria','Выберите категорию','Choose a category');
- const backLabel=products?tr('Înapoi la subcategorii','Назад к подкатегориям','Back to subcategories'):tr('Înapoi la categorii','Назад к категориям','Back to categories');
- const tile=(key,name,count)=>'<button class="result-choice" data-result-choice="'+esc(key)+'"><b>'+esc(name)+'</b><span>'+quantity(count)+'</span></button>';
- let content;
- if(products)content='<div class="grid">'+products.map(card).join('')+'</div>';
- else{
-   const tiles=category?[...subs].map(([key,list])=>tile(key,subName(list[0]),list.length)):groups.map(g=>'<button class="result-choice category-card" data-result-choice="'+esc(g.id)+'">'+categoryTileContent(g.id,g.n,g.list.length)+'</button>');
-   content='<div class="result-choices'+(category?'':' category-choices')+'">'+tiles.join('')+'</div>';
- }
- app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для','Products for')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(total)+'</span></div><div class="btnwrap"><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button class="btn" data-browse-all>'+browseAllLabel()+'</button></div></section><section class="sec">'+(category?'<div class="ref-group"><button class="btn" data-result-back>'+backLabel+'</button><span>'+esc(category.n)+'</span></div>':'')+'<h2>'+esc(title)+'</h2>'+content+'</section>';
+ const list=selectedQuizProducts(q),selection=quizSelectionRows(q);
+ const content=list.length?'<div class="grid">'+list.map(card).join('')+'</div>':'<div class="empty"><h2>'+tr('Niciun produs pentru profilul ales','Нет товаров для выбранного профиля','No products for the selected profile')+'</h2><p>'+tr('În această subcategorie nu sunt produse disponibile pentru profilul ales. Poți schimba subcategoria sau discuta cu expertul.','В этой подкатегории нет товаров для выбранного профиля. Выберите другую подкатегорию или обратитесь к эксперту.','This subcategory has no products for the selected profile. Choose another subcategory or speak to the expert.')+'</p></div>';
+ app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для','Products for')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(list.length)+'</span></div><div class="btnwrap"><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button class="btn" data-browse-all>'+browseAllLabel()+'</button></div></section><section class="sec"><div class="ref-group"><button class="btn" data-qa="subcategory">'+tr('Schimbă subcategoria','Изменить подкатегорию','Change subcategory')+'</button><button class="btn" data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><span>'+esc(selection[0][1])+'</span></div><h2>'+esc(selection[1][1])+'</h2>'+content+'</section>';
 }
 function advance(action){
  const q=state.quiz;if(!q)return;
- if(['kid','adult'].includes(action)){
-   if(q.who!==action){q.answers={};q.allergies=[];q.allergyDetails='';q.gender=null;q.age=null;q.unit='years';}q.who=action;
- }else if(['M','F'].includes(action) && q.who==='adult')q.gender=action;
- else if(action==='next'&&q.step==='who'&&completeIdentity(q))q.step='allergy';
- else if(action==='back')q.step=q.step==='pharm'?q.reason:questions[Math.max(0,questions.indexOf(q.step)-1)];
- else if(action==='restart'){q.step='who';state.profile=null;state.selected=null;state.expanded.clear();}
- else if(['yes','no'].includes(action)&&questions.indexOf(q.step)>0){
+ if(['M','F'].includes(action) && q.step==='who' && q.who==='adult'){
+   if(q.gender!==action){clearQuizAnswers(q);q.gender=action;}
+ }else if(action==='back'){
+   const steps=quizSteps(q);q.step=q.step==='pharm'?q.reason:steps[Math.max(0,steps.indexOf(q.step)-1)];
+   state.profile=null;
+ }else if(['restart','category','subcategory'].includes(action)&&q.step==='results'){
+   q.step=action==='subcategory'?'subcategory':'category';state.profile=null;state.selected=null;state.expanded.clear();
+ }else if(['yes','no'].includes(action)&&['breastfeeding',...screeningQuestions].includes(q.step)){
+   if(q.answers[q.step]!==action){
+     for(const step of quizSteps(q).slice(quizSteps(q).indexOf(q.step)+1))delete q.answers[step];
+     if(q.step==='breastfeeding'){q.allergies=[];q.allergyDetails='';}
+     q.reason=null;state.profile=null;
+   }
    q.answers[q.step]=action;
    if(q.step==='allergy'&&action==='no'){q.allergies=[];q.allergyDetails='';}
    quizView();
@@ -1044,17 +1074,23 @@ function advance(action){
    if(q.step==='allergy'&&action==='yes')app.querySelector('#allergy-title').scrollIntoView?.({block:'nearest'});
    return;
  }
- else if(action==='next'&&q.answers[q.step]==='yes'&&canContinueQuiz(q)){q.reason=q.step;q.step='pharm';state.profile=null;if(!q.referred){tick('referrals');q.referred=true;}tick('pages','farmacist');}
- else if(action==='next'&&q.answers[q.step]==='no'){
-   const i=questions.indexOf(q.step);q.step=i===3?'results':questions[i+1];
+ else if(action==='next'&&canContinueQuiz(q)){
+   if(q.answers[q.step]==='yes'){
+     q.reason=q.step;q.step='pharm';state.profile=null;
+     if(!q.referred){tick('referrals');q.referred=true;}tick('pages','farmacist');
+   }else{
+     const steps=quizSteps(q),i=steps.indexOf(q.step);
+     if(q.step==='category')tick('pages',q.category);
+     q.step=steps[i+1]||'results';
+   }
    if(q.step==='results'){
      state.profile={who:q.who,gender:q.gender,months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null};
-     q.resultCategory=null;q.resultSub=null;
+     state.origin=q.category;
      if(!q.finished){tick('finished');q.finished=true;}tick('pages','rezultate');
    }
- }
+ }else return;
  quizView();titleText();
- if(['kid','adult','M','F'].includes(action))app.querySelector('[data-qa="'+action+'"]').focus({preventScroll:true});
+ if(['M','F'].includes(action))app.querySelector('[data-qa="'+action+'"]').focus({preventScroll:true});
  else focusHeading();
  window.scrollTo(0,0);
 }
@@ -1102,7 +1138,7 @@ function render(log=false){
    if(log && !privateProduct(p)){tick('pages','tejghea');tick('handoffs');}
  }else if(page==='chestionar'){
    if(!state.quiz)startQuiz(state.origin);
-   if(log && state.quiz.step==='who')tick('pages','chestionar');
+   if(log && state.quiz.step==='category')tick('pages','chestionar');
    quizView();
  }else if(page==='cautare'){
    if(state.query.trim())searchView();else home();
@@ -1159,8 +1195,9 @@ for(const event of ['pointerdown','focusin']){
 }
 document.addEventListener('change',e=>{
  if(e.target.hasAttribute('data-allergy')){chooseAllergy(e.target.dataset.allergy,e.target.checked);return;}
- if(e.target.id==='age' && state.quiz){
-   const q=state.quiz;q.age=e.target.value===''?null:Number(e.target.value);
+ if(e.target.id==='age' && state.quiz?.step==='who'){
+   const q=state.quiz,age=e.target.value===''?null:Number(e.target.value);
+   if(q.age!==age){clearQuizAnswers(q);q.age=age;}
    const b=app.querySelector('[data-qa="next"]');if(b)b.disabled=!completeIdentity(q);
  }
 });
@@ -1178,23 +1215,16 @@ document.addEventListener('click',e=>{
  }
  if(el.hasAttribute('data-back')){goBack();return;}
  if(el.hasAttribute('data-qa')){advance(el.dataset.qa);return;}
+ if(el.hasAttribute('data-quiz-category')){chooseQuizCategory(el.dataset.quizCategory);return;}
+ if(el.hasAttribute('data-quiz-subcategory')){chooseQuizSubcategory(el.dataset.quizSubcategory);return;}
  if(el.hasAttribute('data-unit')){
-   const q=state.quiz;if(!q)return;
-   if(q.unit!==el.dataset.unit){q.unit=el.dataset.unit;q.age=null;}quizView();
+   const q=state.quiz;if(!q||q.step!=='who'||q.who!=='kid'||!['months','years'].includes(el.dataset.unit))return;
+   if(q.unit!==el.dataset.unit){clearQuizAnswers(q);q.unit=el.dataset.unit;q.age=null;}quizView();
    app.querySelector('[data-unit="'+q.unit+'"]').focus({preventScroll:true});return;
  }
  if(el.hasAttribute('data-sub')){
    state.sub[state.origin]=el.dataset.sub;category(catBySlug[state.origin]);
    [...app.querySelectorAll('[data-sub]')].find(b=>b.dataset.sub===el.dataset.sub)?.focus({preventScroll:true});return;
- }
- if(el.hasAttribute('data-result-choice')||el.hasAttribute('data-result-back')){
-   const q=state.quiz;
-   if(el.hasAttribute('data-result-back')){
-     if(q.resultSub!=null)q.resultSub=null;
-     else q.resultCategory=null;
-   }else if(q.resultCategory)q.resultSub=el.dataset.resultChoice;
-   else {q.resultCategory=el.dataset.resultChoice;tick('pages',q.resultCategory);}
-   resultsView(q);focusHeading();window.scrollTo(0,0);return;
  }
  if(el.hasAttribute('data-days')){state.days=Number(el.dataset.days);stats();return;}
  if(el.hasAttribute('data-branch')){
