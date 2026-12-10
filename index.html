@@ -176,20 +176,25 @@ footer{background:#fff;border-top:1px solid var(--line)}
 @media(min-width:1100px){.result-choices {grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.result-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.result-choice {padding:14px}}
 
-.expected-result {background:var(--tint);color:var(--actd);font-weight:700}
-.bd .expected-result {padding:8px 10px;border-radius:10px;font-size:1rem;line-height:1.4}
-.pc .expected-result .result-label {color:inherit;font:inherit}
-.home-shelf .bd .expected-result {
+.bd .expected-result, .box.expected-result {
   padding:4px 14px;
+  border:0;
   border-left:4px solid #239aa4;
   border-radius:0;
   background:#f5faf9;
   color:#105c63;
   font-size:17px;
+  font-weight:700;
   line-height:1.4;
 }
-.home-shelf .expected-result .result-label {display:block;margin-bottom:4px;font-size:14px}
-.box.expected-result p {color:inherit;font-weight:700}
+.pc .expected-result .result-label, .box.expected-result h2 {
+  display:block;
+  margin:0 0 4px;
+  color:inherit;
+  font:inherit;
+  font-size:14px;
+}
+.box.expected-result p {margin:0;color:inherit;font:inherit}
 
 .contact-block {display:grid;justify-items:start;gap:9px}
 .contact-block h2,.contact-block p {margin:0}
@@ -835,9 +840,13 @@ function cardVolume(p){
  const count=match[1] || label.match(/\bN\s*(\d+)\b/i)?.[1];
  return (Number(count)>1?count+' × ':'')+(state.lang==='en'?match[2].replace(',','.'):match[2].replace('.',','))+tr(' ml',' мл',' ml');
 }
+function formatExpectedResult(text){
+ const sentence=String(text||'').trim().replace(/^(?:Rezultat a[șşs]teptat|Ожидаемый результат|Expected result)\s*:\s*/iu,'');
+ return sentence.replace(/^\p{L}/u,letter=>letter.toLocaleUpperCase(state.lang));
+}
 function card(p){
  const alt=nameOf(p), source=img(p), volume=cardVolume(p);
- const result=(record(p).rez||'').replace(/^(?:Rezultat așteptat|Ожидаемый результат)\s*:\s*/i,'').trim()
+ const result=formatExpectedResult(record(p).rez)
    || tr('Nespecificat în catalog','Не указан в каталоге','Not specified in the catalogue');
  return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет','Photo unavailable')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><strong class="expected-result"><span class="result-label">'+tr('Rezultat așteptat','Ожидаемый результат','Expected result')+':</span> '+esc(result)+'</strong>'+(volume?'<span>'+esc(volume)+'</span>':'')+'</div></a>';
 }
@@ -916,7 +925,7 @@ function product(p){
  const r=record(p),cat=categoryOf(p), sch=associated(p),same=related(p);
  const typ=typeRu[p.t] ? tr(p.t.split(' – ')[0],typeRu[p.t],typeEn[p.t]) : '';
  const flagged=data.reviewVariant.includes(p.id);
- const benefit=String(r.rez||'').replace(/^\s*(?:Rezultat a[șs]teptat|Ожидаемы[йе] результат[ы]?)\s*:?\s*/i,'');
+ const benefit=formatExpectedResult(r.rez);
  const box=(heading,txt,cls='')=>txt && !/^\s*[—–-]\s*$/.test(txt)?'<section class="box '+cls+'"><h2>'+heading+'</h2><p>'+esc(txt)+'</p></section>':'';
  app.innerHTML='<nav class="ref-group">'+backButton()+'<a href="#categorie-'+cat[0]+'">'+esc(categoryName(cat))+'</a><span>› '+esc(subName(p))+'</span></nav><section class="ptop"><div class="pimg">'+picture(p)+'</div><div class="pinfo">'+(typ?'<span class="pill">'+esc(typ)+'</span>':'')+'<h1>'+esc(nameOf(p))+'</h1>'+(!flagged&&r.la?'<p>'+esc(r.la)+'</p>':'')+'<a class="btn pri" href="#tejghea-'+p.id+'">'+showExpertScreen()+'</a>'+(needsPharmacist(p) && !flagged?'<p class="hint">'+tr('Discută cu farmacistul.','Проконсультируйтесь с фармацевтом.','Speak to a pharmacist.')+'</p>':'')+'</div></section>';
  if(flagged){
