@@ -4,7 +4,7 @@ Catalogul și chestionarul BINE+ pentru farmaciile Felicia. Deschideți `index.h
 
 Site: https://talentsynceu.github.io/bine-plus/
 
-Chestionarul începe cu categoria și subcategoria, apoi profilul persoanei. Pentru femei apare și întrebarea despre alăptare. Urmează întrebările existente despre alergii, boli cronice și alte suplimente sau medicamente. La final sunt afișate direct produsele eligibile din subcategoria aleasă. În categoria „Copii & Bebeluși” se păstrează alegerea vârstei.
+Chestionarul începe cu profilul persoanei și întrebările de verificare, apoi afișează categoriile, subcategoriile și produsele eligibile. Întrebarea despre alăptare apare automat sub „Femeie”; pentru copii se alege vârsta.
 
 Fluxul, sursa și testele aferente: [questionnaire/README.md](questionnaire/README.md).
 
