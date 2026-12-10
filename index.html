@@ -292,6 +292,7 @@ footer[hidden] {display:none}
 <style>
 .goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.5vw,16px);max-width:680px;margin:auto}
 .goal-card{display:grid;align-content:center;justify-items:center;gap:8px;min-height:clamp(88px,13vh,140px);padding:8px 4px;background:white;border:1px solid #d7e2dc;border-radius:16px;color:#10291e;font:inherit;cursor:pointer;box-shadow:0 2px 7px #143a2110}
+.goal-card:focus-visible{outline:3px solid #187f58;outline-offset:2px}
 .goal-card span{font-size:clamp(24px,4vw,38px);line-height:1.1}.goal-card b{font-size:clamp(13px,2vw,20px);line-height:1.15}.goal-card[aria-pressed=true]{background:#cef0d8;border-color:#299758}.q:has(.goal-grid) .qnav{display:block;max-width:680px;margin-inline:auto}.q:has(.goal-grid) .next{width:100%}
 </style></head>
 <body>
