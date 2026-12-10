@@ -828,7 +828,7 @@ function card(p){
  const alt=nameOf(p), source=img(p), volume=cardVolume(p);
  const result=(record(p).rez||'').replace(/^(?:Rezultat așteptat|Ожидаемый результат)\s*:\s*/i,'').trim()
    || tr('Nespecificat în catalog','Не указан в каталоге','Not specified in the catalogue');
- return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет','Photo unavailable')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><strong class="expected-result">'+tr('Rezultat așteptat','Ожидаемый результат','Expected result') + ': '+esc(result)+'</strong>'+(volume?'<span>'+esc(volume)+'</span>':'')+'<span class="pr">'+esc(money(p))+'</span></div></a>';
+ return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет','Photo unavailable')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><strong class="expected-result">'+tr('Rezultat așteptat','Ожидаемый результат','Expected result') + ': '+esc(result)+'</strong>'+(volume?'<span>'+esc(volume)+'</span>':'')+'</div></a>';
 }
 function categoryTileContent(slug,name,count){
  const photo=data.categoryPhotos?.[slug];
@@ -907,7 +907,7 @@ function product(p){
  const flagged=data.reviewVariant.includes(p.id);
  const benefit=String(r.rez||'').replace(/^\s*(?:Rezultat a[șs]teptat|Ожидаемы[йе] результат[ы]?)\s*:?\s*/i,'');
  const box=(heading,txt,cls='')=>txt && !/^\s*[—–-]\s*$/.test(txt)?'<section class="box '+cls+'"><h2>'+heading+'</h2><p>'+esc(txt)+'</p></section>':'';
- app.innerHTML='<nav class="ref-group">'+backButton()+'<a href="#categorie-'+cat[0]+'">'+esc(categoryName(cat))+'</a><span>› '+esc(subName(p))+'</span></nav><section class="ptop"><div class="pimg">'+picture(p)+'</div><div class="pinfo">'+(typ?'<span class="pill">'+esc(typ)+'</span>':'')+'<h1>'+esc(nameOf(p))+'</h1>'+(!flagged&&r.la?'<p>'+esc(r.la)+'</p>':'')+'<strong class="price">'+money(p)+'</strong><a class="btn pri" href="#tejghea-'+p.id+'">'+showExpertScreen()+'</a>'+(needsPharmacist(p) && !flagged?'<p class="hint">'+tr('Discută cu farmacistul.','Проконсультируйтесь с фармацевтом.','Speak to a pharmacist.')+'</p>':'')+'</div></section>';
+ app.innerHTML='<nav class="ref-group">'+backButton()+'<a href="#categorie-'+cat[0]+'">'+esc(categoryName(cat))+'</a><span>› '+esc(subName(p))+'</span></nav><section class="ptop"><div class="pimg">'+picture(p)+'</div><div class="pinfo">'+(typ?'<span class="pill">'+esc(typ)+'</span>':'')+'<h1>'+esc(nameOf(p))+'</h1>'+(!flagged&&r.la?'<p>'+esc(r.la)+'</p>':'')+'<a class="btn pri" href="#tejghea-'+p.id+'">'+showExpertScreen()+'</a>'+(needsPharmacist(p) && !flagged?'<p class="hint">'+tr('Discută cu farmacistul.','Проконсультируйтесь с фармацевтом.','Speak to a pharmacist.')+'</p>':'')+'</div></section>';
  if(flagged){
    app.innerHTML+='<p class="safepanel">'+tr('Pentru acest ambalaj, cere farmacistului fișa actualizată cu ingredientele, administrarea și atenționările.','Уточните у фармацевта состав, способ применения и предупреждения именно для этой упаковки.','Ask the pharmacist for the current ingredients, directions and warnings for this pack.')+'</p>';
  }else{
@@ -919,7 +919,7 @@ function product(p){
 }
 function counter(p){
  bar('counter');if(privateProduct(p))return unavailable();
- app.innerHTML='<section class="ref-card"><h2>'+showExpertScreen()+'</h2>'+picture(p)+'<h1>'+esc(nameOf(p))+'</h1>'+displaySKU(p)+'<div><small>'+tr('Cod articol','Код товара','Item code')+'</small><div class="ref-number">'+p.id+'</div></div><strong class="price">'+money(p)+'</strong><div class="btnwrap"><a class="btn" href="#produs-'+p.id+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a><button class="btn pri" data-browse-all>'+browseAllLabel()+'</button></div></section>';
+ app.innerHTML='<section class="ref-card"><h2>'+showExpertScreen()+'</h2>'+picture(p)+'<h1>'+esc(nameOf(p))+'</h1>'+displaySKU(p)+'<div><small>'+tr('Cod articol','Код товара','Item code')+'</small><div class="ref-number">'+p.id+'</div></div><div class="btnwrap"><a class="btn" href="#produs-'+p.id+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a><button class="btn pri" data-browse-all>'+browseAllLabel()+'</button></div></section>';
 }
 function unavailable(){
  bar('none');app.innerHTML='<section class="empty"><h1>'+tr('Produs indisponibil pentru această selecție','Товар недоступен для этого выбора','This product is unavailable for your selection')+'</h1><a class="btn" href="'+(state.profile?'#chestionar':'#acasa')+'">'+tr('Înapoi la produse','Вернуться к товарам','Back to products')+'</a></section>';
