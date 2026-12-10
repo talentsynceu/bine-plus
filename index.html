@@ -178,6 +178,17 @@ footer{background:#fff;border-top:1px solid var(--line)}
 
 .expected-result {background:var(--tint);color:var(--actd);font-weight:700}
 .bd .expected-result {padding:8px 10px;border-radius:10px;font-size:1rem;line-height:1.4}
+.pc .expected-result .result-label {color:inherit;font:inherit}
+.home-shelf .bd .expected-result {
+  padding:4px 14px;
+  border-left:4px solid #239aa4;
+  border-radius:0;
+  background:#f5faf9;
+  color:#105c63;
+  font-size:17px;
+  line-height:1.4;
+}
+.home-shelf .expected-result .result-label {display:block;margin-bottom:4px;font-size:14px}
 .box.expected-result p {color:inherit;font-weight:700}
 
 .contact-block {display:grid;justify-items:start;gap:9px}
@@ -828,7 +839,7 @@ function card(p){
  const alt=nameOf(p), source=img(p), volume=cardVolume(p);
  const result=(record(p).rez||'').replace(/^(?:Rezultat așteptat|Ожидаемый результат)\s*:\s*/i,'').trim()
    || tr('Nespecificat în catalog','Не указан в каталоге','Not specified in the catalogue');
- return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет','Photo unavailable')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><strong class="expected-result">'+tr('Rezultat așteptat','Ожидаемый результат','Expected result') + ': '+esc(result)+'</strong>'+(volume?'<span>'+esc(volume)+'</span>':'')+'</div></a>';
+ return '<a class="pc" href="#produs-'+p.id+'"><div class="ph">'+(source?'<img alt="" loading="lazy" src="'+source+'">':'<span class="nophoto">'+tr('Fotografie indisponibilă','Фото пока нет','Photo unavailable')+'</span>')+(needsPharmacist(p)?'<span class="badge">'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</span>':'')+'</div><div class="bd"><span class="nm">'+esc(alt)+'</span><strong class="expected-result"><span class="result-label">'+tr('Rezultat așteptat','Ожидаемый результат','Expected result')+':</span> '+esc(result)+'</strong>'+(volume?'<span>'+esc(volume)+'</span>':'')+'</div></a>';
 }
 function categoryTileContent(slug,name,count){
  const photo=data.categoryPhotos?.[slug];
