@@ -946,7 +946,7 @@ function unavailable(){
 }
 
 const screeningQuestions=['allergy','chronic','supp'];
-function quizSteps(q){return ['who',...screeningQuestions,'category','subcategory'];}
+function quizSteps(q){return ['category','who',...screeningQuestions,'subcategory'];}
 // Source: Chestionar_BINE+_varianta adaptata.xlsx, Întrebări actuale, row 8;
 // aspirin is also listed in Întrebări pe situații, S02. These are declared
 // allergies for the pharmacist, not a product-allergen compatibility filter.
@@ -965,7 +965,7 @@ const allergyOptions=[
  ['other','Altă alergie','Другая аллергия','Other allergy'],
  ['unknown','Nu știu exact','Точно не знаю','I’m not sure']
 ];
-const blankQuiz=origin=>({step:'who',category:null,subcategory:null,answers:{},allergies:[],allergyDetails:'',who:'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
+const blankQuiz=origin=>({step:'category',category:null,subcategory:null,answers:{},allergies:[],allergyDetails:'',who:'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
 const selectedAllergies=q=>allergyOptions.filter(([id])=>q.allergies.includes(id));
 function quizSubgroups(q,profile=state.profile){
  const list=inShelf(q.category,profile);
@@ -978,7 +978,7 @@ function quizSelectionRows(q){
  return [[tr('Categoria','Категория','Category'),catBySlug[q.category]?categoryName(catBySlug[q.category]):'—'],[tr('Subcategoria','Подкатегория','Subcategory'),selected.length?subName(selected[0]):'—']];
 }
 function clearQuizAnswers(q,resetIdentity=false){
- q.answers={};q.allergies=[];q.allergyDetails='';q.reason=null;q.category=null;q.subcategory=null;
+ q.answers={};q.allergies=[];q.allergyDetails='';q.reason=null;q.subcategory=null;
  state.profile=null;state.selected=null;state.expanded.clear();
  if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=null;q.age=null;q.unit='years';}
 }
@@ -1032,7 +1032,7 @@ function quizView(){
  if(q.step==='results')return resultsView(q);
  const steps=quizSteps(q),index=steps.indexOf(q.step),kid=q.who==='kid';
  const titles={
- category:tr('Alege categoria','Выберите категорию','Choose a category'),
+ category:tr('Ce ai vrea să îmbunătățești?','Что вы хотите улучшить?','What would you like to improve?'),
  subcategory:tr('Alege subcategoria','Выберите подкатегорию','Choose a subcategory'),
  who:kid?tr('Ce vârstă are copilul?','Сколько лет ребёнку?','How old is the child?'):tr('Pentru cine este produsul?','Для кого подбираете товар?','Who is the product for?'),
  breastfeeding:tr('Alăptați?','Вы кормите грудью?','Are you breastfeeding?'),
@@ -1071,9 +1071,23 @@ function pharmacistView(q){
 function resultsView(q){
  bar('none');
  const list=selectedQuizProducts(q),selection=quizSelectionRows(q);
- const content=list.length?'<div class="grid">'+list.map(card).join('')+'</div>':'<div class="empty"><h2>'+tr('Niciun produs pentru profilul ales','Нет товаров для выбранного профиля','No products for the selected profile')+'</h2><p>'+tr('În această subcategorie nu sunt produse disponibile pentru profilul ales. Poți schimba subcategoria sau discuta cu expertul.','В этой подкатегории нет товаров для выбранного профиля. Выберите другую подкатегорию или обратитесь к эксперту.','This subcategory has no products for the selected profile. Choose another subcategory or speak to the expert.')+'</p></div>';
+ const compare=p=>{
+   const r=record(p),checked=!data.reviewVariant.includes(p.id);
+   const ingredients=checked?(r.comp||[]).map(row=>row.slice(0,2).filter(Boolean).join(' ')).join(', '):'';
+   return '<article class="box">'+card(p)+'<p><strong>'+esc(money(p))+'</strong></p><p>'+esc(ingredients)+'</p><button class="btn pri" data-plan-product="'+esc(p.id)+'">'+tr('Pregătește planul cu farmacistul','Составить план с фармацевтом','Prepare plan with pharmacist')+'</button></article>';
+ };
+ const content=list.length?'<div class="grid">'+list.slice(0,3).map(compare).join('')+'</div>'+(list.length>3?'<details><summary>'+tr('Alte opțiuni eligibile','Другие подходящие варианты','Other eligible options')+'</summary><div class="grid">'+list.slice(3).map(compare).join('')+'</div></details>':''):'<div class="empty"><h2>'+tr('Niciun produs pentru profilul ales','Нет товаров для выбранного профиля','No products for the selected profile')+'</h2><p>'+tr('În această subcategorie nu sunt produse disponibile pentru profilul ales. Poți schimba subcategoria sau discuta cu expertul.','В этой подкатегории нет товаров для выбранного профиля. Выберите другую подкатегорию или обратитесь к эксперту.','This subcategory has no products for the selected profile. Choose another subcategory or speak to the expert.')+'</p></div>';
  app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для','Products for')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(list.length)+'</span></div><div class="btnwrap"><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button class="btn" data-browse-all>'+browseAllLabel()+'</button></div></section><section class="sec"><div class="ref-group"><button class="btn" data-qa="subcategory">'+tr('Schimbă subcategoria','Изменить подкатегорию','Change subcategory')+'</button><button class="btn" data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><span>'+esc(selection[0][1])+'</span></div><h2>'+esc(selection[1][1])+'</h2>'+content+'</section>';
 }
+function showCoursePlan(q,p){
+ const r=record(p), title=tr('Planul tău BINE+','Ваш план BINE+','Your BINE+ plan');
+ app.innerHTML='<section class="q"><h1>'+title+'</h1><h2>'+esc(nameOf(p))+'</h2><p>'+esc(money(p))+'</p><p>'+esc(data.reviewVariant.includes(p.id)?'':r.adm||'')+'</p><form id="course-form"><label>'+tr('Administrarea confirmată de farmacist','Схема, согласованная с фармацевтом','Directions confirmed by the pharmacist')+'<input name="directions" required maxlength="300"></label><label>'+tr('Durata confirmată (zile)','Согласованная длительность (дней)','Confirmed duration (days)')+'<input name="days" type="number" min="1" max="365" required></label><label>'+tr('Câte zile acoperă un ambalaj?','На сколько дней хватает упаковки?','How many days does one pack cover?')+'<input name="coverage" type="number" min="0.01" step="any"></label><p id="course-cost"></p><button class="btn pri">'+tr('Salvează planul','Сохранить план','Save plan')+'</button></form><button class="btn" id="course-back">'+tr('Înapoi la comparație','Назад к сравнению','Back to comparison')+'</button></section>';
+ const form=app.querySelector('form'),cost=app.querySelector('#course-cost');
+ form.oninput=()=>{const days=form.elements.coverage.valueAsNumber;cost.textContent=p.p!=null&&days>0?(p.p/days).toLocaleString(undefined,{maximumFractionDigits:2})+' MDL / '+tr('zi','день','day'):'';};
+ form.onsubmit=e=>{e.preventDefault();const body=[title,nameOf(p),form.elements.directions.value,form.elements.days.value+' '+tr('zile','дн.','days'),money(p),cost.textContent].filter(Boolean).join('\n');const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Plan-BINE+.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ app.querySelector('#course-back').onclick=()=>resultsView(q);
+}
+app.addEventListener('click',event=>{const b=event.target.closest('[data-plan-product]'),q=state.quiz;if(!b||q?.step!=='results')return;const p=selectedQuizProducts(q).find(p=>String(p.id)===b.dataset.planProduct);if(p)showCoursePlan(q,p);});
 function advance(action){
  const q=state.quiz;if(!q)return;
  if(['breastfeeding-yes','breastfeeding-no'].includes(action)&&q.step==='who'&&q.who==='adult'&&q.gender==='F'){
@@ -1085,7 +1099,7 @@ function advance(action){
    const steps=quizSteps(q);q.step=q.step==='pharm'?q.reason:steps[Math.max(0,steps.indexOf(q.step)-1)];
    if(!['category','subcategory'].includes(q.step))state.profile=null;
  }else if(['restart','category','subcategory'].includes(action)&&q.step==='results'){
-   q.step=action==='restart'?'who':action;if(action==='restart'){clearQuizAnswers(q);}state.selected=null;state.expanded.clear();
+   q.step=action==='restart'?'category':action;if(action==='restart'){clearQuizAnswers(q);}state.selected=null;state.expanded.clear();
  }else if(['yes','no'].includes(action)&&['breastfeeding',...screeningQuestions].includes(q.step)){
    if(q.answers[q.step]!==action){
      for(const step of quizSteps(q).slice(quizSteps(q).indexOf(q.step)+1))delete q.answers[step];
@@ -1108,6 +1122,7 @@ function advance(action){
      if(q.step==='category')tick('pages',q.category);
      if(q.step==='supp'){state.profile={who:q.who,gender:q.gender,months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null};if(!q.finished){tick('finished');q.finished=true;}}
      q.step=steps[i+1]||'results';
+     if(q.step==='subcategory'&&(!availableCats().some(c=>c[0]===q.category)||!quizSubgroups(q).size)){q.step='category';q.category=null;q.subcategory=null;}
    }
    if(q.step==='results'){
      state.profile={who:q.who,gender:q.gender,months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null};
