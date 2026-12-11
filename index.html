@@ -1092,7 +1092,7 @@ function titleText(){
  document.getElementById('langLegend').textContent=languageLabel;
  for(const code of ['ro','ru','en']) document.getElementById('lang-'+code).checked=code===state.lang;
  document.getElementById('copyrightBrand').textContent=tr('Farmacii-Sanatate-Frumusete','Аптеки · Здоровье · Красота','Pharmacies · Health · Beauty');
- const browse=document.getElementById('browseAll');browse.textContent=browseAllLabel();browse.hidden=!state.quiz||routeName()==='chestionar';
+ const browse=document.getElementById('browseAll');browse.textContent=browseAllLabel();browse.hidden=!state.quiz||['chestionar','plan'].includes(routeName());
  document.getElementById('infoTitle').textContent=tr('Informații','Информация','Information');
  document.getElementById('infoStores').textContent=tr('Farmacii','Аптеки','Pharmacies');
  document.getElementById('infoCookies').textContent=tr('Politica cookie','Политика файлов cookie','Cookie policy');
@@ -1465,11 +1465,6 @@ function courseDuration(directions) {
  const explicit=sentences.map(s=>s.trim()).find(s=>/^(?:cură de\s+\d|durata (?:curei|tratamentului)\s*[:-]?\s*\d|(?:the )?course(?: is| of| lasts)?\s+\d|курс(?: при[её]ма| составляет)?\s*[:—–-]?\s*\d|\d+(?:\s*[–-]\s*\d+)?\s+(?:de\s+)?(?:zile|săptămâni|luni)(?=[;,. ]|$))/iu.test(s));
  return explicit||tr('Confirmă durata cu farmacistul.','Уточните длительность курса у фармацевта.','Confirm the course duration with the pharmacist.');
 }
-function planDownload(name,body,type){
- const url=URL.createObjectURL(new Blob([body],{type}));
- const link=document.createElement('a');link.href=url;link.download=name;link.click();
- setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
 function planView(q,p,all){
  bar('none');
  const r=record(p),verified=!data.reviewVariant.includes(p.id);
@@ -1488,8 +1483,8 @@ function planView(q,p,all){
  const dayLabel=tr('Durata confirmată (zile)','Согласованная длительность (дней)','Confirmed duration (days)');
  const dayText=()=>draft.days?draft.days+' '+tr(Number(draft.days)===1?'zi':'zile',pluralRu(Number(draft.days),'день','дня','дней'),Number(draft.days)===1?'day':'days'):duration;
  const course=card('🗓',durationLabel,'<p id="plan-duration">'+esc(dayText())+'</p><details><summary>'+tr('Completează cu farmacistul','Заполнить с фармацевтом','Complete with the pharmacist')+'</summary><label>'+overrideLabel+'<textarea id="plan-directions" maxlength="300" rows="2">'+esc(draft.directions)+'</textarea></label><label>'+dayLabel+'<input id="plan-days" type="number" min="1" max="365" step="1" value="'+esc(draft.days)+'"></label></details>');
- const reminder=card('🔔',tr('Memento în calendar','Напоминание в календаре','Calendar reminder'),'<details><summary>'+tr('Alege data revenirii','Выбрать дату','Choose a follow-up date')+'</summary><form id="plan-reminder"><label>'+tr('Data revenirii','Дата напоминания','Follow-up date')+'<input id="plan-date" type="date" required value="'+esc(draft.date)+'"></label><button class="btn">'+tr('Adaugă în calendar','Добавить в календарь','Add to calendar')+'</button></form></details>');
- const save=card('⇩',tr('Salvează planul pe telefon','Сохраните план на телефоне','Save the plan on your phone'),'<div class="plan-actions"><button class="btn pri" id="plan-download">'+tr('Descarcă planul','Скачать план','Download plan')+'</button>'+(typeof navigator.share==='function'?'<button class="btn" id="plan-share">'+tr('Distribuie','Поделиться','Share')+'</button>':'')+'<a id="plan-viber" href="viber://forward">Viber</a><a class="plan-email" id="plan-email" href="mailto:">E-mail</a></div>');
+ const reminder=card('🔔',tr('Memento în calendar','Напоминание в календаре','Calendar reminder'),'<details><summary>'+tr('Alege data revenirii','Выбрать дату','Choose a follow-up date')+'</summary><div><label>'+tr('Data revenirii','Дата напоминания','Follow-up date')+'<input id="plan-date" type="date" required value="'+esc(draft.date)+'"></label><a id="plan-calendar" class="btn" download="Memento-BINE+.ics">'+tr('Adaugă în calendar','Добавить в календарь','Add to calendar')+'</a></div></details>');
+ const save=card('⇩',tr('Salvează planul pe telefon','Сохраните план на телефоне','Save the plan on your phone'),'<div class="plan-actions"><a class="btn pri" download="Plan-BINE+.txt" id="plan-download">'+tr('Descarcă planul','Скачать план','Download plan')+'</a>'+(typeof navigator.share==='function'?'<button class="btn" id="plan-share">'+tr('Distribuie','Поделиться','Share')+'</button>':'')+'<a id="plan-viber" href="viber://forward">Viber</a><a class="plan-email" id="plan-email" href="mailto:">E-mail</a></div>');
  const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
  const cautions=tr('Atenționări','Меры предосторожности','Warnings');
  app.innerHTML='<div class="recommendations plan-page"><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<details><summary>'+cautions+'</summary><p>'+esc(warning)+'</p></details>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+reminder+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav></div>';
@@ -1497,25 +1492,28 @@ function planView(q,p,all){
  const sync=()=>{
    app.querySelector('#plan-duration').textContent=dayText();
    app.querySelector('#plan-viber').href='viber://forward?text='+encodeURIComponent(text());
+   app.querySelector('#plan-download').href='data:text/plain;charset=utf-8,'+encodeURIComponent(text());
    app.querySelector('#plan-email').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text());
  };
  const days=app.querySelector('#plan-days');
  days.oninput=()=>{draft.days=days.validity.valid?days.value:'';sync();};
  app.querySelector('#plan-directions').oninput=e=>{draft.directions=e.target.value.trim();sync();};
- app.querySelector('#plan-download').onclick=()=>planDownload('Plan-BINE+.txt',text(),'text/plain;charset=utf-8');
  const share=app.querySelector('#plan-share');
- if(share)share.onclick=async()=>{try{await navigator.share({title,text:text()});}catch(error){if(error.name!=='AbortError')planDownload('Plan-BINE+.txt',text(),'text/plain;charset=utf-8');}};
+ if(share)share.onclick=async()=>{try{await navigator.share({title,text:text()});}catch(error){if(error.name!=='AbortError')app.querySelector('#plan-download').click();}};
  const date=app.querySelector('#plan-date');
  const now=new Date(),localDate=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
- date.min=localDate;date.oninput=()=>{draft.date=date.value;};
- app.querySelector('#plan-reminder').onsubmit=event=>{
-   event.preventDefault();
-   if(!date.value||!date.validity.valid)return;
+ date.min=localDate;
+ const calendar=app.querySelector('#plan-calendar');
+ const updateReminder=()=>{
+   draft.date=date.value;
+   calendar.hidden=!date.value||!date.validity.valid;
+   if(calendar.hidden){calendar.removeAttribute('href');return;}
    const day=date.value.replace(/-/g,''), stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
    const reminderTitle=tr('Revenire BINE+','Напоминание BINE+','BINE+ follow-up');
    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BINE+//Plan//RO','BEGIN:VEVENT','UID:'+day+'-'+p.id+'@bineplus','DTSTAMP:'+stamp,'DTSTART:'+day+'T090000','DURATION:PT15M','SUMMARY:'+reminderTitle,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+reminderTitle,'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
-   planDownload('Memento-BINE+.ics',ics,'text/calendar;charset=utf-8');
+   calendar.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
  };
+ date.oninput=updateReminder;updateReminder();
  sync();
 }
 function advance(action){
