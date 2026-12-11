@@ -240,9 +240,22 @@ footer[hidden] {display:none}
 .lang-options label {display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:44px;padding:0 12px;border-radius:9px;cursor:pointer;color:var(--ink)}
 .lang-options label:hover,.lang-options label:focus-within {background:var(--wash,#edf6f6)}
 .lang-options input {width:18px;height:18px;accent-color:var(--actd)}
-.stage {flex-wrap:wrap}
-.btn.quiz-exit {margin-left:auto;padding:10px 18px;border:3px solid var(--act);border-radius:16px;background:var(--tint);color:var(--ink);text-align:center}
-.btn.quiz-exit:hover {background:var(--tint);border-color:var(--actd)}
+.quiz-actions{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 14px}
+.quiz-actions .quiz-exit{grid-column:1;grid-row:1;justify-self:start;background:#b42332;border-color:#b42332;color:#fff;text-align:center}
+.quiz-actions .quiz-exit:hover,.quiz-actions .quiz-exit:focus-visible{background:#951b28;border-color:#951b28;color:#fff}
+.quiz-actions .quiz-step{grid-column:2;grid-row:1;text-align:center}
+.quiz-actions .quiz-next{grid-column:3;grid-row:1;justify-self:end}
+.quiz-actions .btn{min-height:48px;padding:8px 18px;font-size:1rem;line-height:1.25}
+.quiz-actions .quiz-next:disabled{background:var(--line);border-color:var(--line);color:var(--mute);cursor:not-allowed}
+.recommendations>.quiz-actions{margin-bottom:16px}
+@media(max-width:600px){
+ .quiz-actions{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+ .quiz-actions .quiz-step{grid-column:1/-1;grid-row:2}
+ .quiz-actions .quiz-next{grid-column:2}
+ .quiz-actions .btn{min-height:44px;padding:8px 12px}
+}
+
+
 
 .allergy-panel h2 {font-size:24px;scroll-margin-top:110px}
 .allergy-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -1377,6 +1390,17 @@ function completeIdentity(q){return q.who==='adult'?['M','F'].includes(q.gender)
 function startQuiz(origin){
  state.quiz=blankQuiz(origin);state.profile=null;state.selected=null;state.expanded.clear();lastTouch=0;touch();tick('starts');
 }
+function continueButton(enabled,classes){
+ return '<button type="button" class="'+classes+'" data-qa="next"'+(enabled?'':' disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button>';
+}
+function quizHeader(stepLabel='',nextEnabled=null){
+ const exit='<a class="btn quiz-exit" href="#acasa" data-exit>'+tr('Ieși din chestionar','Выйти из анкеты','Exit questionnaire')+'</a>';
+ const step=stepLabel?'<strong class="quiz-step">'+esc(stepLabel)+'</strong>':'';
+ return '<div class="quiz-actions">'+exit+step+(nextEnabled===null?'':continueButton(nextEnabled,'btn pri quiz-next'))+'</div>';
+}
+function updateContinueButtons(enabled){
+ for(const button of app.querySelectorAll('[data-qa="next"]'))button.disabled=!enabled;
+}
 function quizView(){
  const q=state.quiz;if(!q)return;
  bar('quiz');
@@ -1422,7 +1446,9 @@ function quizView(){
 
  }
  const context=q.step!=='category'&&catBySlug[q.category]?'<p class="quiz-context">'+quizSelectionRows(q).map(([,name])=>esc(name)).join(' <span aria-hidden="true">›</span> ')+'</p>':'';
- app.innerHTML='<section class="q"><div class="stage"><strong>'+tr('Pasul','Шаг','Step')+' '+(index+1)+tr(' din ',' из ',' of ')+steps.length+'</strong><a class="btn quiz-exit" href="#acasa" data-exit>'+tr('Ieși din chestionar','Выйти из анкеты','Exit questionnaire')+'</a></div><div class="prog" style="--quiz-steps:'+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div>'+context+'<h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+'<button class="next" data-qa="next" '+(canContinueQuiz(q)?'':'disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div></section>';
+ const ready=canContinueQuiz(q);
+ const progress=tr('Pasul','Шаг','Step')+' '+(index+1)+tr(' din ',' из ',' of ')+steps.length;
+ app.innerHTML='<section class="q">'+quizHeader(progress,ready)+'<div class="prog" style="--quiz-steps:'+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div>'+context+'<h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+continueButton(ready,'next')+'</div></section>';
 }
 function pharmacistView(q){
  const kind={...(q.who==='adult'&&q.gender==='F'?{breastfeeding:tr('Alăptare','Грудное вскармливание','Breastfeeding')} : {}),allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства','Other supplements or medicines')};
@@ -1430,10 +1456,10 @@ function pharmacistView(q){
  if(q.reason==='chronic'&&clinicalStop(q)){
    const selected=q.conditions.map(id=>esc(tr(...conditionLabels[id]))).join(', ');
    const urgent=urgentUrinary(q)?'<p role="alert">'+tr(...medicalAssessment)+'</p>':'';
-   app.innerHTML='<section class="q"><h1>'+tr(...unavailableClinical)+'</h1>'+urgent+'<p>'+selected+'</p><p>'+showExpertScreen()+'.</p><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button><a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a></div></section>';
+   app.innerHTML='<section class="q">'+quizHeader()+'<h1>'+tr(...unavailableClinical)+'</h1>'+urgent+'<p>'+selected+'</p><p>'+showExpertScreen()+'.</p><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button><a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a></div></section>';
    return;
  }
- app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту','Please speak to a pharmacist')+'</h1><p class="farmtxt">'+(q.noEligible?tr('Nu au rămas produse pentru selecția făcută.','Для выбранных ответов не осталось товаров.','No products remain for these selections.')+' ':'')+(needsAllergyReview(q)?tr('Recomandările automate sunt suspendate până când expertul verifică alergenul.','Автоматический подбор приостановлен до проверки аллергена специалистом.','Automated recommendations are paused until the pharmacist checks the allergen.')+' ':'')+showExpertScreen()+'.'+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+allergySummary(q)+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button>'+(needsAllergyReview(q)?'<a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a>':'<button class="btn pri" data-browse-all>'+browseAllLabel()+'</button>')+'</div></section>';
+ app.innerHTML='<section class="q">'+quizHeader()+'<h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту','Please speak to a pharmacist')+'</h1><p class="farmtxt">'+(q.noEligible?tr('Nu au rămas produse pentru selecția făcută.','Для выбранных ответов не осталось товаров.','No products remain for these selections.')+' ':'')+(needsAllergyReview(q)?tr('Recomandările automate sunt suspendate până când expertul verifică alergenul.','Автоматический подбор приостановлен до проверки аллергена специалистом.','Automated recommendations are paused until the pharmacist checks the allergen.')+' ':'')+showExpertScreen()+'.'+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+allergySummary(q)+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button>'+(needsAllergyReview(q)?'<a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a>':'<button class="btn pri" data-browse-all>'+browseAllLabel()+'</button>')+'</div></section>';
 }
 function recommendationTitle(goal) {
  const topics={
@@ -1489,8 +1515,8 @@ function resultsView(q){
  const allergy=q.answers.allergy==='yes'?'<p class="rec-allergy">'+tr('Lista ține cont de alergenii selectați. Confirmă compoziția de pe ambalaj cu farmacistul.','Список учитывает выбранные аллергены. Проверьте состав на упаковке с фармацевтом.','The list takes your selected allergens into account. Confirm the ingredients on the pack with the pharmacist.')+'</p>':'';
  const guidance=tr('Lista ține cont de răspunsurile tale. Discută alegerea finală cu farmacistul.','Список составлен с учётом ваших ответов. Обсудите окончательный выбор с фармацевтом.','This list reflects your answers. Discuss your final choice with the pharmacist.');
  const heading=primary.length?recommendationTitle(q.goal):tr('Recomandările tale','Ваши рекомендации','Your recommendations');
- app.innerHTML='<div class="recommendations"><div class="rec-head"><p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div><h1>'+esc(heading)+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+'<button class="btn pri rec-continue" id="continue-to-plan"'+(state.selected?'':' disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div>';
- app.querySelector('#continue-to-plan').onclick=()=>{if(all.some(p=>p.id===state.selected))nav('plan');};
+ app.innerHTML='<div class="recommendations">'+quizHeader('',Boolean(state.selected))+'<div class="rec-head"><p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div><h1>'+esc(heading)+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+continueButton(Boolean(state.selected),'btn pri rec-continue')+'</div>';
+
 }
 const feliciaCourses = {
   "85567": ["stoptoxin-forte-caps-n30","Cel puțin 4 săptămâni.","Не менее 4 недель.","At least 4 weeks."],
@@ -1613,7 +1639,7 @@ function planView(q,p,all){
  const save=card('↗',shareTitle,'<div class="plan-actions"><button type="button" class="btn pri" id="plan-share" aria-controls="plan-share-options">'+shareLabel+'</button><button type="button" class="btn plan-print-action" id="plan-print">'+printLabel+'</button><a class="btn" id="plan-viber" href="viber://forward">Viber</a><a class="btn" id="plan-email" href="mailto:">E-mail</a></div><div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn" id="share-copy">'+copyLabel+'</button><button class="btn" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
  const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
  const cautions=tr('Atenționări','Меры предосторожности','Warnings');
- app.innerHTML='<div class="recommendations plan-page"><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<details><summary>'+cautions+'</summary><p>'+esc(warning)+'</p></details>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+reminder+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
+ app.innerHTML='<div class="recommendations plan-page">'+quizHeader()+'<div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<details><summary>'+cautions+'</summary><p>'+esc(warning)+'</p></details>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+reminder+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
  const fields=()=>[
    [tr('Rezultat așteptat','Ожидаемый результат','Expected result'),expected],
    [information,directions],
@@ -1677,6 +1703,10 @@ function planView(q,p,all){
 }
 function advance(action){
  const q=state.quiz;if(!q)return;
+ if(action==='next'&&q.step==='results'){
+   if(recommendationGroups(q).all.some(p=>p.id===state.selected))nav('plan');
+   return;
+ }
  if(q.step==='who'&&['allergy-yes','allergy-no','breastfeeding-yes','breastfeeding-no'].includes(action)){
    const [field,answer]=action.split('-');
    if(field==='breastfeeding'&&q.gender!=='F')return;
@@ -1844,7 +1874,7 @@ document.addEventListener('change',e=>{
  if(e.target.name==='recommendation'&&state.quiz?.step==='results'){
    if(state.selected!==e.target.value)state.quiz.plan=null;
    state.selected=e.target.value;
-   const button=app.querySelector('#continue-to-plan');if(button)button.disabled=false;
+   updateContinueButtons(true);
    return;
  }
  if(e.target.hasAttribute('data-condition')&&state.quiz?.step==='chronic'){
@@ -1856,7 +1886,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='age' && state.quiz?.step==='who'){
    const q=state.quiz,age=e.target.value===''?null:Number(e.target.value);
    q.age=age;
-   const b=app.querySelector('[data-qa="next"]');if(b)b.disabled=!canContinueQuiz(q);
+   updateContinueButtons(canContinueQuiz(q));
  }
 });
 document.addEventListener('input',e=>{
@@ -1868,7 +1898,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='allergy-notes'&&q?.step==='who'&&q.answers.allergy==='yes'&&q.allergies.includes('medicine'))q.allergyDetails=e.target.value.slice(0,250);
  if(e.target.id==='other-allergen'&&q?.step==='who'&&q.allergies.includes('other')){
    q.otherAllergen=e.target.value.slice(0,250);
-   app.querySelector('[data-qa="next"]').disabled=!canContinueQuiz(q);
+   updateContinueButtons(canContinueQuiz(q));
  }
 });
 document.addEventListener('click',e=>{
