@@ -293,7 +293,7 @@ footer[hidden] {display:none}
 .goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.5vw,16px);max-width:680px;margin:auto}
 .goal-card{display:grid;align-content:center;justify-items:center;gap:8px;min-height:clamp(88px,13vh,140px);padding:8px 4px;background:white;border:1px solid #d7e2dc;border-radius:16px;color:#10291e;font:inherit;cursor:pointer;box-shadow:0 2px 7px #143a2110}
 .goal-card:focus-visible{outline:3px solid #187f58;outline-offset:2px}
-.goal-card span{font-size:clamp(24px,4vw,38px);line-height:1.1}.goal-card b{font-size:clamp(13px,2vw,20px);line-height:1.15}.q:has(.goal-grid) .qnav{display:block;max-width:680px;margin-inline:auto}.q:has(.goal-grid) .next{width:100%}
+.goal-card span{font-size:clamp(24px,4vw,38px);line-height:1.1}.goal-card b{font-size:clamp(13px,2vw,20px);line-height:1.15}.q:has(> .goal-grid) .qnav{display:block;max-width:680px;margin-inline:auto}.q:has(> .goal-grid) .next{width:100%}
 .goal-grid{width:100%;max-width:960px;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .goal-card{padding:12px 8px;text-align:center}.goal-card span{font-size:clamp(32px,4vw,46px)}
 @media(max-width:520px){.goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -311,6 +311,9 @@ footer[hidden] {display:none}
 .profile-form .qbox .opt{min-height:48px;padding:6px 12px}
 .profile-form .qbox .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .profile-form #adult-age{max-width:14rem}
+.q:has(.profile-form) .qnav{width:100%;max-width:960px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}
+.q:has(.profile-form) .qnav .next{width:auto;min-width:min(150px,45%);margin:0}
+.q:has(.profile-form) .qnav .btn{margin:0}
 </style></head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="#acasa" id="brand"><img src="data:image/png;base64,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" alt="Felicia"><i></i><b>BINE<span class="raised-plus">+</span></b></a><label class="search"><span class="sr" id="searchLabel"></span><input id="q" type="search" autocomplete="off" spellcheck="false"><span aria-hidden="true">⌕</span></label><div class="toolbar"><button class="catalogbtn" id="browseAll" data-browse-all type="button" hidden></button>
@@ -457,8 +460,62 @@ function inPrimaryCategory(p, slug) {
   if (slug==='articulatii') return p.c===4 && p.s!=='Circulație & Venotonice';
   return catBySlug[slug]?.[3]===p.c;
 }
+// Supplement the ingredient rows with local article numbers from the supplied rules,
+// label warnings, and excipients listed on the matching Felicia product pages.
+const labelExclusions = {
+  fish: ['94534','105581','107260','104581','103576','95113','95114','103588'],
+  shellfish: ['103576','95113','95114'],
+  soy: ['90110','104581','103588','103951','103590','103586','103587','103952','103593','103577','103578'],
+  honey: ['96090','94213','107246','103954','103588'],
+  royalJelly: ['104773','104772'],
+  pollen: ['104772','109406'],
+  propolis: ['106678','109635','94213','100996','105870','94217','104772','107246'],
+  pineapple: ['107182']
+};
+// Match only declared ingredients. In particular, the Romanian age warning
+// "peste 18 ani" and names of flavours are not ingredient declarations.
+const ingredientTerms = {
+  fish: /pe[șş]te|fish oil|ulei de peste|somon|cartilaj de rechin/i,
+  shellfish: /crustace|creve[tț]i|krill/i,
+  soy: /\bsoia\b|\bsoy(?:a|bean)?\b/i,
+  honey: /\bmiere\b|\bhoney\b/i,
+  royalJelly: /l[ăa]pti[șşs]or de matc[ăa]|royal jelly/i,
+  pollen: /\bpolen\b|\bpolenul\b/i,
+  propolis: /propolis/i,
+  egg: /\bou\b|ouă|albu[șş] de ou|ovalbumin/i,
+  chamomile: /mu[șşs]e[țţt]el|chamomil|matricaria/i,
+  echinacea: /echinacea/i,
+  pineapple: /ananas|pineapple/i
+};
+const beeAllergens = ['honey','propolis','royalJelly','pollen'];
+const productAllergens = new Map(products.map(p => {
+  const ingredients = (p.comp || []).map(row => row[0]).join(' / ');
+  const blocked = new Set(Object.keys(ingredientTerms).filter(key =>
+    ingredientTerms[key].test(ingredients) || labelExclusions[key]?.includes(p.id)));
+  if (/alergi[^.;]*produse apicole/i.test(p.at)) {
+    for (const key of beeAllergens) blocked.add(key);
+  }
+  return [p.id, blocked];
+}));
+// These summary sheets do not identify the blend ingredients or collagen source.
+const incompleteBlendLabels = new Set(['109472','109471','105867','104703']);
+function allowsAllergySelection(p, allergies) {
+  if (!allergies?.length) return true;
+  if (incompleteBlendLabels.has(p.id) || !p.comp?.length) return false;
+  if (p.id==='104546' && allergies.includes('fish')) return false;
+  return !allergies.some(key => key==='other' || key==='medicine' || productAllergens.get(p.id)?.has(key));
+}
+function questionnaireProfile(q) {
+  return {who:q.who, gender:q.gender, months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null,
+    allergies:q.answers.allergy==='yes'?[...q.allergies]:[]};
+}
+function needsAllergyReview(q) {
+  return q.answers.allergy==='yes' && q.allergies.some(key=>key==='other'||key==='medicine');
+}
+
 function eligible(p, profile) {
   if (!profile) return true;
+  if (!allowsAllergySelection(p,profile.allergies)) return false;
   if (data.reviewAge.includes(p.id) || data.reviewVariant.includes(p.id)) return false;
   if (profile.who==='adult') return p.c!==7 && p.mx>=216 && (p.g==='A' || p.g===profile.gender);
   const m = profile.months;
@@ -969,13 +1026,14 @@ function unavailable(){
 
 const screeningQuestions=['chronic','supp'];
 function quizSteps(q){return ['category','who',...screeningQuestions,'subcategory'];}
-// Source: Chestionar_BINE+_varianta adaptata.xlsx, Întrebări actuale, row 8;
-// aspirin is also listed in Întrebări pe situații, S02. These are declared
-// allergies for the pharmacist, not a product-allergen compatibility filter.
+// Questionnaire allergen choices; generalized and medication allergies require manual review.
+
+
 const allergyOptions=[
  ['honey','Miere','Мёд','Honey'],
  ['propolis','Propolis','Прополис','Propolis'],
- ['pollen','Polen','Пыльца','Pollen'],
+ ['pollen','Polen apicol','Пчелиная пыльца','Bee pollen'],
+ ['royalJelly','Lăptișor de matcă','Маточное молочко','Royal jelly'],
  ['fish','Pește','Рыба','Fish'],
  ['shellfish','Crustacee','Ракообразные','Crustaceans'],
  ['soy','Soia','Соя','Soy'],
@@ -984,10 +1042,10 @@ const allergyOptions=[
  ['echinacea','Echinacea','Эхинацея','Echinacea'],
  ['pineapple','Ananas','Ананас','Pineapple'],
  ['medicine','Medicamente (ex. aspirină)','Лекарства (например, аспирин)','Medicines (e.g. aspirin)'],
-
+ ['other','Altă alergie','Другая аллергия','Other allergy']
 
 ];
-const blankQuiz=origin=>({step:'category',category:null,subcategory:null,answers:{},allergies:[],allergyDetails:'',who:'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
+const blankQuiz=origin=>({step:'category',category:null,subcategory:null,answers:{},allergies:[],allergyDetails:'',otherAllergen:'',who:'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
 const selectedAllergies=q=>allergyOptions.filter(([id])=>q.allergies.includes(id));
 function quizSubgroups(q,profile=state.profile){
  const goal=quizGoals.find(g=>g[0]===q.goal);
@@ -1004,7 +1062,7 @@ function quizSelectionRows(q){
  return [[tr('Categoria','Категория','Category'),q.goal?tr(...quizGoals.find(g=>g[0]===q.goal).slice(3,6)):'—'],[tr('Subcategoria','Подкатегория','Subcategory'),selected.length?subName(selected[0]):'—']];
 }
 function clearQuizAnswers(q,resetIdentity=false){
- q.answers={};q.allergies=[];q.allergyDetails='';q.reason=null;q.subcategory=null;
+ q.answers={};q.allergies=[];q.allergyDetails='';q.otherAllergen='';q.reason=null;q.subcategory=null;
  state.profile=null;state.selected=null;state.expanded.clear();
  if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=null;q.age=null;q.unit='years';}
 }
@@ -1045,13 +1103,15 @@ function canContinueQuiz(q){
  if(q.step==='subcategory')return quizSubgroups(q).has(q.subcategory);
  if(q.step==='who')return completeIdentity(q)
    && (q.gender!=='F'||['yes','no'].includes(q.answers.breastfeeding))
-   && (q.answers.allergy==='no'||(q.answers.allergy==='yes'&&selectedAllergies(q).length>0));
+   && (q.answers.allergy==='no'||(q.answers.allergy==='yes'&&selectedAllergies(q).length>0&&(!q.allergies.includes('other')||Boolean(q.otherAllergen.trim()))));
 
  return ['yes','no'].includes(q.answers[q.step]);
 }
 function allergyPanel(q){
  const open=q.answers.allergy==='yes';
- return '<section id="allergy-details" class="qbox allergy-panel" '+(open?'':'hidden')+'><h2 id="allergy-title">'+(q.who==='kid'?tr('La ce are copilul alergie?','На что у ребёнка аллергия?','What is the child allergic to?'):tr('La ce aveți alergie?','На что у вас аллергия?','What are you allergic to?'))+'</h2><p class="hint" id="allergy-hint">'+tr('Puteți bifa mai multe variante.','Можно выбрать несколько вариантов.','You can select more than one option.')+'</p><div class="allergy-options" role="group" aria-labelledby="allergy-title" aria-describedby="allergy-hint">'+allergyOptions.map(([id,...labels])=>'<label class="allergy-choice'+(q.allergies.includes(id)?' on':'')+'"><input type="checkbox" data-allergy="'+id+'" '+(q.allergies.includes(id)?'checked':'')+'><span>'+esc(tr(...labels))+'</span></label>').join('')+'</div>'+(q.allergies.includes('medicine')?'<label class="allergy-notes" for="allergy-notes">'+tr('Detalii (opțional)','Подробности (необязательно)','Details (optional)')+'<input id="allergy-notes" type="text" maxlength="250" autocomplete="off" value="'+esc(q.allergyDetails)+'" placeholder="'+esc(tr('De exemplu, numele medicamentului','Например, название лекарства','For example, the medicine name'))+'"></label>':'')+'</section>';
+ const other=q.allergies.includes('other')?'<label class="allergy-notes" for="other-allergen">'+tr('Specifică alergenul','Укажите аллерген','Specify the allergen')+'<input id="other-allergen" type="text" required maxlength="250" autocomplete="off" value="'+esc(q.otherAllergen)+'"></label><p class="hint">'+tr('Expertul va verifica alergenul înainte de recomandare.','Специалист проверит аллерген перед подбором товара.','The pharmacist will check this allergen before recommending a product.')+'</p>':'';
+
+ return '<section id="allergy-details" class="qbox allergy-panel" '+(open?'':'hidden')+'><h2 id="allergy-title">'+(q.who==='kid'?tr('La ce are copilul alergie?','На что у ребёнка аллергия?','What is the child allergic to?'):tr('La ce aveți alergie?','На что у вас аллергия?','What are you allergic to?'))+'</h2><p class="hint" id="allergy-hint">'+tr('Puteți bifa mai multe variante.','Можно выбрать несколько вариантов.','You can select more than one option.')+'</p><div class="allergy-options" role="group" aria-labelledby="allergy-title" aria-describedby="allergy-hint">'+allergyOptions.map(([id,...labels])=>'<label class="allergy-choice'+(q.allergies.includes(id)?' on':'')+'"><input type="checkbox" data-allergy="'+id+'" '+(q.allergies.includes(id)?'checked':'')+'><span>'+esc(tr(...labels))+'</span></label>').join('')+'</div>'+(q.allergies.includes('medicine')?'<label class="allergy-notes" for="allergy-notes">'+tr('Detalii (opțional)','Подробности (необязательно)','Details (optional)')+'<input id="allergy-notes" type="text" maxlength="250" autocomplete="off" value="'+esc(q.allergyDetails)+'" placeholder="'+esc(tr('De exemplu, numele medicamentului','Например, название лекарства','For example, the medicine name'))+'"></label>':'') +other+'</section>';
 }
 function chooseAllergy(id,checked){
  const q=state.quiz;
@@ -1059,11 +1119,13 @@ function chooseAllergy(id,checked){
  q.allergies=q.allergies.filter(value=>value!==id);
  if(checked)q.allergies.push(id);
  if(id==='medicine'&&!checked)q.allergyDetails='';
+ if(id==='other'&&!checked)q.otherAllergen='';
+ q.subcategory=null;state.profile=null;
  quizView();app.querySelector('[data-allergy="'+id+'"]').focus({preventScroll:true});
 }
 function allergySummary(q){
  if(q.answers.allergy!=='yes')return '';
- return '<div class="allergy-summary"><span>'+tr('Alergii selectate','Выбранные аллергии','Selected allergies')+'</span><ul>'+selectedAllergies(q).map(([, ...labels])=>'<li>'+esc(tr(...labels))+'</li>').join('')+'</ul>'+(q.allergyDetails.trim()?'<p><strong>'+tr('Detalii','Подробности','Details')+':</strong> '+esc(q.allergyDetails.trim())+'</p>':'')+'</div>';
+ return '<div class="allergy-summary"><span>'+tr('Alergii selectate','Выбранные аллергии','Selected allergies')+'</span><ul>'+selectedAllergies(q).map(([id, ...labels])=>'<li>'+esc(tr(...labels))+(id==='other'?' — '+esc(q.otherAllergen):'')+'</li>').join('')+'</ul>'+(q.allergyDetails.trim()?'<p><strong>'+tr('Detalii','Подробности','Details')+':</strong> '+esc(q.allergyDetails.trim())+'</p>':'')+'</div>';
 }
 function ageText(q){
  if(q.unit==='months')return q.age+' '+tr(q.age===1?'lună':'luni',pluralRu(q.age,'месяц','месяца','месяцев'),q.age===1?'month':'months');
@@ -1119,7 +1181,7 @@ function quizView(){
 function pharmacistView(q){
  const kind={...(q.who==='adult'&&q.gender==='F'?{breastfeeding:tr('Alăptare','Грудное вскармливание','Breastfeeding')} : {}),allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства','Other supplements or medicines')};
  const rows=[...(q.category?quizSelectionRows(q):[]),[tr('Pentru cine','Для кого','Who the product is for'),profileText(q)],...Object.entries(kind).map(([key,label])=>[label,q.answers[key]==='yes'?tr('Da','Да','Yes'):q.answers[key]==='no'?tr('Nu','Нет','No'):'—'])];
- app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту','Please speak to a pharmacist')+'</h1><p class="farmtxt">'+showExpertScreen()+'.'+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+allergySummary(q)+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button><button class="btn pri" data-browse-all>'+browseAllLabel()+'</button></div></section>';
+ app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту','Please speak to a pharmacist')+'</h1><p class="farmtxt">'+(q.noEligible?tr('Nu au rămas produse pentru selecția făcută.','Для выбранных ответов не осталось товаров.','No products remain for these selections.')+' ':'')+(needsAllergyReview(q)?tr('Recomandările automate sunt suspendate până când expertul verifică alergenul.','Автоматический подбор приостановлен до проверки аллергена специалистом.','Automated recommendations are paused until the pharmacist checks the allergen.')+' ':'')+showExpertScreen()+'.'+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+allergySummary(q)+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button>'+(needsAllergyReview(q)?'<a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a>':'<button class="btn pri" data-browse-all>'+browseAllLabel()+'</button>')+'</div></section>';
 }
 function resultsView(q){
  bar('none');
@@ -1130,7 +1192,7 @@ function resultsView(q){
    return '<article class="box">'+card(p)+'<p><strong>'+esc(money(p))+'</strong></p><p>'+esc(ingredients)+'</p><button class="btn pri" data-plan-product="'+esc(p.id)+'">'+tr('Pregătește planul cu farmacistul','Составить план с фармацевтом','Prepare plan with pharmacist')+'</button></article>';
  };
  const content=list.length?'<div class="grid">'+list.slice(0,3).map(compare).join('')+'</div>'+(list.length>3?'<details><summary>'+tr('Alte opțiuni eligibile','Другие подходящие варианты','Other eligible options')+'</summary><div class="grid">'+list.slice(3).map(compare).join('')+'</div></details>':''):'<div class="empty"><h2>'+tr('Niciun produs pentru profilul ales','Нет товаров для выбранного профиля','No products for the selected profile')+'</h2><p>'+tr('În această subcategorie nu sunt produse disponibile pentru profilul ales. Poți schimba subcategoria sau discuta cu expertul.','В этой подкатегории нет товаров для выбранного профиля. Выберите другую подкатегорию или обратитесь к эксперту.','This subcategory has no products for the selected profile. Choose another subcategory or speak to the expert.')+'</p></div>';
- app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для','Products for')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(list.length)+'</span></div><div class="btnwrap"><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button class="btn" data-browse-all>'+browseAllLabel()+'</button></div></section><section class="sec"><div class="ref-group"><button class="btn" data-qa="subcategory">'+tr('Schimbă subcategoria','Изменить подкатегорию','Change subcategory')+'</button><button class="btn" data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><span>'+esc(selection[0][1])+'</span></div><h2>'+esc(selection[1][1])+'</h2>'+content+'</section>';
+ app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для','Products for')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(list.length)+'</span></div><div class="btnwrap"><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button class="btn" data-browse-all>'+browseAllLabel()+'</button></div></section><section class="sec"><div class="ref-group"><button class="btn" data-qa="subcategory">'+tr('Schimbă subcategoria','Изменить подкатегорию','Change subcategory')+'</button><button class="btn" data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><span>'+esc(selection[0][1])+'</span></div><h2>'+esc(selection[1][1])+'</h2>'+(q.answers.allergy==='yes'?'<p class="hint">'+tr('Lista ține cont de alergenii selectați și de informațiile disponibile în fișe. Confirmați compoziția de pe ambalaj cu expertul.','Список учитывает выбранные аллергены и сведения из карточек. Проверьте состав на упаковке со специалистом.','This list uses your selected allergens and the available product information. Check the package ingredients with the pharmacist.')+'</p>':'')+content+'</section>';
 }
 function showCoursePlan(q,p){
  const r=record(p), title=tr('Planul tău BINE+','Ваш план BINE+','Your BINE+ plan');
@@ -1149,7 +1211,7 @@ function advance(action){
    if(q.answers[field]!==answer){
      q.answers[field]=answer;
      for(const key of screeningQuestions)delete q.answers[key];
-     if(field==='allergy'&&answer==='no'){q.allergies=[];q.allergyDetails='';}
+     if(field==='allergy'&&answer==='no'){q.allergies=[];q.allergyDetails='';q.otherAllergen='';}
      q.reason=null;q.subcategory=null;state.profile=null;
    }
    quizView();titleText();app.querySelector('[data-qa="'+action+'"]').focus({preventScroll:true});return;
@@ -1174,18 +1236,19 @@ function advance(action){
    return;
  }
  else if(action==='next'&&canContinueQuiz(q)){
-   if(q.answers[q.step]==='yes'||(q.step==='who'&&(q.answers.allergy==='yes'||q.answers.breastfeeding==='yes'))){
+   q.noEligible=false;
+   if(q.answers[q.step]==='yes'||(q.step==='who'&&(needsAllergyReview(q)||q.answers.breastfeeding==='yes'))){
      q.reason=q.step;q.step='pharm';state.profile=null;
      if(!q.referred){tick('referrals');q.referred=true;}tick('pages','farmacist');
    }else{
      const steps=quizSteps(q),i=steps.indexOf(q.step);
      if(q.step==='category')tick('pages',q.category);
-     if(q.step==='supp'){state.profile={who:q.who,gender:q.gender,months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null};if(!q.finished){tick('finished');q.finished=true;}}
+     if(q.step==='supp'){state.profile=questionnaireProfile(q);if(!q.finished){tick('finished');q.finished=true;}}
      q.step=steps[i+1]||'results';
-     if(q.step==='subcategory'&&!quizSubgroups(q).size){q.reason='supp';q.step='pharm';}
+     if(q.step==='subcategory'&&!quizSubgroups(q).size){q.noEligible=true;q.reason='supp';q.step='pharm';}
    }
    if(q.step==='results'){
-     state.profile={who:q.who,gender:q.gender,months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null};
+     state.profile=questionnaireProfile(q);
      state.origin=q.category;
      if(!q.finished){tick('finished');q.finished=true;}tick('pages','rezultate');
    }
@@ -1309,6 +1372,10 @@ document.addEventListener('input',e=>{
    app.querySelector('[data-qa="next"]').disabled=!canContinueQuiz(q);
  }
  if(e.target.id==='allergy-notes'&&q?.step==='who'&&q.answers.allergy==='yes'&&q.allergies.includes('medicine'))q.allergyDetails=e.target.value.slice(0,250);
+ if(e.target.id==='other-allergen'&&q?.step==='who'&&q.allergies.includes('other')){
+   q.otherAllergen=e.target.value.slice(0,250);
+   app.querySelector('[data-qa="next"]').disabled=!canContinueQuiz(q);
+ }
 });
 document.addEventListener('click',e=>{
  const el=e.target.closest('a,button');if(!el||el.disabled||el.isConnected===false)return;
