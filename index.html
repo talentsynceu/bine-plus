@@ -244,8 +244,9 @@ footer[hidden] {display:none}
 .lang-options input {width:18px;height:18px;accent-color:var(--actd)}
 .quiz-actions{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 14px}
 :root{--referral-red:#b42332}
-.quiz-actions .quiz-exit{grid-column:1;grid-row:1;justify-self:start;background:var(--referral-red);border-color:var(--referral-red);color:#fff;text-align:center}
-.quiz-actions .quiz-exit:hover,.quiz-actions .quiz-exit:focus-visible{background:#951b28;border-color:#951b28;color:#fff}
+.quiz-actions .back-action{grid-column:1;grid-row:1;justify-self:start}
+.btn.quiz-exit{background:var(--referral-red);border-color:var(--referral-red);color:#fff;text-align:center}
+.btn.quiz-exit:is(:hover,:focus-visible){background:#951b28;border-color:#951b28;color:#fff}
 .quiz-actions .quiz-step{grid-column:2;grid-row:1;text-align:center}
 .quiz-actions .quiz-next{grid-column:3;grid-row:1;justify-self:end}
 .quiz-actions .btn{min-height:48px;padding:8px 18px;font-size:1rem;line-height:1.25}
@@ -312,7 +313,7 @@ footer[hidden] {display:none}
 .goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.5vw,16px);max-width:680px;margin:auto}
 .goal-card{display:grid;align-content:center;justify-items:center;gap:8px;min-height:clamp(88px,13vh,140px);padding:8px 4px;background:white;border:1px solid #d7e2dc;border-radius:16px;color:#10291e;font:inherit;cursor:pointer;box-shadow:0 2px 7px #143a2110}
 .goal-card:focus-visible{outline:3px solid #187f58;outline-offset:2px}
-.goal-card span{font-size:clamp(24px,4vw,38px);line-height:1.1}.goal-card b{font-size:clamp(13px,2vw,20px);line-height:1.15}.q:has(> .goal-grid) .qnav{display:block;max-width:680px;margin-inline:auto}.q:has(> .goal-grid) .next{width:100%}
+.goal-card span{font-size:clamp(24px,4vw,38px);line-height:1.1}.goal-card b{font-size:clamp(13px,2vw,20px);line-height:1.15}
 .goal-grid{width:100%;max-width:960px;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .goal-card{padding:12px 8px;text-align:center}.goal-card span{font-size:clamp(32px,4vw,46px)}
 @media(max-width:520px){.goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -330,7 +331,11 @@ footer[hidden] {display:none}
 .profile-form .qbox .opt{min-height:48px;padding:6px 12px}
 .profile-form .qbox .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .adult-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.adult-bands .chip{min-height:46px;padding:7px 3px}
-.q:has(.profile-form) .qnav{width:100%;max-width:960px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}
+.q .qnav,.rec-footer{min-width:0}
+.flow-footer .quiz-exit{flex:0 1 auto;min-width:0;line-height:1.25;white-space:normal}
+.flow-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.expert-nav{max-width:760px;margin:10px auto}
+.ref-card+.flow-footer{max-width:760px;margin-inline:auto}
 .q:has(.profile-form) .qnav .next{width:auto;min-width:min(150px,45%);margin:0}
 .q:has(.profile-form) .qnav .btn{margin:0}
 .q h1[tabindex="-1"]:focus{outline:none}
@@ -459,6 +464,10 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 .catalog-dialog::backdrop{background:rgba(13,40,35,.5)}
 .catalog-dialog h2{font-size:1.35rem}.catalog-dialog p{margin:12px 0 18px}
 .catalog-dialog form{display:flex;gap:10px;flex-wrap:wrap}.catalog-dialog button{max-width:100%;white-space:normal}
+@media(max-width:600px){
+ .flow-footer:has(> :nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .flow-footer:has(> :nth-child(2))>:is(.btn,.next){width:100%;max-width:100%;min-width:0;height:auto;min-height:48px;padding:8px;line-height:1.25;text-align:center}
+}
 @media(max-width:420px){
  .q:has(.profile-form) .qnav .next,.q .qnav .next{min-width:0;max-width:100%;font-size:clamp(17px,5vw,21px);padding-inline:10px}
  .q .qnav .btn{padding-inline:12px}
@@ -1326,14 +1335,14 @@ function category(c){
  if(kids){const sorted=[...groups].sort(([a],[b])=>+a-+b);groups.clear();for(const [k,v] of sorted)groups.set(k,v);}
  const sel=groups.has(state.sub[c[0]])?state.sub[c[0]]:'';
  const choice=(key,label,n)=>'<button class="chip'+(sel===key?' on':'')+'" data-sub="'+esc(key)+'" aria-pressed="'+(sel===key)+'">'+esc(label)+' · '+n+'</button>';
- app.innerHTML='<div class="ref-group"><a class="btn" href="#acasa">'+tr('Toate categoriile','Все категории','All categories')+'</a></div><section class="box sec"><h1>'+esc(categoryName(c))+'</h1><p class="hint">'+quantity(all.length)+'</p><div class="chips">'+choice('',tr('Toate produsele','Все товары','All products'),all.length)+[...groups].map(([k,l])=>choice(k,subName(l[0]),l.length)).join('')+'</div></section>'+[...groups].filter(([k])=>!sel||sel===k).map(([,l])=>'<section class="sec"><h2>'+esc(subName(l[0]))+'</h2><div class="grid'+(kids?' g5':'')+'">'+l.map(card).join('')+'</div></section>').join('');
+ app.innerHTML='<div class="ref-group">'+backButton()+'<a class="btn" href="#acasa">'+tr('Toate categoriile','Все категории','All categories')+'</a></div><section class="box sec"><h1>'+esc(categoryName(c))+'</h1><p class="hint">'+quantity(all.length)+'</p><div class="chips">'+choice('',tr('Toate produsele','Все товары','All products'),all.length)+[...groups].map(([k,l])=>choice(k,subName(l[0]),l.length)).join('')+'</div></section>'+[...groups].filter(([k])=>!sel||sel===k).map(([,l])=>'<section class="sec"><h2>'+esc(subName(l[0]))+'</h2><div class="grid'+(kids?' g5':'')+'">'+l.map(card).join('')+'</div></section>').join('')+sessionFooter();
 }
 function legacyCategories(){
- bar('browse');app.innerHTML='<h1>'+tr('Alege categoria','Выберите категорию','Choose a category')+'</h1><div class="tiles">'+['femei','barbati'].map(slug=>catBySlug[slug]).filter(c=>availableCats().includes(c)).map(tile).join('')+'</div>';
+ bar('browse');app.innerHTML='<nav class="ref-group">'+backButton()+'</nav><h1>'+tr('Alege categoria','Выберите категорию','Choose a category')+'</h1><div class="tiles">'+['femei','barbati'].map(slug=>catBySlug[slug]).filter(c=>availableCats().includes(c)).map(tile).join('')+'</div>'+sessionFooter();
 }
 function searchView(){
  bar('browse');const hits=searchProducts(state.query);
- app.innerHTML='<section class="sec"><div class="sechead"><h1>'+tr('Rezultate pentru','Результаты поиска','Results for')+' „'+esc(state.query)+'”</h1><span>'+quantity(hits.length)+'</span></div>'+(hits.length?'<div class="grid">'+hits.map(card).join('')+'</div>':'<div class="empty"><h2>'+tr('Niciun produs găsit','Товары не найдены','No products found')+'</h2><p>'+tr('Încearcă denumirea de pe cutie, ingredientul sau codul articolului.','Попробуйте название с упаковки, ингредиент или код товара.','Try the name on the packaging, an ingredient or the item code.')+'</p><a class="btn" href="#acasa">'+tr('Vezi categoriile','К категориям','Browse categories')+'</a></div>')+'</section>';
+ app.innerHTML='<nav class="ref-group">'+backButton()+'</nav><section class="sec"><div class="sechead"><h1>'+tr('Rezultate pentru','Результаты поиска','Results for')+' „'+esc(state.query)+'”</h1><span>'+quantity(hits.length)+'</span></div>'+(hits.length?'<div class="grid">'+hits.map(card).join('')+'</div>':'<div class="empty"><h2>'+tr('Niciun produs găsit','Товары не найдены','No products found')+'</h2><p>'+tr('Încearcă denumirea de pe cutie, ingredientul sau codul articolului.','Попробуйте название с упаковки, ингредиент или код товара.','Try the name on the packaging, an ingredient or the item code.')+'</p><a class="btn" href="#acasa">'+tr('Vezi categoriile','К категориям','Browse categories')+'</a></div>')+'</section>'+sessionFooter();
 }
 const showExpertScreen = () => tr('Arată acest ecran expertului','Покажите этот экран эксперту','Show this screen to the expert');
 function displaySKU(p){
@@ -1368,13 +1377,14 @@ function product(p){
  if(sch.length)app.innerHTML+='<section class="sec"><h2>'+tr('Asocieri validate de farmacist','Сочетания, проверенные фармацевтом','Combinations reviewed by a pharmacist')+'</h2><div class="grid">'+sch.map(card).join('')+'</div></section>';
  app.innerHTML+='<p class="article-code"><small>'+tr('Articol','Артикул','Item')+' '+esc(p.id)+'</small></p>';
  if(same.length)app.innerHTML+='<section class="sec"><h2>'+tr('Din aceeași categorie','Из той же категории','In the same category')+'</h2><div class="grid">'+same.map(card).join('')+'</div></section>';
+ app.insertAdjacentHTML('beforeend',sessionFooter());
 }
 function counter(p){
  bar('counter');if(privateProduct(p))return unavailable();
- app.innerHTML='<section class="ref-card"><h2>'+showExpertScreen()+'</h2>'+picture(p)+'<h1>'+esc(nameOf(p))+'</h1>'+displaySKU(p)+'<div><small>'+tr('Cod articol','Код товара','Item code')+'</small><div class="ref-number">'+p.id+'</div></div><div class="btnwrap"><a class="btn" href="#produs-'+p.id+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a><button class="btn pri" data-browse-all>'+browseAllLabel()+'</button></div></section>';
+ app.innerHTML='<nav class="expert-nav">'+backButton()+'</nav><section class="ref-card"><h2>'+showExpertScreen()+'</h2>'+picture(p)+'<h1>'+esc(nameOf(p))+'</h1>'+displaySKU(p)+'<div><small>'+tr('Cod articol','Код товара','Item code')+'</small><div class="ref-number">'+p.id+'</div></div><div class="btnwrap"><a class="btn" href="#produs-'+p.id+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a><button class="btn pri" data-browse-all>'+browseAllLabel()+'</button></div></section>'+sessionFooter();
 }
 function unavailable(){
- bar('none');app.innerHTML='<section class="empty"><h1>'+tr('Produs indisponibil pentru această selecție','Товар недоступен для этого выбора','This product is unavailable for your selection')+'</h1><a class="btn back-action" href="'+(state.profile?'#chestionar':'#acasa')+'">'+tr('Înapoi la produse','Вернуться к товарам','Back to products')+'</a></section>';
+ bar('none');app.innerHTML='<nav class="ref-group">'+backButton()+'</nav><section class="empty"><h1>'+tr('Produs indisponibil pentru această selecție','Товар недоступен для этого выбора','This product is unavailable for your selection')+'</h1></section>'+sessionFooter();
 }
 
 const quizSteps=['category','who','chronic'];
@@ -1506,10 +1516,16 @@ function startQuiz(origin){
 function continueButton(enabled,classes){
  return '<button type="button" class="'+classes+'" data-qa="next"'+(enabled?'':' disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button>';
 }
-function quizHeader(stepLabel='',nextEnabled=null){
+function quizFooter(actions='',classes='qnav'){
  const exit='<a class="btn quiz-exit" href="#acasa" data-exit>'+tr('Ieși din chestionar','Выйти из анкеты','Exit questionnaire')+'</a>';
+ return '<nav class="flow-footer '+classes+'">'+exit+actions+'</nav>';
+}
+function sessionFooter(){
+ return state.quiz?quizFooter('','rec-footer'):'';
+}
+function quizHeader(stepLabel='',nextEnabled=null){
  const step=stepLabel?'<strong class="quiz-step">'+esc(stepLabel)+'</strong>':'';
- return '<div class="quiz-actions">'+exit+step+(nextEnabled===null?'':continueButton(nextEnabled,'btn pri quiz-next'))+'</div>';
+ return '<div class="quiz-actions">'+backButton()+step+(nextEnabled===null?'':continueButton(nextEnabled,'btn pri quiz-next'))+'</div>';
 }
 function updateContinueButtons(enabled){
  for(const button of app.querySelectorAll('[data-qa="next"]'))button.disabled=!enabled;
@@ -1559,7 +1575,7 @@ function quizView(){
  const context=q.step!=='category'?'<p class="quiz-context">'+goalContext(q.goal)+'</p>':'';
  const ready=canContinueQuiz(q);
  const progress=tr('Pasul','Шаг','Step')+' '+(index+1)+tr(' din ',' из ',' of ')+steps.length;
- app.innerHTML='<section class="q">'+quizHeader(progress,ready)+'<div class="prog" style="--quiz-steps:'+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div>'+context+'<h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn back-action" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+continueButton(ready,'next')+'</div></section>';
+ app.innerHTML='<section class="q">'+quizHeader(progress,ready)+'<div class="prog" style="--quiz-steps:'+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div>'+context+'<h1>'+titles[q.step]+'</h1>'+controls+quizFooter(continueButton(ready,'next'))+'</section>';
 }
 function pharmacistReferralText(){
  return tr('Vă îndrumăm la farmacist','Обратитесь к фармацевту','Please speak to a pharmacist');
@@ -1572,13 +1588,13 @@ function pharmacistView(q){
  if(q.reason==='chronic'&&clinicalStop(q)){
    const selected=q.conditions.map(id=>esc(tr(...conditionLabels[id]))).join(', ');
    const urgent=urgentUrinary(q)?'<p class="referral-notice" role="alert">'+tr(...medicalAssessment)+'</p>':'';
-   app.innerHTML='<section class="q">'+quizHeader()+'<h1 class="referral-title">'+tr(...unavailableClinical)+'</h1>'+urgent+'<p>'+selected+'</p><p>'+showExpertScreen()+'.</p>'+profileSummary+'<div class="btnwrap"><button class="btn back-action" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button><a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a></div></section>';
+   app.innerHTML='<section class="q">'+quizHeader()+'<h1 class="referral-title">'+tr(...unavailableClinical)+'</h1>'+urgent+'<p>'+selected+'</p><p>'+showExpertScreen()+'.</p>'+profileSummary+quizFooter()+'</section>';
    return;
  }
- app.innerHTML='<section class="q">'+quizHeader()+'<h1 class="referral-title">'+pharmacistReferralText()+'</h1><p class="farmtxt">'+(q.noEligible?tr('Nu există produse pentru un plan automat cu selecția făcută.','Для выбранных ответов нет товаров для автоматического плана.','No products are available for an automatic plan with these selections.')+' ':'')+(needsAllergyReview(q)?'<span class="referral-notice">'+tr('Recomandările automate sunt suspendate până când expertul verifică alergenul.','Автоматический подбор приостановлен до проверки аллергена специалистом.','Automated recommendations are paused until the pharmacist checks the allergen.')+'</span>':'')+(needsProfileReview(q)&&!needsAllergyReview(q)?'<span class="referral-notice">'+tr(...unavailableClinical)+'</span>':'')+showExpertScreen()+'.</p>'+profileSummary+'<div class="btnwrap"><button class="btn back-action" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button>'+(needsProfileReview(q)?'<a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a>':'<button class="btn pri" data-browse-all>'+browseAllLabel()+'</button>')+'</div></section>';
+ app.innerHTML='<section class="q">'+quizHeader()+'<h1 class="referral-title">'+pharmacistReferralText()+'</h1><p class="farmtxt">'+(q.noEligible?tr('Nu există produse pentru un plan automat cu selecția făcută.','Для выбранных ответов нет товаров для автоматического плана.','No products are available for an automatic plan with these selections.')+' ':'')+(needsAllergyReview(q)?'<span class="referral-notice">'+tr('Recomandările automate sunt suspendate până când expertul verifică alergenul.','Автоматический подбор приостановлен до проверки аллергена специалистом.','Automated recommendations are paused until the pharmacist checks the allergen.')+'</span>':'')+(needsProfileReview(q)&&!needsAllergyReview(q)?'<span class="referral-notice">'+tr(...unavailableClinical)+'</span>':'')+showExpertScreen()+'.</p>'+profileSummary+quizFooter(needsProfileReview(q)?'':'<button class="btn pri" data-browse-all>'+browseAllLabel()+'</button>')+'</section>';
  if(q.noEligible && state.profile){
    const items=recommendationGroups(q).consult;
-   if(items.length)app.querySelector('.btnwrap').insertAdjacentHTML('beforebegin',pharmacistProducts(items,false));
+   if(items.length)app.querySelector('.flow-footer').insertAdjacentHTML('beforebegin',pharmacistProducts(items,false));
  }
 }
 function recommendationTitle(goal) {
@@ -1667,14 +1683,13 @@ function resultsView(q){
  const intimate=byId.get('109903');
  const showIntimate=q.goal==='imunitate' && state.profile?.who==='adult' && state.profile.gender==='F' && eligible(intimate,state.profile);
  const consult=showIntimate?'<section class="rec-section"><h2>'+tr('Sănătate intimă · de discutat cu farmacistul','Интимное здоровье · обсудите с фармацевтом','Intimate health · discuss with your pharmacist')+'</h2>'+recommendationRow(intimate,false)+'</section>':'';
- const back='<button type="button" class="btn back-action" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>';
  const menu='<details class="rec-menu"><summary>'+tr('Opțiuni','Параметры','Options')+'</summary><nav class="rec-nav"><button data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><button data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav></details>';
  
  const allergy=q.answers.allergy==='yes'?'<p class="rec-allergy">'+tr('Lista ține cont de alergenii selectați. Confirmă compoziția de pe ambalaj cu farmacistul.','Список учитывает выбранные аллергены. Проверьте состав на упаковке с фармацевтом.','The list takes your selected allergens into account. Confirm the ingredients on the pack with the pharmacist.')+'</p>':'';
  const guidance=tr('Lista ține cont de răspunsurile tale. Discută alegerea finală cu farmacistul.','Список составлен с учётом ваших ответов. Обсудите окончательный выбор с фармацевтом.','This list reflects your answers. Discuss your final choice with the pharmacist.');
  const extraNote=!primary.length&&sections.length?'<p class="rec-allergy">'+tr('Pentru obiectivul ales nu au rămas produse de recomandat automat. Mai jos sunt opțiunile pentru celelalte nevoi bifate.','Для выбранной цели нет товаров для автоматической рекомендации. Ниже приведены варианты для других отмеченных потребностей.','There are no automatic recommendations for the goal you chose. The options below relate to your other selected needs.')+'</p>':'';
  const heading=primary.length?recommendationTitle(q.goal):tr('Recomandările tale','Ваши рекомендации','Your recommendations');
- app.innerHTML='<div class="recommendations rec-results">'+quizHeader('',Boolean(state.selected))+'<div class="rec-head">'+back+'<p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div>'+(primary.length?'':'<p class="quiz-context">'+goalContext(q.goal)+'</p>')+'<h1 class="goal-heading">'+esc(heading)+(primary.length?'&nbsp;'+goalIcon(q.goal):'')+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+extraNote+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+pharmacistProducts(pharmacistItems,true)+consult+'<div class="rec-footer">'+back+continueButton(Boolean(state.selected),'btn pri rec-continue')+'</div></div>';
+ app.innerHTML='<div class="recommendations rec-results">'+quizHeader('',Boolean(state.selected))+'<div class="rec-head"><p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div>'+(primary.length?'':'<p class="quiz-context">'+goalContext(q.goal)+'</p>')+'<h1 class="goal-heading">'+esc(heading)+(primary.length?'&nbsp;'+goalIcon(q.goal):'')+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+extraNote+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+pharmacistProducts(pharmacistItems,true)+consult+quizFooter(continueButton(Boolean(state.selected),'btn pri rec-continue'),'rec-footer')+'</div>';
 
 }
 const feliciaCourses = {
@@ -1946,7 +1961,7 @@ function planView(p,all,goalId){
  const save=card(phoneIcon,shareTitle,'<p>'+esc(shareDescription)+'</p>','<div class="plan-actions"><button type="button" class="btn plan-action" id="plan-share" aria-controls="plan-share-options">'+planActionLabel('share',shareLabel)+'</button><button type="button" class="btn plan-action" id="plan-print">'+planActionLabel('print',printLabel)+'</button><button type="button" class="btn plan-action" id="viber-reminder" aria-controls="viber-options" aria-expanded="false">'+planActionLabel('viber','Viber')+'</button><a class="btn plan-action" id="plan-email" href="mailto:">'+planActionLabel('email',tr('E-mail','Эл. почта','Email'))+'</a></div>'+viberPanel+'<div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn plan-action" id="share-copy">'+copyLabel+'</button><button class="btn plan-action" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
  const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
  const cautions=tr('Atenționări','Меры предосторожности','Warnings');
- app.innerHTML='<div class="recommendations plan-page"><div class="quiz-actions">'+backButton()+goalContext(goalId)+'</div><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<div class="plan-warning"><strong>'+cautions+'</strong><br>'+esc(warning)+'</div>':'')+'<a href="'+esc(productRoute)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button class="btn back-action" data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button class="btn plan-action" data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
+ app.innerHTML='<div class="recommendations plan-page"><div class="quiz-actions">'+backButton()+goalContext(goalId)+'</div><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<div class="plan-warning"><strong>'+cautions+'</strong><br>'+esc(warning)+'</div>':'')+'<a href="'+esc(productRoute)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+quizFooter('<button class="btn plan-action" data-browse-all>'+browseAllLabel()+'</button>','rec-footer')+'<section class="plan-print-sheet"></section></div>';
  const fields=[
    [tr('Rezultat așteptat','Ожидаемый результат','Expected result'),expected],
    [information,directions],
@@ -2025,8 +2040,7 @@ function advance(action){
  }else if(['M','F','kid'].includes(action) && q.step==='who'){
    if(goalGender(q.goal)&&action!==goalGender(q.goal))return;
    if((q.who==='kid'?'kid':q.gender)!==action){clearQuizAnswers(q);q.who=action==='kid'?'kid':'adult';q.gender=action==='kid'?null:action;q.ageBand=null;q.age=null;q.unit='years';}
- }else if(action==='back'){
-   goBack();return;
+
  }else if(['restart','category'].includes(action)&&q.step==='results'){
    const start=[...quizEntries].find(([position,stage])=>stage==='category'&&position<depth);
    if(start){history.go(start[0]-depth);return;}
@@ -2127,6 +2141,10 @@ function nav(page,{reset=false,replace=false,stepChanged=false}={}){
 }
 function goBack(){
  if(depth>0 && history.state?.bp===epoch){history.back();return;}
+ if(current.startsWith('tejghea-')){
+   const product=byId.get(current.slice(8));
+   if(!privateProduct(product)){nav('produs-'+product.id,{replace:true});return;}
+ }
  nav(state.quiz?.step==='results'?'chestionar':'acasa',{replace:true});
 }
 function render(log=false){
