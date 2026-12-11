@@ -45,12 +45,20 @@ def test_recommendations(page):
     selected.check()
     next_step(page)
     expect(page.locator(".plan-product")).to_be_visible()
-    reminder = page.locator("#plan-date")
-    reminder.locator("xpath=ancestor::details[1]/summary").click()
-    reminder.fill("2027-01-12")
+    expect(page.locator("#plan-date, #plan-calendar, #plan-days, #plan-directions")).to_have_count(0)
+    warning = page.locator(".plan-product .plan-warning")
+    expect(warning).to_be_visible()
+    expect(warning).to_have_css("border-top-color", "rgb(204, 112, 36)")
+    for button in page.locator(".plan-actions .btn:visible").all():
+        expect(button).to_have_css("background-color", "rgb(33, 121, 74)")
+    duration = page.locator("#plan-duration").inner_text()
+    warning_text = warning.inner_text().split("\n", 1)[1].strip()
+    assert duration and warning_text
     for selector in ("#plan-viber", "#plan-email"):
-        assert "2027" in unquote(page.locator(selector).get_attribute("href"))
-    assert "2027" in page.locator(".plan-print-sheet").text_content()
+        shared = unquote(page.locator(selector).get_attribute("href"))
+        assert duration in shared and warning_text in shared
+    sheet = page.locator(".plan-print-sheet").text_content()
+    assert duration in sheet and warning_text in sheet
     page.go_back()
     expect(selected).to_be_checked()
     page.go_back()
