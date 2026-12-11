@@ -24,8 +24,8 @@ def check_navigation(page):
 
 def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
     hero = page.locator('.hero[data-start]')
-    expect(hero).to_have_css("background-color", "rgb(46, 165, 175)")
-    expect(hero.locator(".go")).to_have_css("background-color", "rgb(206, 240, 216)")
+    expect(hero).to_have_css("color", "rgb(255, 255, 255)")
+    expect(hero.locator(".go")).to_have_css("background-color", "rgb(255, 255, 255)")
     hero.click()
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
     check_navigation(page)
@@ -216,6 +216,30 @@ def test_special_search(page):
     expect(page.locator("#q")).to_have_value("")
 
 
+def test_catalogue_appearance(page):
+    white = "rgb(255, 255, 255)"
+    language = page.locator("#switchLang")
+    language.hover()
+    expect(language).to_have_css("background-color", white)
+    language.click()
+    for option in page.locator(".lang-options label").all():
+        expect(option).to_have_css("background-color", white)
+    page.locator("#lang-en").check()
+    expect(language).to_contain_text("EN")
+    language.click()
+    expect(page.locator('.lang-options label:has(:checked)')).to_have_css("background-color", white)
+    page.locator("#lang-ro").check()
+
+    card = page.locator(".category-card").first
+    expect(card.locator(".category-caption")).to_have_css("color", white)
+    expect(card.locator(".category-arrow")).to_have_css("color", white)
+    card.click()
+    start = page.locator(".bar [data-start]")
+    expect(start).to_have_css("background-color", "rgb(206, 240, 216)")
+    start.click()
+    expect(page.locator('[data-quiz-category="somn"]')).to_be_visible()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("html", nargs="?", type=Path, default=Path(__file__).resolve().parents[1] / "index.html")
@@ -226,7 +250,7 @@ def main():
     url = "https://bine.test/"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
-        for scenario in (test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
+        for scenario in (test_catalogue_appearance, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
