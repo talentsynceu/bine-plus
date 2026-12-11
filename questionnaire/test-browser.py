@@ -19,6 +19,9 @@ def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
     page.locator(f'[data-qa="{gender}"]').click()
     page.locator('[data-adult-band="18–50"]').click()
     if gender == "F":
+        choices = page.locator("#pregnancy-panel button")
+        expect(choices).to_have_text(["Da", "Nu"])
+        expect(page.locator('#pregnancy-panel [aria-pressed="true"]')).to_have_count(0)
         page.locator(f'[data-qa="pregnancy-{pregnancy}"]').click()
         page.locator('[data-qa="breastfeeding-no"]').click()
     choice = "yes" if allergy else "no"
@@ -70,7 +73,7 @@ def test_recommendations(page):
 
 
 def test_urgent_and_allergy(page):
-    start_adult(page, "ciclu", "F", pregnancy="unsure")
+    start_adult(page, "ciclu", "F", pregnancy="yes")
     page.locator('[data-condition="urinary"]').check()
     for key in ("symptoms", "fever"):
         page.locator(f'[data-clinical="{key}"][data-value="yes"]').click()

@@ -87,7 +87,9 @@ test('chronic and allergy exclusions outrank additional recommendations', () => 
 
 test('referral paths, consult-only products and product directions', () => {
   for (const reason of ['kidney', 'heart', 'liver']) assert.equal(run('digestie', { conditions: [reason, 'vision'] }).quiz.step, 'pharm');
-  for (const pregnancy of ['yes', 'unsure']) assert.equal(run('ciclu', { gender: 'F', answers: { pregnancy } }).quiz.step, 'pharm');
+  assert.equal(run('ciclu', { gender: 'F', answers: { pregnancy: 'yes' } }).quiz.step, 'pharm');
+  // A restored answer from the old three-choice question must be answered again.
+  assert.equal(run('ciclu', { gender: 'F', answers: { pregnancy: 'unsure' } }).quiz.step, 'who');
   assert.equal(run('imunitate', { gender: 'F', answers: { breastfeeding: 'yes' } }).quiz.step, 'pharm');
   const nasal = run('respiratie');
   assert.ok(nasal.consult.has('91386'));
