@@ -1,41 +1,102 @@
-const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const data=html.match(/id="catalog">([\s\S]*?)<\/script>/)[1];
-const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const nodes=new Map(),handlers={},windowEvents={};
-function node(key){
- if(!nodes.has(key))nodes.set(key,{textContent:'',value:'',innerHTML:'',hidden:false,style:{},dataset:{},classList:{toggle(){}},focus(){},querySelectorAll(){return []},setAttribute(){},addEventListener(name,fn){handlers[key+':'+name]=fn},querySelector(selector){return node(key+selector)}});
- return nodes.get(key);
-}
-node('catalog').textContent=data;
-const location={hash:'',href:'http://local/#acasa'};
-const history={state:null,replaceState(marker,title,href){this.state=marker;if(href)location.hash=href;},pushState(marker,title,href){this.state=marker;location.hash=href;},back(){}};
-const storage=new Map(),localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),get length(){return storage.size},key:n=>[...storage.keys()][n]};
-const document={documentElement:{},getElementById:node,querySelector:node,body:node('body'),addEventListener:(k,fn)=>handlers[k]=fn};
-const context=vm.createContext({window:{addEventListener:(e,fn)=>windowEvents[e]=fn,scrollTo(){}},document,location,history,localStorage,URL,console,setTimeout:()=>0,clearTimeout(){},assert});
-vm.runInContext(code,context);
-const checks = `
-let cases=0;
-for(const lang of ['ro','ru','en'])for(const identity of ['M','F','kid'])for(const stop of ['none','allergy','chronic','supp',...(identity==='F'?['breastfeeding']:[])]){
- state.lang=lang;startQuiz('barbati');assert.equal(state.quiz.step,'who');assert.equal(state.quiz.gender,null);advance(identity);if(identity==='kid')state.quiz.age=6;
- if(identity==='F'){assert(app.innerHTML.includes('id="breastfeeding-panel"'));assert(!canContinueQuiz(state.quiz));advance('breastfeeding-'+(stop==='breastfeeding'?'yes':'no'));}
- advance('next');
- if(stop==='breastfeeding'){assert.equal(state.quiz.step,'pharm');advance('back');assert.equal(state.quiz.step,'who');cases++;continue;}
- for(const question of screeningQuestions){assert.equal(state.quiz.step,question);advance(stop===question?'yes':'no');if(stop===question&&question==='allergy')chooseAllergy('unknown',true);advance('next');if(stop===question)break;}
- if(stop!=='none'){assert.equal(state.quiz.step,'pharm');assert.equal(state.profile,null);cases++;continue;}
- assert.equal(state.quiz.step,'category');assert(!app.innerHTML.includes('class="pc"'));assert.equal(state.profile.who,identity==='kid'?'kid':'adult');
- if(identity==='M')assert(!app.innerHTML.includes('data-quiz-category="femei"'));
- if(identity==='F')assert(!app.innerHTML.includes('data-quiz-category="barbati"'));
- for(const cat of availableCats().filter(c=>inShelf(c[0]).length)){
-  chooseQuizCategory(cat[0]);advance('next');assert.equal(state.quiz.step,'subcategory');assert(!app.innerHTML.includes('class="pc"'));
-  for(const [key,list] of quizSubgroups(state.quiz)){
-   chooseQuizSubcategory(key);advance('next');assert.equal(state.quiz.step,'results');assert.deepEqual(selectedQuizProducts(state.quiz),list);assert.equal((app.innerHTML.match(/class="pc"/g)||[]).length,list.length);advance('subcategory');assert(state.profile);cases++;
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const test = require('node:test');
+
+// Load the shipped catalog and inline application, without a network or a DOM dependency.
+const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'index.html'), 'utf8');
+const catalog = html.match(/<script\b[^>]*\bid="catalog"[^>]*>([\s\S]*?)<\/script>/);
+const application = html.match(/<script>('use strict';[\s\S]*?)<\/script>/);
+assert.ok(catalog && application, 'The production catalog and application script must be present');
+const nodes = new Map();
+function node(id) {
+  if (!nodes.has(id)) {
+    nodes.set(id, {
+      value: '', style: {}, classList: { toggle() {} },
+      querySelector: node, querySelectorAll: () => [],
+      setAttribute() {}, addEventListener() {}, focus() {},
+    });
   }
-  advance('back');assert.equal(state.quiz.step,'category');assert(state.profile);
- }
- advance('back');assert.equal(state.quiz.step,'supp');advance('next');assert.equal(state.quiz.step,'category');assert(state.profile);
- chooseQuizCategory(availableCats().find(c=>inShelf(c[0]).length)[0]);advance('next');chooseQuizSubcategory([...quizSubgroups(state.quiz).keys()][0]);advance('next');advance('restart');assert.equal(state.quiz.step,'who');assert.equal(state.profile,null);assert.equal(state.quiz.category,null);
+  return nodes.get(id);
 }
-console.log(JSON.stringify({cases,languages:3,order:'identity, screening, category, subcategory, products'}));
-`;
-vm.runInContext(checks,context);
+node('catalog').textContent = catalog[1];
+const context = vm.createContext({
+  document: { getElementById: node, querySelector: node, body: node('body'), documentElement: {}, addEventListener() {} },
+  location: { hash: '', href: 'https://bine.test/' },
+  history: { replaceState() {} },
+  window: { addEventListener() {}, scrollTo() {} },
+  localStorage: { getItem: () => null },
+  URL, clearTimeout() {}, setTimeout() { return 0; },
+});
+vm.runInContext(application[1], context, { filename: 'index.html' });
+const app = vm.runInContext('({state, byId, data, quizGoals, blankQuiz, goalGender, canContinueQuiz, restoreQuizStep, recommendationGroups, needsPharmacist, planAdministration})', context);
+
+function run(goal, options = {}) {
+  const definition = app.quizGoals.find(entry => entry[0] === goal);
+  assert.ok(definition, goal);
+  const quiz = {
+    ...app.blankQuiz(), category: definition[1], goal, who: 'adult', gender: 'M',
+    ageBand: '18–50', conditions: ['none'], clinical: {}, allergies: [],
+    ...options,
+    answers: { allergy: 'no', pregnancy: 'no', breastfeeding: 'no', ...options.answers },
+  };
+  app.state.quiz = quiz;
+  app.restoreQuizStep(quiz, 'results');
+  const groups = quiz.step === 'results' ? app.recommendationGroups(quiz) : { all: [], consult: [] };
+  assert.ok(groups.all.every(product => !app.needsPharmacist(product)), 'Consult-only product in automatic plan');
+  const ids = new Set(groups.all.map(product => product.id));
+  assert.equal(ids.size, groups.all.length, 'Duplicate recommendation');
+  return { quiz, ids, consult: new Set(groups.consult.map(product => product.id)) };
+}
+
+test('gender-specific objectives and completion of the female profile', () => {
+  assert.equal(app.goalGender('ciclu'), 'F');
+  assert.equal(app.goalGender('prostata'), 'M');
+  const { quiz } = run('ciclu', { gender: 'F' });
+  quiz.step = 'who';
+  assert.ok(app.canContinueQuiz(quiz));
+  delete quiz.answers.pregnancy;
+  assert.equal(app.canContinueQuiz(quiz), false);
+});
+
+test('chronic and allergy exclusions outrank additional recommendations', () => {
+  for (const lang of ['ro', 'ru', 'en']) {
+    app.state.lang = lang;
+    const combined = { conditions: ['diabetes', 'vision'] };
+    const { ids } = run('digestie', combined);
+    for (const id of ['109468', '107117', '104775']) assert.ok(ids.has(id), id);
+    for (const id of ['104291', '104581', '104356']) assert.ok(!ids.has(id), id);
+    assert.ok(!run('digestie', { ...combined, answers: { allergy: 'yes' }, allergies: ['propolis'] }).ids.has('109468'));
+    const sleep = run('somn', { answers: { allergy: 'yes' }, allergies: ['soy'] });
+    assert.ok(sleep.ids.size > 0);
+    assert.ok(!sleep.ids.has('107120'));
+    for (const [goal, forbidden] of [['energie', ['107119', '104356']], ['imunitate', ['104772']]]) {
+      const result = run(goal, { conditions: ['pressure'], clinical: { sodium: 'no' } });
+      for (const id of forbidden) assert.ok(!result.ids.has(id), id);
+    }
+    for (const [goal, id] of [['articulatii', '103576'], ['circulatie', '94679']]) {
+      for (const anticoagulant of ['yes', 'unsure']) {
+        assert.ok(!run(goal, { conditions: ['bones'], clinical: { anticoagulant, boneAdvice: 'neither' } }).ids.has(id), id);
+      }
+    }
+  }
+});
+
+test('referral paths, consult-only products and product directions', () => {
+  for (const reason of ['kidney', 'heart', 'liver']) assert.equal(run('digestie', { conditions: [reason, 'vision'] }).quiz.step, 'pharm');
+  for (const pregnancy of ['yes', 'unsure']) assert.equal(run('ciclu', { gender: 'F', answers: { pregnancy } }).quiz.step, 'pharm');
+  assert.equal(run('imunitate', { gender: 'F', answers: { breastfeeding: 'yes' } }).quiz.step, 'pharm');
+  const nasal = run('respiratie');
+  assert.ok(nasal.consult.has('91386'));
+  assert.ok(!nasal.ids.has('91386'));
+  for (const lang of ['ro', 'ru', 'en']) {
+    app.state.lang = lang;
+    const p = app.byId.get('109369');
+    const record = lang === 'ro' ? p : app.data[lang][p.id];
+    assert.match(app.planAdministration(p), /500\s*(?:ml|мл)/iu);
+    assert.match(record.comp.find(([name]) => /zinc|цинк/i.test(name))[1], /1[.,]5\s*(?:mg|мг)/iu);
+  }
+});
