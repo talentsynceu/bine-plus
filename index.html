@@ -366,8 +366,7 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 .rec-choice .rec-photo{position:relative;height:clamp(88px,8.1vw,112px);aspect-ratio:auto;background:transparent}
 .rec-choice .rec-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .rec-meta{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;overflow-wrap:anywhere}
-.rec-highlight{justify-self:start;max-width:100%;padding:3px 11px;border-radius:12px;background:#def3e5;color:#155337;font-size:.94rem;font-weight:750;line-height:1.4}
-.rec-meta .rec-period{font-size:.93rem}
+.rec-ingredients{color:#35453e;font-size:.94rem;font-weight:400;line-height:1.45}
 .rec-results .rec-continue{width:auto;min-width:145px}
 .rec-results .btn[data-qa="next"]:enabled{background:#187549;border-color:#187549;color:#fff}
 .rec-results .btn[data-qa="next"]:enabled:hover{background:#135e3b;border-color:#135e3b}
@@ -383,7 +382,7 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 
 .rec-benefit{font-size:clamp(1.12rem,1.7vw,1.35rem);line-height:1.4;font-weight:650}
 .rec-benefit b{font-weight:800}
-.rec-period{display:block;color:#3f5349;font-size:.98rem;line-height:1.45}
+.rec-period{justify-self:start;max-width:100%;padding:3px 11px;border-radius:12px;background:#def3e5;color:#155337;font-size:.94rem;font-weight:600;line-height:1.45}
 .plan-product .rec-benefit{margin:9px 0 13px}
 .plan-actions .plan-print-action{color:#aa1c28;border:2px solid #b12532;background:#fff3f3;font-weight:800}
 .plan-actions .plan-print-action:hover,.plan-actions .plan-print-action:focus-visible{background:#ffe4e5}
@@ -404,6 +403,7 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 @media(max-width:600px){.rec-benefit{font-size:1.08rem}.plan-actions .btn{padding:8px 12px}}
 
 .rec-copy small{font-size:.91rem;line-height:1.4;color:#53655b}
+.rec-copy .rec-warning{display:block;justify-self:start;max-width:100%;padding:7px 11px;border:1px solid #cc7024;border-radius:9px;background:#fff5e8;color:#783e10;overflow-wrap:anywhere}
 .rec-choice input{width:24px;height:24px;accent-color:#21824f;margin:0;cursor:pointer}
 .rec-link{color:inherit;text-decoration:none}
 .rec-link>span:last-child{color:#24754d;font-size:1.7rem}
@@ -1623,7 +1623,7 @@ function recommendationRow(p, select=true) {
  const ingredients=verified?(info.comp||[]).map(row=>row[0]).filter(Boolean):[];
  const highlight=recommendationHighlight(p,ingredients);
  const metadata='<span class="rec-meta" id="rec-meta-'+id+'">'+
-   (highlight?'<span class="rec-highlight">'+esc(highlight)+'</span>':'')+
+   (highlight?'<span class="rec-ingredients">'+esc(highlight)+'</span>':'')+
    '<span class="rec-period"><b>'+tr('Durată','Длительность','Duration')+':</b> '+esc(feliciaPeriod(p,true))+'</span></span>';
  const copy='<span class="rec-copy"><strong id="rec-name-'+id+'">'+name+'</strong>'+
    resultBenefit(p,true)+metadata+
