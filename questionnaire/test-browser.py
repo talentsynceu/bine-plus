@@ -80,12 +80,67 @@ def test_recommendations(page):
     assert outcomes["finished"] == 1 and outcomes["referrals"] == 0
 
 
+def test_refresh_and_product_links(page):
+    page.locator(".hero[data-start]").click()
+    category = page.locator('[data-quiz-category="somn"]')
+    category.click()
+    page.reload()
+    expect(category).to_have_attribute("aria-pressed", "true")
+    next_step(page)
+    page.locator('[data-qa="M"]').click()
+    page.locator('[data-adult-band="51–70"]').click()
+    page.reload()
+    expect(page.locator('[data-adult-band="51–70"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+    page.locator('[data-qa="allergy-no"]').click()
+    next_step(page)
+    condition = page.locator('[data-condition="none"]')
+    condition.check()
+    page.reload()
+    expect(condition).to_be_checked()
+    next_step(page)
+    item = "107120"
+    choice = page.locator(f'input[value="{item}"]')
+    choice.check()
+    page.reload()
+    expect(choice).to_be_checked()
+    next_step(page)
+    title = page.locator(".plan-product h2").inner_text()
+    page.reload()
+    expect(page.locator(".plan-product h2")).to_have_text(title)
+    link = f"#produs-{item}"
+    expect(page.locator(".plan-product a")).to_have_attribute("href", link)
+    expect(page.locator(".plan-card .plan-source")).to_have_attribute("href", link)
+    shared_url = page.url.split("#")[0].split("?")[0] + link
+    for selector in ("#plan-viber", "#plan-email"):
+        assert shared_url in unquote(page.locator(selector).get_attribute("href"))
+    assert shared_url in page.locator(".plan-print-sheet").text_content()
+    page.locator(".plan-card .plan-source").click()
+    page.reload()
+    expect(page.locator(".pinfo h1")).to_have_text(title)
+    expect(page.locator('main a[href*="felicia.md/product/"]')).to_have_count(0)
+    page.locator(f'main a[href="#tejghea-{item}"]').click()
+    page.reload()
+    expect(page.locator(".ref-number")).to_have_text(item)
+    for expected in (link, "#plan", "#chestionar"):
+        page.go_back()
+        expect(page).to_have_url(page.url.split("#")[0] + expected)
+    expect(choice).to_be_checked()
+    page.go_forward()
+    expect(page.locator(".plan-product h2")).to_have_text(title)
+    page.locator("#q").fill(item)
+    page.reload()
+    expect(page.locator("#q")).to_have_value(item)
+    expect(page.locator(f'main a[href="{link}"]').first).to_be_visible()
+
+
 def test_urgent_and_allergy(page):
     start_adult(page, "ciclu", "F", pregnancy="yes")
     page.locator('[data-condition="urinary"]').check()
     for key in ("symptoms", "fever"):
         page.locator(f'[data-clinical="{key}"][data-value="yes"]').click()
     next_step(page)
+    page.reload()
     expect(page.locator('[role="alert"]')).to_be_visible()
     expect(page.locator('input[name="recommendation"]')).to_have_count(0)
     page.locator('[data-exit]').first.click()
@@ -128,7 +183,7 @@ def main():
     url = "https://bine.test/"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
-        for scenario in (test_recommendations, test_urgent_and_allergy, test_special_search):
+        for scenario in (test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
