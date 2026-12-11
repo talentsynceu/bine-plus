@@ -1455,7 +1455,7 @@ function canContinueQuiz(q){
  if(q.step==='category')return Object.hasOwn(catBySlug,q.category);
 
  if(q.step==='who')return completeIdentity(q)
-   && (q.gender!=='F'||(['yes','no','unsure'].includes(q.answers.pregnancy)&&['yes','no'].includes(q.answers.breastfeeding)))
+   && (q.gender!=='F'||(['yes','no'].includes(q.answers.pregnancy)&&['yes','no'].includes(q.answers.breastfeeding)))
    && (q.answers.allergy==='no'||(q.answers.allergy==='yes'&&selectedAllergies(q).length>0&&(!q.allergies.includes('other')||Boolean(q.otherAllergen.trim()))));
 
  return false;
@@ -1536,10 +1536,10 @@ function quizView(){
    const profiles=[['F',tr('Femeie','Женщина','Woman')],['M',tr('Bărbat','Мужчина','Man')],['kid',tr('Copil','Ребёнок','Child')]];
    controls='<div class="goal-grid profile-grid">'+profiles.filter(([id])=>!fixed||id===fixed).map(([id,label])=>opt(id,label,(kid?'kid':q.gender)===id)).join('')+'</div>'+controls;
 
-   if(q.who==='adult'&&q.gender==='F')controls+='<section class="qbox" id="pregnancy-panel"><h2 id="pregnancy-title">'+titles.pregnancy+'</h2><div class="chips" role="group" aria-labelledby="pregnancy-title">'+['yes','no','unsure'].map(value=>'<button type="button" class="chip" data-qa="pregnancy-'+value+'" aria-pressed="'+(q.answers.pregnancy===value)+'">'+tr(...clinicalChoices[value])+'</button>').join('')+'</div></section>';
+   if(q.who==='adult'&&q.gender==='F')controls+='<section class="qbox" id="pregnancy-panel"><h2 id="pregnancy-title">'+titles.pregnancy+'</h2><div class="opts" role="group" aria-labelledby="pregnancy-title">'+opt('pregnancy-yes',tr('Da','Да','Yes'),q.answers.pregnancy==='yes')+opt('pregnancy-no',tr('Nu','Нет','No'),q.answers.pregnancy==='no')+'</div></section>';
    if(q.who==='adult'&&q.gender==='F')controls+='<section class="qbox" id="breastfeeding-panel">'+('<h2>'+titles.breastfeeding+'</h2>')+'<div class="opts">'+opt('breastfeeding-yes',tr('Da','Да','Yes'),q.answers.breastfeeding==='yes')+opt('breastfeeding-no',tr('Nu','Нет','No'),q.answers.breastfeeding==='no')+'</div></section>';
    if(kid||q.gender)controls+='<section class="qbox" id="profile-allergy"><h2>'+titles.allergy+'</h2><div class="opts">'+opt('allergy-yes',tr('Da','Да','Yes'),q.answers.allergy==='yes')+opt('allergy-no',tr('Nu','Нет','No'),q.answers.allergy==='no')+'</div>'+allergyPanel(q)+'</section>';
-   const referralSelected=needsAllergyReview(q)||(q.gender==='F'&&(q.answers.breastfeeding==='yes'||['yes','unsure'].includes(q.answers.pregnancy)));
+   const referralSelected=needsAllergyReview(q)||(q.gender==='F'&&(q.answers.breastfeeding==='yes'||q.answers.pregnancy==='yes'));
    if(referralSelected)controls+='<p class="referral-notice" role="status">'+pharmacistReferralText()+'.</p>';
    controls='<div class="profile-form">'+controls+'</div>';
  }else{
@@ -2016,7 +2016,7 @@ function advance(action){
    if(recommendationGroups(q).all.some(p=>p.id===state.selected))nav('plan');
    return;
  }
- if(q.step==='who'&&['allergy-yes','allergy-no','pregnancy-yes','pregnancy-no','pregnancy-unsure','breastfeeding-yes','breastfeeding-no'].includes(action)){
+ if(q.step==='who'&&['allergy-yes','allergy-no','pregnancy-yes','pregnancy-no','breastfeeding-yes','breastfeeding-no'].includes(action)){
    const [field,answer]=action.split('-');
    if(field!=='allergy' && (q.who!=='adult'||q.gender!=='F'))return;
    if(q.answers[field]!==answer){
