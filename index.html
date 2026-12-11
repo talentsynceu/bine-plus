@@ -1075,7 +1075,7 @@ function quizView(){
  const opt=(act,label,selected,hint='')=>'<button class="opt'+(selected?' on':'')+'" data-qa="'+act+'" aria-pressed="'+!!selected+'"'+(act==='yes'&&q.step==='allergy'?' aria-expanded="'+(q.answers.allergy==='yes')+'" aria-controls="allergy-details"':'')+'><b>'+label+'</b>'+(hint?'<span>'+hint+'</span>':'')+'</button>';
  let controls='';
  if(q.step==='category'){
-   const symbols = {"energie":"⚡","somn":"🌙","stres":"🪷","memorie":"🧠","vedere":"👁️","imunitate":"🛡️","respiratie":"👃","digestie":"🌿","articulatii":"🦴","circulatie":"❤️","frumusete":"✨","greutate":"⚖️","urinar":"💧","ciclu":"🌸","prostata":"♂️"};
+   const symbols = {"energie":"⚡","somn":"🌙","stres":"🪷","memorie":"🧠","vedere":"👁️","imunitate":"🛡️","respiratie":"👃","digestie":"🌿","articulatii":"🦴","circulatie":"🦵","frumusete":"💅","greutate":"⚖️","urinar":"💧","ciclu":"🌸","prostata":"♂️"};
    controls='<div class="goal-grid">'+quizGoals.map(([id,slug,photo,ro,ru,en])=>'<button class="goal-card" data-quiz-category="'+id+'" aria-pressed="'+(q.goal===id)+'"><span aria-hidden="true">'+symbols[id]+'</span><b>'+tr(ro,ru,en)+'</b></button>').join('')+'</div>';
  }else if(q.step==='subcategory'){
    controls='<div class="result-choices quiz-subcategory-choices">'+[...quizSubgroups(q)].map(([key,list])=>'<button class="result-choice quiz-choice'+(q.subcategory===key?' on':'')+'" data-quiz-subcategory="'+esc(key)+'" aria-pressed="'+(q.subcategory===key)+'"><b>'+esc(subName(list[0]))+'</b><span>'+quantity(list.length)+'</span></button>').join('')+'</div>';
