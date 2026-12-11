@@ -94,7 +94,7 @@ body.qmode .bar,body.nobar .bar{display:none}
 .sc b{display:block;font-size:18px;line-height:1.3}.sc span{display:block;font-size:16px;color:var(--ink2);margin:4px 0}.sc em{font:normal 700 21px Montserrat,sans-serif}
 /* quiz */
 .q{min-height:calc(100vh - 89px);padding:44px 64px 48px;gap:32px}
-.prog{display:grid;grid-template-columns:repeat(var(--quiz-steps,4),minmax(0,1fr));gap:8px}.prog i{height:8px;border-radius:4px;background:var(--line)}.prog i.on{background:var(--brand)}
+.prog{display:grid;grid-template-columns:repeat(var(--quiz-steps,3),minmax(0,1fr));gap:8px}.prog i{height:8px;border-radius:4px;background:var(--line)}.prog i.on{background:var(--brand)}
 .qt{font-size:46px;font-weight:800}.qh{margin:12px 0 0;font-size:20px;color:var(--mute);max-width:760px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .opt{min-height:220px;border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:pointer;background:#fff;border:1.5px solid var(--line)}
@@ -676,7 +676,7 @@ function updateCondition(q,id,checked) {
 }
 function clearAfterConditions(q){
   q.answers.chronic=q.conditions.length?(q.conditions.includes('none')?'no':'yes'):null;
-  delete q.answers.supp;state.profile=null;q.reason=null;q.noEligible=false;
+  state.profile=null;q.reason=null;q.noEligible=false;
 }
 
 // The pharmacy protocol is applied to both the chosen goal and additional sections.
@@ -1276,8 +1276,7 @@ function unavailable(){
  bar('none');app.innerHTML='<section class="empty"><h1>'+tr('Produs indisponibil pentru această selecție','Товар недоступен для этого выбора','This product is unavailable for your selection')+'</h1><a class="btn back-action" href="'+(state.profile?'#chestionar':'#acasa')+'">'+tr('Înapoi la produse','Вернуться к товарам','Back to products')+'</a></section>';
 }
 
-const screeningQuestions=['chronic','supp'];
-function quizSteps(){return ['category','who',...screeningQuestions];}
+const quizSteps=['category','who','chronic'];
 // Questionnaire allergen choices; generalized and medication allergies require manual review.
 
 
@@ -1365,7 +1364,7 @@ function canContinueQuiz(q){
    && (q.gender!=='F'||['yes','no'].includes(q.answers.breastfeeding))
    && (q.answers.allergy==='no'||(q.answers.allergy==='yes'&&selectedAllergies(q).length>0&&(!q.allergies.includes('other')||Boolean(q.otherAllergen.trim()))));
 
- return ['yes','no'].includes(q.answers[q.step]);
+ return false;
 }
 function allergyPanel(q){
  const open=q.answers.allergy==='yes';
@@ -1413,18 +1412,16 @@ function quizView(){
  bar('quiz');
  if(q.step==='pharm')return pharmacistView(q);
  if(q.step==='results')return resultsView(q);
- const steps=quizSteps(q),index=steps.indexOf(q.step),kid=q.who==='kid';
+ const steps=quizSteps,index=steps.indexOf(q.step),kid=q.who==='kid';
  const titles={
  category:tr('Cu ce ai vrea să te ajutăm?','Чем мы можем вам помочь?','How can we help you?'),
 
  who:tr('Pentru cine este produsul?','Для кого подбираете товар?','Who is the product for?'),
  breastfeeding:tr('Alăptați?','Вы кормите грудью?','Are you breastfeeding?'),
  allergy:kid?tr('Copilul are vreo alergie?','У ребёнка есть аллергия?','Does the child have any allergies?'):tr('Aveți vreo alergie?','У вас есть аллергия?','Do you have any allergies?'),
- chronic:kid?tr('Care dintre aceste situații se aplică copilului?','Что из перечисленного относится к ребёнку?','Which of these apply to the child?'):tr('Care dintre aceste situații ți se aplică?','Что из перечисленного относится к вам?','Which of these apply to you?'),
- supp:kid?tr('Copilul ia alte suplimente sau medicamente?','Ребёнок принимает добавки или лекарства?','Is the child taking any other supplements or medicines?'):tr('Luați alte suplimente sau medicamente?','Вы принимаете другие добавки или лекарства?','Are you taking any other supplements or medicines?')
+ chronic:kid?tr('Care dintre aceste situații se aplică copilului?','Что из перечисленного относится к ребёнку?','Which of these apply to the child?'):tr('Care dintre aceste situații ți se aplică?','Что из перечисленного относится к вам?','Which of these apply to you?')
  };
- if(['lipids','thyroxine','anticoagulant'].some(k=>q.clinical[k]==='yes'))titles.supp=tr('Pe lângă tratamentul deja declarat, se iau și alte suplimente sau medicamente?','Помимо уже указанного лечения принимаются другие добавки или лекарства?','Apart from the treatment already reported, are any other supplements or medicines being taken?');
- const opt=(act,label,selected,hint='')=>'<button class="opt'+(selected?' on':'')+'" data-qa="'+act+'" aria-pressed="'+!!selected+'"'+(act==='allergy-yes'?' aria-expanded="'+(q.answers.allergy==='yes')+'" aria-controls="allergy-details"':'')+'><b>'+label+'</b>'+(hint?'<span>'+hint+'</span>':'')+'</button>';
+ const opt=(act,label,selected)=>'<button class="opt'+(selected?' on':'')+'" data-qa="'+act+'" aria-pressed="'+!!selected+'"'+(act==='allergy-yes'?' aria-expanded="'+(q.answers.allergy==='yes')+'" aria-controls="allergy-details"':'')+'><b>'+label+'</b></button>';
  let controls='';
  if(q.step==='category'){
    const symbols = {"energie":"⚡","somn":"🌙","stres":"🪷","memorie":"🧠","vedere":"👁️","imunitate":"🛡️","respiratie":"👃","digestie":"🌿","articulatii":"🦴","circulatie":"🦵","frumusete":"💅","greutate":"⚖️","urinar":"💧","ciclu":"🌸","prostata":"♂️"};
@@ -1446,11 +1443,8 @@ function quizView(){
    if(q.who==='adult'&&q.gender==='F')controls+='<section class="qbox" id="breastfeeding-panel">'+('<h2>'+titles.breastfeeding+'</h2>')+'<div class="opts">'+opt('breastfeeding-yes',tr('Da','Да','Yes'),q.answers.breastfeeding==='yes')+opt('breastfeeding-no',tr('Nu','Нет','No'),q.answers.breastfeeding==='no')+'</div></section>';
    if(kid||q.gender)controls+='<section class="qbox" id="profile-allergy"><h2>'+titles.allergy+'</h2><div class="opts">'+opt('allergy-yes',tr('Da','Да','Yes'),q.answers.allergy==='yes')+opt('allergy-no',tr('Nu','Нет','No'),q.answers.allergy==='no')+'</div>'+allergyPanel(q)+'</section>';
    controls='<div class="profile-form">'+controls+'</div>';
- }else if(q.step==='chronic'){
-   controls=conditionView(q);
  }else{
-   controls='<div class="opts">'+opt('yes',tr('Da','Да','Yes'),q.answers[q.step]==='yes',tr('Vă îndrumăm la farmacist','Обратитесь к фармацевту','We’ll direct you to a pharmacist'))+opt('no',tr('Nu','Нет','No'),q.answers[q.step]==='no',q.step==='supp'?tr('Vedeți produsele','Посмотреть товары','See products'):tr('Mergem mai departe','Дальше','Go to the next question'))+'</div>';
-
+   controls=conditionView(q);
  }
  const context=q.step!=='category'&&catBySlug[q.category]?'<p class="quiz-context">'+quizSelectionRows(q).map(([,name])=>esc(name)).join(' <span aria-hidden="true">›</span> ')+'</p>':'';
  const ready=canContinueQuiz(q);
@@ -1458,7 +1452,7 @@ function quizView(){
  app.innerHTML='<section class="q">'+quizHeader(progress,ready)+'<div class="prog" style="--quiz-steps:'+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div>'+context+'<h1>'+titles[q.step]+'</h1>'+controls+'<div class="qnav">'+(index?'<button class="btn back-action" data-qa="back">'+tr('Înapoi','Назад','Back')+'</button>':'<span></span>')+continueButton(ready,'next')+'</div></section>';
 }
 function pharmacistView(q){
- const kind={...(q.who==='adult'&&q.gender==='F'?{breastfeeding:tr('Alăptare','Грудное вскармливание','Breastfeeding')} : {}),allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства','Other supplements or medicines')};
+ const kind={...(q.who==='adult'&&q.gender==='F'?{breastfeeding:tr('Alăptare','Грудное вскармливание','Breastfeeding')} : {}),allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions')};
  const rows=[...(q.category?quizSelectionRows(q):[]),[tr('Pentru cine','Для кого','Who the product is for'),profileText(q)],...Object.entries(kind).map(([key,label])=>[label,q.answers[key]==='yes'?tr('Da','Да','Yes'):q.answers[key]==='no'?tr('Nu','Нет','No'):'—'])];
  if(q.reason==='chronic'&&clinicalStop(q)){
    const selected=q.conditions.map(id=>esc(tr(...conditionLabels[id]))).join(', ');
@@ -1734,7 +1728,7 @@ function advance(action){
    if(field==='breastfeeding'&&q.gender!=='F')return;
    if(q.answers[field]!==answer){
      q.answers[field]=answer;
-     for(const key of screeningQuestions)delete q.answers[key];
+     delete q.answers.chronic;
      if(field==='allergy'&&answer==='no'){q.allergies=[];q.allergyDetails='';q.otherAllergen='';}
      q.reason=null;state.profile=null;
    }
@@ -1743,43 +1737,26 @@ function advance(action){
    if(goalGender(q.goal)&&action!==goalGender(q.goal))return;
    if((q.who==='kid'?'kid':q.gender)!==action){clearQuizAnswers(q);q.who=action==='kid'?'kid':'adult';q.gender=action==='kid'?null:action;q.ageBand=null;q.age=null;q.unit='years';}
  }else if(action==='back'){
-   const steps=quizSteps(q);q.step=q.step==='pharm'?q.reason:steps[Math.max(0,steps.indexOf(q.step)-1)];
+   const steps=quizSteps;q.step=q.step==='pharm'?q.reason:steps[Math.max(0,steps.indexOf(q.step)-1)];
    if(q.step!=='category')state.profile=null;
  }else if(['restart','category'].includes(action)&&q.step==='results'){
    q.step=action==='restart'?'category':action;if(action==='restart'){clearQuizAnswers(q);}state.selected=null;state.expanded.clear();
- }else if(['yes','no'].includes(action)&&screeningQuestions.includes(q.step)){
-   if(q.answers[q.step]!==action){
-     for(const step of quizSteps(q).slice(quizSteps(q).indexOf(q.step)+1))delete q.answers[step];
-
-     q.reason=null;state.profile=null;
-   }
-   q.answers[q.step]=action;
-
-   quizView();
-   app.querySelector('[data-qa="'+action+'"]').focus({preventScroll:true});
-
-   return;
- }
- else if(action==='next'&&canContinueQuiz(q)){
+ }else if(action==='next'&&canContinueQuiz(q)){
    q.noEligible=false;
-   if((q.step==='supp'&&q.answers.supp==='yes')||(q.step==='chronic'&&clinicalStop(q))||(q.step==='who'&&(needsAllergyReview(q)||q.answers.breastfeeding==='yes'))){
+   if((q.step==='chronic'&&clinicalStop(q))||(q.step==='who'&&(needsAllergyReview(q)||q.answers.breastfeeding==='yes'))){
      q.reason=q.step;q.step='pharm';state.profile=q.reason==='chronic'?questionnaireProfile(q):null;
      if(!q.referred){tick('referrals');q.referred=true;}tick('pages','farmacist');
-   }else{
-     const steps=quizSteps(q),i=steps.indexOf(q.step);
-     if(q.step==='chronic')q.answers.chronic=q.conditions.includes('none')?'no':'yes';
-     if(q.step==='category')tick('pages',q.category);
-     if(q.step==='supp'){state.profile=questionnaireProfile(q);if(!q.finished){tick('finished');q.finished=true;}}
-     q.step=steps[i+1]||'results';
-     if(q.step==='results'&&!selectedQuizProducts(q).length&&!additionalSections(q).length){
-       q.noEligible=true;q.reason='supp';q.step='pharm';
-
-     }
-   }
-   if(q.step==='results'){
+   }else if(q.step==='chronic'){
      state.profile=questionnaireProfile(q);
-     state.origin=q.category;
-     if(!q.finished){tick('finished');q.finished=true;}tick('pages','rezultate');
+     if(!q.finished){tick('finished');q.finished=true;}
+     if(selectedQuizProducts(q).length || additionalSections(q).length){
+       q.step='results';state.origin=q.category;tick('pages','rezultate');
+     }else{
+       q.noEligible=true;q.reason='chronic';q.step='pharm';
+     }
+   }else{
+     if(q.step==='category')tick('pages',q.category);
+     q.step=quizSteps[quizSteps.indexOf(q.step)+1];
    }
  }else return;
  quizView();titleText();
