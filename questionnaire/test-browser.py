@@ -218,9 +218,10 @@ def test_special_search(page):
 
 def test_catalogue_appearance(page):
     white = "rgb(255, 255, 255)"
+    expect(page.locator(".sechead .btn.soft").first).to_have_css("color", white)
     language = page.locator("#switchLang")
     language.hover()
-    expect(language).to_have_css("background-color", white)
+    expect(language).to_have_css("background-color", "rgb(46, 165, 175)")
     language.click()
     for option in page.locator(".lang-options label").all():
         expect(option).to_have_css("background-color", white)
