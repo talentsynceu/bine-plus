@@ -310,7 +310,7 @@ footer[hidden] {display:none}
 .profile-form .qbox{width:100%;max-width:none;margin:0}
 .profile-form .qbox .opt{min-height:48px;padding:6px 12px}
 .profile-form .qbox .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.profile-form #adult-age{max-width:14rem}
+.adult-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.adult-bands .chip{min-height:46px;padding:7px 3px}
 .q:has(.profile-form) .qnav{width:100%;max-width:960px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}
 .q:has(.profile-form) .qnav .next{width:auto;min-width:min(150px,45%);margin:0}
 .q:has(.profile-form) .qnav .btn{margin:0}
@@ -345,6 +345,29 @@ footer[hidden] {display:none}
 .rec-copy{display:grid;gap:6px;overflow-wrap:anywhere}
 .rec-copy>strong{font-size:clamp(1.12rem,2vw,1.5rem);line-height:1.22}
 .rec-benefit{display:block;color:#185f40;line-height:1.45;font-size:clamp(.95rem,1.4vw,1.06rem)}
+
+.rec-benefit{font-size:clamp(1.12rem,1.7vw,1.35rem);line-height:1.4;font-weight:650}
+.rec-benefit b{font-weight:800}
+.rec-period{display:block;color:#3f5349;font-size:.98rem;line-height:1.45}
+.plan-product .rec-benefit{margin:9px 0 13px}
+.plan-actions .plan-print-action{color:#aa1c28;border:2px solid #b12532;background:#fff3f3;font-weight:800}
+.plan-actions .plan-print-action:hover,.plan-actions .plan-print-action:focus-visible{background:#ffe4e5}
+#plan-share-options{margin-top:12px}
+#plan-share-options textarea{width:100%;max-width:600px}
+#plan-confirmed:empty,.plan-print-sheet{display:none}
+.plan-source{display:inline-block;padding:7px 0;font-weight:650}
+@media print{
+ body:has(.plan-page){background:#fff!important;color:#14221a!important;font:11pt/1.45 sans-serif}
+ body:has(.plan-page)>:not(main),.plan-page>:not(.plan-print-sheet){display:none!important}
+ body:has(.plan-page) main,body:has(.plan-page) .plan-page{display:block!important;max-width:none;margin:0;padding:0}
+ .plan-page .plan-print-sheet{display:block!important;margin:0 4mm}
+ .plan-print-sheet h1{font:700 20pt/1.2 sans-serif;margin:0 0 5mm}
+ .plan-print-sheet h2{font:700 15pt/1.3 sans-serif;margin:0 0 4mm}
+ .plan-print-sheet h3{font:700 11pt/1.4 sans-serif;break-after:avoid}
+ .plan-print-sheet p{font:11pt/1.45 sans-serif;margin:0 0 3mm;white-space:pre-line;overflow-wrap:anywhere;orphans:3;widows:3}
+}
+@media(max-width:600px){.rec-benefit{font-size:1.08rem}.plan-actions .btn{padding:8px 12px}}
+
 .rec-copy small{font-size:.91rem;line-height:1.4;color:#53655b}
 .rec-choice input{width:24px;height:24px;accent-color:#21824f;margin:0;cursor:pointer}
 .rec-link{color:inherit;text-decoration:none}
@@ -710,7 +733,7 @@ function clinicalLabelText(p){
  return labels.join(' · ');
 }
 function questionnaireProfile(q) {
-  return {who:q.who, gender:q.gender, months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null,
+  return {who:q.who, gender:q.gender, ageBand:q.who==='adult'?q.ageBand:null, months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null,
     conditions:[...q.conditions], clinical:{...q.clinical},
     allergies:q.answers.allergy==='yes'?[...q.allergies]:[]};
 }
@@ -723,6 +746,7 @@ function eligible(p, profile) {
   if (!allowsAllergySelection(p,profile.allergies)) return false;
   if(!allowsConditions(p,profile))return false;
   if (data.reviewAge.includes(p.id) || data.reviewVariant.includes(p.id)) return false;
+  if(profile.who==='adult'&&profile.ageBand==='71+'&&p.id==='103577')return false;
   if (profile.who==='adult') return p.c!==7 && p.mx>=216 && (p.g==='A' || p.g===profile.gender);
   const m = profile.months;
   return Number.isInteger(m) && m>=p.mn && m<=p.mx && (p.c===7 || m>=144 && p.g==='A');
@@ -1216,7 +1240,8 @@ function product(p){
  if(flagged){
    app.innerHTML+='<p class="safepanel">'+tr('Pentru acest ambalaj, cere farmacistului fișa actualizată cu ingredientele, administrarea și atenționările.','Уточните у фармацевта состав, способ применения и предупреждения именно для этой упаковки.','Ask the pharmacist for the current ingredients, directions and warnings for this pack.')+'</p>';
  }else{
-   app.innerHTML+=box(tr('Rezultat așteptat:','Ожидаемый результат:','Expected result:'),benefit,'expected-result')+(r.comp.length?'<section class="box"><h2>'+tr('Compoziție','Состав','Ingredients')+(r.compBasis?' · '+esc(r.compBasis):'')+'</h2>'+r.comp.map(([i,d,e])=>'<div class="comp"><b>'+esc(i)+'</b><b>'+esc(d)+'</b><span>'+esc(e)+'</span></div>').join('')+'</section>':'')+'<div class="two">'+box(tr('Mod de administrare','Способ применения','Directions for use'),r.adm)+box(tr('Atenționări','Предупреждения','Warnings'),r.at,'warn')+'</div>';
+   app.innerHTML+=box(tr('Rezultat așteptat:','Ожидаемый результат:','Expected result:'),benefit,'expected-result')+(r.comp.length?'<section class="box"><h2>'+tr('Compoziție','Состав','Ingredients')+(r.compBasis?' · '+esc(r.compBasis):'')+'</h2>'+r.comp.map(([i,d,e])=>'<div class="comp"><b>'+esc(i)+'</b><b>'+esc(d)+'</b><span>'+esc(e)+'</span></div>').join('')+'</section>':'')+'<div class="two">'+box(tr('Mod de administrare','Способ применения','Directions for use'),['88850','103952'].includes(p.id)?planAdministration(p):r.adm)+box(tr('Atenționări','Предупреждения','Warnings'),r.at,'warn')+'</div>';
+   if(feliciaCourses[p.id])app.innerHTML+='<section class="box"><h2>'+tr('Durata recomandată','Рекомендуемый курс','Recommended duration')+'</h2><p>'+esc(feliciaPeriod(p))+'</p><a class="plan-source" href="https://felicia.md/product/'+esc(feliciaCourses[p.id][0])+'/" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a></section>';
  }
  if(!flagged)app.innerHTML+=box(tr('Caracteristici pentru selecție','Характеристики для подбора','Selection criteria'),clinicalLabelText(p));
  if(sch.length)app.innerHTML+='<section class="sec"><h2>'+tr('Asocieri validate de farmacist','Сочетания, проверенные фармацевтом','Combinations reviewed by a pharmacist')+'</h2><div class="grid">'+sch.map(card).join('')+'</div></section>';
@@ -1252,16 +1277,22 @@ const allergyOptions=[
  ['other','Altă alergie','Другая аллергия','Other allergy']
 
 ];
-const blankQuiz=origin=>({step:'category',category:null,answers:{},conditions:[],clinical:{},allergies:[],allergyDetails:'',otherAllergen:'',who:'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
+const adultBands=['18–50','51–70','71+'];
+const ageBandLabel=band=>band+' '+tr('ani','лет','years');
+const blankQuiz=origin=>({step:'category',category:null,answers:{},conditions:[],clinical:{},allergies:[],allergyDetails:'',otherAllergen:'',who:'adult',gender:null,unit:'years',age:null,ageBand:null,reason:null,origin,finished:false,referred:false});
 const selectedAllergies=q=>allergyOptions.filter(([id])=>q.allergies.includes(id));
 function selectedQuizProducts(q,profile=state.profile){
  const goal=quizGoals.find(g=>g[0]===q.goal);
  if(!goal)return [];
  const childGroups={energie:[4],imunitate:[3],respiratie:[8],digestie:[0,1,2],articulatii:[5]};
  const goalProducts={somn:['103956','103887','108230','109663'],stres:['104292'],memorie:['92822','106378','108045'],ciclu:['104543','103746'],prostata:['104551','95117']};
- return products.filter(p=>eligible(p,profile)&&(p.c!==7||q.who==='kid')&&(goalProducts[q.goal]?.includes(p.id)||
+ const matches=products.filter(p=>eligible(p,profile)&&(p.c!==7||q.who==='kid')&&(goalProducts[q.goal]?.includes(p.id)||
    (p.c===7?q.who==='kid'&&childGroups[q.goal]?.includes(p.ks):goal[6].includes(p.s))));
-
+ const senior=byId.get('109406');
+ if(profile?.who==='adult'&&['51–70','71+'].includes(profile.ageBand)&&['energie','imunitate','vedere'].includes(q.goal)&&senior&&eligible(senior,profile)&&!needsPharmacist(senior)){
+   return [senior,...matches.filter(p=>p.id!==senior.id)];
+ }
+ return matches;
 }
 function goalGender(goal){return goal==='ciclu'?'F':goal==='prostata'?'M':null;}
 function quizSelectionRows(q){
@@ -1272,7 +1303,7 @@ function clearQuizAnswers(q,resetIdentity=false){
  q.plan=null;
  q.answers={};q.conditions=[];q.clinical={};q.allergies=[];q.allergyDetails='';q.otherAllergen='';q.reason=null;
  state.profile=null;state.selected=null;state.expanded.clear();
- if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=goalGender(q.goal);q.age=null;q.unit='years';}
+ if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=goalGender(q.goal);q.ageBand=null;q.age=null;q.unit='years';}
 }
 const quizGoals = [
  ["energie","somn",6039243,"Energie și tonus","Энергия и тонус","Energy and vitality",["Energie & Tonus"]],
@@ -1337,11 +1368,12 @@ function allergySummary(q){
  return '<div class="allergy-summary"><span>'+tr('Alergii selectate','Выбранные аллергии','Selected allergies')+'</span><ul>'+selectedAllergies(q).map(([id, ...labels])=>'<li>'+esc(tr(...labels))+(id==='other'?' — '+esc(q.otherAllergen):'')+'</li>').join('')+'</ul>'+(q.allergyDetails.trim()?'<p><strong>'+tr('Detalii','Подробности','Details')+':</strong> '+esc(q.allergyDetails.trim())+'</p>':'')+'</div>';
 }
 function ageText(q){
+ if(q.who==='adult'&&q.ageBand)return ageBandLabel(q.ageBand);
  if(q.unit==='months')return q.age+' '+tr(q.age===1?'lună':'luni',pluralRu(q.age,'месяц','месяца','месяцев'),q.age===1?'month':'months');
  return q.age+' '+tr(q.age===1?'an':'ani',pluralRu(q.age,'год','года','лет'),q.age===1?'year':'years');
 }
 function profileText(q){const label=q.who==='kid'?tr('Copil','Ребёнок','Child'):q.gender==='F'?tr('Femeie','Женщина','Woman'):tr('Bărbat','Мужчина','Man');return label+' · '+ageText(q);}
-function completeIdentity(q){return q.who==='adult'?['M','F'].includes(q.gender)&&Number.isInteger(q.age)&&q.age>=18:q.who==='kid'&&Number.isInteger(q.age)&&q.age>=(q.unit==='years'?1:0)&&q.age<=(q.unit==='years'?17:11);}
+function completeIdentity(q){return q.who==='adult'?['M','F'].includes(q.gender)&&adultBands.includes(q.ageBand):q.who==='kid'&&Number.isInteger(q.age)&&q.age>=(q.unit==='years'?1:0)&&q.age<=(q.unit==='years'?17:11);}
 function startQuiz(origin){
  state.quiz=blankQuiz(origin);state.profile=null;state.selected=null;state.expanded.clear();lastTouch=0;touch();tick('starts');
 }
@@ -1374,7 +1406,7 @@ function quizView(){
      const opts=Array.from({length:max-min+1},(_,i)=>{const n=i+min;return '<option value="'+n+'" '+(q.age===n?'selected':'')+'>'+((months&&n===0)?tr('0 luni (sub o lună)','0 месяцев (младше месяца)','0 months (under 1 month)'):ageText({...q,age:n}))+'</option>';}).join('');
      controls+='<section class="qbox"><h3>'+tr('Vârsta copilului','Возраст ребёнка','Child’s age')+'</h3><div class="chips">'+[['months',tr('Sub un an','До года','Under 1 year')],['years',tr('1–17 ani','1–17 лет','1–17 years')]].map(([id,txt])=>'<button class="chip" data-unit="'+id+'" aria-pressed="'+(q.unit===id)+'">'+txt+'</button>').join('')+'</div><label for="age">'+(months?tr('Luni împlinite','Полных месяцев','Age in months'):tr('Ani împliniți','Полных лет','Age in years'))+'</label><select class="age-select" id="age"><option disabled value="" '+(q.age===null?'selected':'')+'>'+tr('Alege vârsta','Выберите возраст','Select an age')+'</option>'+opts+'</select></section>';
    }else if(q.gender){
-     controls='<section class="qbox"><label for="adult-age">'+tr('Vârsta în ani împliniți','Возраст в полных годах','Age in completed years')+'</label><input class="age-select" id="adult-age" type="number" min="18" step="1" inputmode="numeric" value="'+(q.age??'')+'"></section>';
+     controls='<section class="qbox"><h3 id="adult-age-title">'+tr('Grupa de vârstă','Возрастная группа','Age group')+'</h3><div class="chips adult-bands" role="group" aria-labelledby="adult-age-title">'+adultBands.map(band=>'<button type="button" class="chip" data-adult-band="'+band+'" aria-pressed="'+(q.ageBand===band)+'">'+ageBandLabel(band)+'</button>').join('')+'</div></section>';
    }
    const fixed=goalGender(q.goal);
    const profiles=[['F',tr('Femeie','Женщина','Woman')],['M',tr('Bărbat','Мужчина','Man')],['kid',tr('Copil','Ребёнок','Child')]];
@@ -1436,7 +1468,7 @@ function recommendationRow(p, select=true) {
  const info=record(p), verified=!data.reviewVariant.includes(p.id);
  const ingredients=verified?(info.comp||[]).map(row=>row[0]).filter(Boolean):[];
  const summary=ingredients.slice(0,3).join(', ')+(ingredients.length>3?'…':'');
- const copy='<span class="rec-copy"><strong id="rec-name-'+id+'">'+name+'</strong>'+resultBenefit(p)+(summary?'<small>'+esc(summary)+'</small>':'')+(needsPharmacist(p)?'<small>'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</small>':'')+'</span>';
+ const copy='<span class="rec-copy"><strong id="rec-name-'+id+'">'+name+'</strong>'+resultBenefit(p)+(feliciaPeriod(p)?'<span class="rec-period"><b>'+tr('Durata recomandată','Рекомендуемый курс','Recommended duration')+':</b> '+esc(feliciaPeriod(p))+'</span>':'')+(summary?'<small>'+esc(summary)+'</small>':'')+(needsPharmacist(p)?'<small>'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</small>':'')+'</span>';
  const inside=resultPhoto(p)+copy;
  return '<div class="rec-item">'+(select?'<label class="rec-choice">'+inside+'<input type="radio" name="recommendation" value="'+id+'" aria-labelledby="rec-name-'+id+'"'+(state.selected===p.id?' checked':'')+'></label>':'<a class="rec-choice rec-link" href="#produs-'+id+'">'+inside+'<span aria-hidden="true">›</span></a>')+'</div>';
 }
@@ -1460,46 +1492,173 @@ function resultsView(q){
  app.innerHTML='<div class="recommendations"><div class="rec-head"><p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div><h1>'+esc(heading)+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+'<button class="btn pri rec-continue" id="continue-to-plan"'+(state.selected?'':' disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div>';
  app.querySelector('#continue-to-plan').onclick=()=>{if(all.some(p=>p.id===state.selected))nav('plan');};
 }
-function courseDuration(directions) {
- const sentences=String(directions||'').match(/[^.!?]+(?:[.!?]|$)/g)||[];
- const explicit=sentences.map(s=>s.trim()).find(s=>/^(?:cură de\s+\d|durata (?:curei|tratamentului)\s*[:-]?\s*\d|(?:the )?course(?: is| of| lasts)?\s+\d|курс(?: при[её]ма| составляет)?\s*[:—–-]?\s*\d|\d+(?:\s*[–-]\s*\d+)?\s+(?:de\s+)?(?:zile|săptămâni|luni)(?=[;,. ]|$))/iu.test(s));
- return explicit||tr('Confirmă durata cu farmacistul.','Уточните длительность курса у фармацевта.','Confirm the course duration with the pharmacist.');
+const feliciaCourses = {
+  "85567": ["stoptoxin-forte-caps-n30","Cel puțin 4 săptămâni.","Не менее 4 недель.","At least 4 weeks."],
+  "90010": ["nutreov-capileov-fortifiant-caps-n30","3 luni. Cura se poate repeta în cursul anului.","3 месяца. Курс можно повторять в течение года.","3 months. May be repeated during the year."],
+  "90011": ["nutreov-capileov-anti-cadere-caps-n30","Cel puțin 3 luni. Cura se poate repeta de mai multe ori pe an.","Не менее 3 месяцев. Курс можно повторять несколько раз в год.","At least 3 months. May be repeated several times a year."],
+  "90013": ["nutreov-magne-control-300mg-comp-film-n30","Cel puțin o lună. Se poate repeta la nevoie.","Не менее одного месяца. При необходимости курс можно повторить.","At least one month. May be repeated if needed."],
+  "90106": ["alevia-calciu-vit-d3-500mg-200u-i-tab-n40","10–15 zile pe lună.","10–15 дней в месяц.","10–15 days per month."],
+  "94397": ["alinan-happy-drink-plicuri-n12","Pentru colicile sugarului, 3 luni. Pentru reglarea tranzitului, 4–5 zile. Dacă simptomele digestive persistă, consultă pediatrul.","При младенческих коликах — 3 месяца. Для регуляции стула — 4–5 дней. Если симптомы сохраняются, обратитесь к педиатру.","For infant colic, 3 months. For bowel regularity, 4–5 days. Consult a paediatrician if digestive symptoms persist."],
+  "94430": ["nutreov-magne-control-300mg-vit-b6-fiole-buvab-n20","Cel puțin o lună. Se poate repeta la nevoie.","Не менее одного месяца. При необходимости курс можно повторить.","At least one month. May be repeated if needed."],
+  "94431": ["nutreov-magne-control-junior-n30","Copii de la 6 ani și adulți, o lună. Cura se poate repeta la nevoie în cursul anului.","Детям от 6 лет и взрослым — один месяц. При необходимости курс можно повторять в течение года.","For children aged 6 and over and adults, one month. May be repeated during the year if needed."],
+  "94678": ["nutreov-cramp-control-caps-n30","10 zile.","10 дней.","10 days."],
+  "95276": ["nutreov-waterpill-cellulite-comp-n20","2 luni. Cura se poate repeta la nevoie în cursul anului.","2 месяца. При необходимости курс можно повторять в течение года.","2 months. May be repeated during the year if needed."],
+  "95357": ["bonflor-2-0-pulb-susp-orala-n10","În cazul administrării cu un antibiotic, pe durata tratamentului și încă 7 zile după încheierea lui.","При совместном приёме с антибиотиком — в течение курса антибиотика и ещё 7 дней после него.","When taken with an antibiotic, throughout the antibiotic course and for 7 days afterwards."],
+  "97118": ["bonflor-caps-n20","Dacă se ia cu un antibiotic, administrarea continuă încă 7 zile după încheierea antibioticului.","При совместном приёме с антибиотиком продолжайте ещё 7 дней после его окончания.","When taken with an antibiotic, continue for 7 days after finishing the antibiotic."],
+  "101184": ["nutreov-optinuit-flash-1mg-melatonina-comp-orodispersabil-n30","La schimbarea fusului orar, din prima zi de călătorie până la câteva zile după sosire. Pentru adormire, confirmă durata cu farmacistul.","При смене часовых поясов — с первого дня поездки до нескольких дней после прибытия. Для засыпания уточните длительность у фармацевта.","For a change of time zone, from the first day of travel until a few days after arrival. For falling asleep, confirm the duration with the pharmacist."],
+  "101185": ["nutreov-waterpill-retentie-de-apa-comp-n30","O lună. Cura se poate repeta la nevoie în cursul anului.","Один месяц. При необходимости курс можно повторять в течение года.","One month. May be repeated during the year if needed."],
+  "101186": ["nutreov-cys-regul-plus-comp-n15","7 zile de la apariția disconfortului. Se poate repeta dacă disconfortul reapare.","7 дней с начала дискомфорта. При его повторном появлении курс можно повторить.","7 days from the onset of discomfort. May be repeated if the discomfort returns."],
+  "101463": ["nutreov-stim-e-acerola-1000mg-comp-n28-p01572","28 de zile. Se poate repeta la nevoie.","28 дней. При необходимости курс можно повторить.","28 days. May be repeated if needed."],
+  "103290": ["richter-ferrobio-14mg-tab-n40","Cel puțin 3 luni. Stabilește cu medicul dacă este necesară continuarea.","Не менее 3 месяцев. Обсудите с врачом необходимость дальнейшего приёма.","At least 3 months. Discuss with your doctor whether to continue."],
+  "103576": ["ineldea-artrobiol-plus-caps-n120","60 de zile pentru întreținere sau 30 de zile pentru cura intensivă.","60 дней для поддерживающего курса или 30 дней для интенсивного курса.","60 days for maintenance or 30 days for the intensive course."],
+  "103578": ["ineldea-hepatobil-caps-n90","30 de zile.","30 дней.","30 days."],
+  "103580": ["ineldea-magnefor-caps-n90","30 de zile.","30 дней.","30 days."],
+  "103581": ["ineldea-omegabiol-caps-n60","30 de zile.","30 дней.","30 days."],
+  "103582": ["ineldea-osteobiol-caps-n90","30 de zile.","30 дней.","30 days."],
+  "103583": ["ineldea-somnil-caps-n30","Cură de 30 de zile sau utilizare ocazională, la nevoie.","Курс 30 дней или эпизодический приём по необходимости.","A 30-day course or occasional use as needed."],
+  "103586": ["ineldea-olioseptil-bronches-caps-n15","5 zile. Pentru persoanele predispuse, schema preventivă durează 15 zile și se poate repeta de câteva ori pe an.","5 дней. При предрасположенности профилактический курс длится 15 дней и может повторяться несколько раз в год.","5 days. For people with a predisposition, the preventive course is 15 days and may be repeated several times a year."],
+  "103587": ["ineldea-olioseptil-digestion-caps-n30","Pentru utilizare preventivă, 30 de zile.","Для профилактического применения — 30 дней.","For preventive use, 30 days."],
+  "103588": ["ineldea-olioseptil-gorge-larynx-pastile-pentru-gat-cu-miere-si-eucalipt-n24","Maximum 5 zile. Dacă disconfortul persistă, consultă un specialist.","Не более 5 дней. Если дискомфорт сохраняется, обратитесь к специалисту.","Up to 5 days. If discomfort persists, consult a healthcare professional."],
+  "103590": ["ineldea-olioseptil-sinus-caps-n15","5 zile. Pentru persoanele predispuse, schema preventivă durează 15 zile și se poate repeta de câteva ori pe an.","5 дней. При предрасположенности профилактический курс длится 15 дней и может повторяться несколько раз в год.","5 days. For people with a predisposition, the preventive course is 15 days and may be repeated several times a year."],
+  "103592": ["ineldea-olioseptil-sirop-gorge-larynx-pentru-gat-laringe-125ml","Cel puțin 10 zile. Cura se poate repeta la nevoie, de mai multe ori pe an.","Не менее 10 дней. При необходимости курс можно повторять несколько раз в год.","At least 10 days. May be repeated several times a year if needed."],
+  "103593": ["ineldea-olioseptil-voies-urinaires-sanatatea-cailor-urinare-caps-n15","5 zile. Pentru persoanele predispuse, schema preventivă durează 15 zile și se poate repeta de câteva ori pe an.","5 дней. При предрасположенности профилактический курс длится 15 дней и может повторяться несколько раз в год.","5 days. For people with a predisposition, the preventive course is 15 days and may be repeated several times a year."],
+  "103886": ["ineldea-pediakid-apetite-tonus-sirop-125ml","1–2 luni.","1–2 месяца.","1–2 months."],
+  "103887": ["ineldea-pediakid-sirop-pentru-somn-125ml","1–2 luni.","1–2 месяца.","1–2 months."],
+  "103888": ["ineldea-pediakid-nose-throat-sirop-pentru-nas-gat-125ml","O lună.","Один месяц.","One month."],
+  "103889": ["ineldea-transiregul-caps-n45","15 zile.","15 дней.","15 days."],
+  "103951": ["ineldea-olioseptil-nas-gat-caps-n15","5 zile. Pentru persoanele predispuse, fișa indică și o schemă preventivă de 15 zile în sezon.","5 дней. При предрасположенности указан также сезонный профилактический курс на 15 дней.","5 days. For people with a predisposition, the product information also describes a 15-day seasonal preventive course."],
+  "103952": ["ineldea-olioseptil-pentru-somn-caps-n30","30 de zile.","30 дней.","30 days."],
+  "103957": ["ineldea-pediakid-diarea-plic-n7","De la naștere până la 5 ani inclusiv, 7 zile, împreună cu o soluție de rehidratare orală și sub supraveghere medicală.","С рождения до 5 лет включительно — 7 дней с раствором для пероральной регидратации под медицинским наблюдением.","From birth through age 5, 7 days alongside oral rehydration solution and under medical supervision."],
+  "103958": ["ineldea-pediakid-probiotice-10m-plic-n10","De la 6 luni, în cure de 10 zile.","С 6 месяцев — курсами по 10 дней.","From 6 months of age, in 10-day courses."],
+  "103959": ["ineldea-pediakid-phytovermil-125ml-sirop-n1","12 zile.","12 дней.","12 days."],
+  "104026": ["nutreov-cys-regul-flash-stick-uri-n5","5 zile. Se evită administrarea peste 14 zile.","5 дней. Следует избегать приёма более 14 дней.","5 days. Avoid taking for longer than 14 days."],
+  "104064": ["isomar-monodoze-cu-apa-de-mare-hipertonica-3-decongestionant-20x5ml","De la 6 luni, cel mult 2 săptămâni.","С 6 месяцев — не более 2 недель.","From 6 months of age, up to 2 weeks."],
+  "104289": ["ineldea-pediakid-nose-throat-sirop-pentru-nas-gat-250ml","O lună.","Один месяц.","One month."],
+  "104291": ["ineldea-pediakid-transit-doux-sirop-125-ml","După diversificarea alimentației, 10 zile. Cura se poate repeta la nevoie.","После введения прикорма — 10 дней. При необходимости курс можно повторить.","After complementary foods have been introduced, 10 days. May be repeated if needed."],
+  "104292": ["ineldea-pediakid-nervosite-sirop-125-ml","După diversificarea alimentației, 1–2 luni. Cura se poate repeta la nevoie.","После введения прикорма — 1–2 месяца. При необходимости курс можно повторить.","After complementary foods have been introduced, 1–2 months. May be repeated if needed."],
+  "104294": ["ineldea-pediakid-immuno-fort-sirop-125-ml","După diversificarea alimentației, 1–2 luni. Cura se poate repeta la nevoie.","После введения прикорма — 1–2 месяца. При необходимости курс можно повторить.","After complementary foods have been introduced, 1–2 months. May be repeated if needed."],
+  "104295": ["ineldea-pediakid-mal-des-transports-rau-de-miscare-5-ml-stick-n10","După diversificarea alimentației, utilizare punctuală înainte de plecare și pe parcursul călătoriei.","После введения прикорма — по ситуации перед поездкой и во время неё.","After complementary foods have been introduced, use as needed before and during travel."],
+  "104356": ["ineldea-vitamin-22-cure-flash-7-jours-flacon-30ml-n7","7 zile. Se poate repeta la nevoie.","7 дней. При необходимости курс можно повторить.","7 days. May be repeated if needed."],
+  "104357": ["ineldea-vitamin-22-immunite-comp-n30","30 de zile. Se poate repeta la nevoie.","30 дней. При необходимости курс можно повторить.","30 days. May be repeated if needed."],
+  "104358": ["ineldea-vitamin-22-immunite-jeleuri-n60-","30 de zile. Se poate repeta la nevoie.","30 дней. При необходимости курс можно повторить.","30 days. May be repeated if needed."],
+  "104360": ["ineldea-vitamin-22-specific-femme-caps-n60","30 de zile. Se poate repeta la nevoie.","30 дней. При необходимости курс можно повторить.","30 days. May be repeated if needed."],
+  "104361": ["ineldea-vitamin-22-specific-homme-caps-n60","30 de zile. Se poate repeta la nevoie.","30 дней. При необходимости курс можно повторить.","30 days. May be repeated if needed."],
+  "104580": ["ineldea-pediakid-fier-vitamin-b-cu-gust-de-banane-sirop-125ml","După diversificarea alimentației, o lună. Cura se poate repeta la nevoie în cursul anului.","После введения прикорма — один месяц. При необходимости курс можно повторять в течение года.","After complementary foods have been introduced, one month. May be repeated during the year if needed."],
+  "104581": ["ineldea-pediakid-omega-3-cu-gust-lamaie-cola-sirop-125ml","După diversificarea alimentației, o lună. Cura se poate repeta la nevoie în cursul anului.","После введения прикорма — один месяц. При необходимости курс можно повторять в течение года.","After complementary foods have been introduced, one month. May be repeated during the year if needed."],
+  "104582": ["ineldea-pediakid-22-vitamine-si-minerale-gust-portocala-si-caise-sirop-125ml","După diversificarea alimentației, o lună. Cura se poate repeta la nevoie în cursul anului.","После введения прикорма — один месяц. При необходимости курс можно повторять в течение года.","After complementary foods have been introduced, one month. May be repeated during the year if needed."],
+  "105049": ["nutreov-magne-control-extra-fort-360mg-comp-n30","O lună. Se poate repeta la nevoie.","Один месяц. При необходимости курс можно повторить.","One month. May be repeated if needed."],
+  "105866": ["balen-for-men-capsule-n60","2 luni, pentru adulți.","Для взрослых — 2 месяца.","2 months for adults."],
+  "106484": ["nutreov-magne-control-300mg-comp-film-n60","Cel puțin o lună. Se poate repeta la nevoie.","Не менее одного месяца. При необходимости курс можно повторить.","At least one month. May be repeated if needed."],
+  "106486": ["ineldea-isn-keraforce-caps-n90","30 de zile.","30 дней.","30 days."],
+  "106825": ["emetix-rau-de-miscare-comp-n30","La nevoie, pentru răul de mișcare.","По необходимости при укачивании.","As needed for motion sickness."],
+  "107113": ["fleurance-nature-a-c-e-seleniu-zinc-comp-n30","3 luni. Cura poate fi reluată de 1–2 ori pe an.","3 месяца. Курс можно повторять 1–2 раза в год.","3 months. May be repeated once or twice a year."],
+  "107114": ["fleurance-nature-calciu-d3-k2-comp-n60","2–3 luni. Se poate repeta la nevoie.","2–3 месяца. При необходимости курс можно повторить.","2–3 months. May be repeated if needed."],
+  "107117": ["fleurance-nature-complex-vision-comp-n30","1–2 luni. Se poate repeta la nevoie.","1–2 месяца. При необходимости курс можно повторить.","1–2 months. May be repeated if needed."],
+  "107119": ["fleurance-nature-vitaminerals-boost-comp-eferv-n15","Administrarea se poate repeta în zilele următoare, la nevoie.","При необходимости приём можно повторить в последующие дни.","May be taken again on subsequent days if needed."],
+  "107120": ["fleurance-nature-complex-melatonina-1mg-comp-n30","Pentru somn, la nevoie. La schimbarea fusului orar, din prima zi de călătorie până la câteva zile după sosire.","Для сна — по необходимости. При смене часовых поясов — с первого дня поездки до нескольких дней после прибытия.","For sleep, as needed. For a change of time zone, from the first day of travel until a few days after arrival."],
+  "107171": ["upsa-vitalite-vitamina-c-1000mg-comp-efferv-n20","20 de zile, pentru adulți.","Для взрослых — 20 дней.","20 days for adults."],
+  "107246": ["nutreov-stim-royal-past-pentru-gat-cu-propolis-miere-si-lamaie-n24","Cel mult o lună.","Не более одного месяца.","Up to one month."],
+  "107544": ["bien-dormir-max-caps-n30","La adulți, 2–4 săptămâni. Se poate relua după o pauză la fel de lungă.","Для взрослых — 2–4 недели. Повторный курс возможен после перерыва такой же длительности.","For adults, 2–4 weeks. May be repeated after a break of the same length."],
+  "107956": ["nutreov-cys-regul-d-mannose-stick-uri-n7","7 zile. Se poate repeta la nevoie.","7 дней. При необходимости курс можно повторить.","7 days. May be repeated if needed."],
+  "107988": ["fleurance-nature-reducramp-comp-n30","Cel puțin o lună. Cura se poate repeta în cursul anului.","Не менее одного месяца. Курс можно повторять в течение года.","At least one month. May be repeated during the year."],
+  "108038": ["nutreov-magne-control-relax-comp-n30","O lună. Se poate repeta la nevoie.","Один месяц. При необходимости курс можно повторить.","One month. May be repeated if needed."],
+  "109637": ["pilorix-caps-n30","2 săptămâni.","2 недели.","2 weeks."],
+  "109674": ["nutreov-capileov-keratine-repair-comp-n30","3 luni. Cura se poate repeta în cursul anului, în special la schimbarea sezonului.","3 месяца. Курс можно повторять в течение года, особенно при смене сезонов.","3 months. May be repeated during the year, especially at a change of season."]
+};
+function feliciaPeriod(p) {
+ const entry=feliciaCourses[p.id];
+ return entry?tr(entry[1],entry[2],entry[3]):'';
 }
+function planAdministration(p) {
+ const fallback=tr('Confirmă administrarea cu farmacistul.','Уточните схему приёма у фармацевта.','Confirm the directions with the pharmacist.');
+ if(data.reviewVariant.includes(p.id)||p.id==='88850')return fallback;
+ if(p.id==='103952')return tr('1 capsulă pe zi, de preferință în timpul mesei.','По 1 капсуле в день, желательно во время еды.','One capsule daily, preferably with a meal.');
+ const full=String(record(p).adm||'').trim();
+ // Remove separate package and course statements. Keep all dosing instructions together.
+ const parts=full.split(/(?<=[.!?])\s+/u).filter(s=>!/^(?:O cutie\b|Un ambalaj\b|One pack\b|A pack\b|Упаковк[аи]\s|Cură de\s+\d|(?:The )?course (?:is |of )?\d|Курс\s+(?:составляет\s*)?\d)/iu.test(s));
+ const directions=parts.join(' ');
+ // Mixed schedules require the full product directions and individual confirmation.
+ if(!directions||/\b(?:zile(?:le)?|săptămân[ăia]|weeks|months|days)\b|(?:^|[^\p{L}])(?:luni|дней|недел[ьиь]|месяц[а-я]*|суток)(?=$|[^\p{L}])/iu.test(directions))return fallback;
+ return directions;
+}
+
+
+
+
 function planView(q,p,all){
  bar('none');
  const r=record(p),verified=!data.reviewVariant.includes(p.id);
- const directions=verified&&r.adm?r.adm:tr('Confirmă administrarea cu farmacistul.','Уточните способ приёма у фармацевта.','Confirm directions with the pharmacist.');
+ const directions=planAdministration(p);
  const expected=verified?formatExpectedResult(r.rez):'';
  const warning=verified?r.at:'';
  const others=all.filter(item=>item.id!==p.id);
  const title=tr('Planul tău BINE+ este gata!','Ваш план BINE+ готов!','Your BINE+ plan is ready!');
- const durationLabel=tr('Durata curei','Длительность курса','Course duration');
+ const durationLabel=tr('Durata recomandată','Рекомендуемый курс','Recommended duration');
  const othersLabel=tr('Celelalte produse eligibile','Другие подходящие товары','Other eligible products');
  const card=(icon,title,body)=>'<section class="plan-card"><span class="plan-icon" aria-hidden="true">'+icon+'</span><div><h2>'+title+'</h2>'+body+'</div></section>';
  if(q.plan?.id!==p.id)q.plan={id:p.id,days:'',directions:'',date:''};
  const draft=q.plan;
- const duration=courseDuration(directions);
+ const duration=feliciaPeriod(p)||tr('Confirmă durata cu farmacistul.','Уточните длительность у фармацевта.','Confirm the duration with the pharmacist.');
+ const sourceUrl=feliciaCourses[p.id]?'https://felicia.md/product/'+feliciaCourses[p.id][0]+'/':'';
  const overrideLabel=tr('Administrarea confirmată de farmacist','Схема, согласованная с фармацевтом','Directions confirmed by the pharmacist');
  const dayLabel=tr('Durata confirmată (zile)','Согласованная длительность (дней)','Confirmed duration (days)');
- const dayText=()=>draft.days?draft.days+' '+tr(Number(draft.days)===1?'zi':'zile',pluralRu(Number(draft.days),'день','дня','дней'),Number(draft.days)===1?'day':'days'):duration;
- const course=card('🗓',durationLabel,'<p id="plan-duration">'+esc(dayText())+'</p><details><summary>'+tr('Completează cu farmacistul','Заполнить с фармацевтом','Complete with the pharmacist')+'</summary><label>'+overrideLabel+'<textarea id="plan-directions" maxlength="300" rows="2">'+esc(draft.directions)+'</textarea></label><label>'+dayLabel+'<input id="plan-days" type="number" min="1" max="365" step="1" value="'+esc(draft.days)+'"></label></details>');
+
+ const course=card('🗓',durationLabel,'<p id="plan-duration">'+esc(duration)+'</p>'+(sourceUrl?'<a class="plan-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a>':'')+'<p id="plan-confirmed"></p><details><summary>'+tr('Completează cu farmacistul','Заполнить с фармацевтом','Complete with the pharmacist')+'</summary><label>'+overrideLabel+'<textarea id="plan-directions" maxlength="300" rows="2">'+esc(draft.directions)+'</textarea></label><label>'+dayLabel+'<input id="plan-days" type="number" min="1" max="365" step="1" value="'+esc(draft.days)+'"></label></details>');
  const reminder=card('🔔',tr('Memento în calendar','Напоминание в календаре','Calendar reminder'),'<details><summary>'+tr('Alege data revenirii','Выбрать дату','Choose a follow-up date')+'</summary><div><label>'+tr('Data revenirii','Дата напоминания','Follow-up date')+'<input id="plan-date" type="date" required value="'+esc(draft.date)+'"></label><a id="plan-calendar" class="btn" download="Memento-BINE+.ics">'+tr('Adaugă în calendar','Добавить в календарь','Add to calendar')+'</a></div></details>');
- const save=card('⇩',tr('Salvează planul pe telefon','Сохраните план на телефоне','Save the plan on your phone'),'<div class="plan-actions"><a class="btn pri" download="Plan-BINE+.txt" id="plan-download">'+tr('Descarcă planul','Скачать план','Download plan')+'</a>'+(typeof navigator.share==='function'?'<button class="btn" id="plan-share">'+tr('Distribuie','Поделиться','Share')+'</button>':'')+'<a id="plan-viber" href="viber://forward">Viber</a><a class="plan-email" id="plan-email" href="mailto:">E-mail</a></div>');
+ const shareTitle=tr('Distribuie planul','Поделиться планом','Share your plan');
+ const shareLabel=tr('Distribuie','Поделиться','Share');
+ const printLabel=tr('Printează','Распечатать','Print');
+ const copyLabel=tr('Copiază textul','Скопировать текст','Copy text');
+ const closeLabel=tr('Închide','Закрыть','Close');
+ const save=card('↗',shareTitle,'<div class="plan-actions"><button type="button" class="btn pri" id="plan-share" aria-controls="plan-share-options">'+shareLabel+'</button><button type="button" class="btn plan-print-action" id="plan-print">'+printLabel+'</button><a class="btn" id="plan-viber" href="viber://forward">Viber</a><a class="btn" id="plan-email" href="mailto:">E-mail</a></div><div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn" id="share-copy">'+copyLabel+'</button><button class="btn" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
  const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
  const cautions=tr('Atenționări','Меры предосторожности','Warnings');
- app.innerHTML='<div class="recommendations plan-page"><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<details><summary>'+cautions+'</summary><p>'+esc(warning)+'</p></details>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+reminder+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav></div>';
- const text=()=>[title,nameOf(p),expected,information+'\n'+directions,draft.directions?overrideLabel+'\n'+draft.directions:'',durationLabel+'\n'+dayText(),warning?cautions+'\n'+warning:'',others.length?othersLabel+'\n'+others.map(nameOf).join('\n'):''].filter(Boolean).join('\n\n');
+ app.innerHTML='<div class="recommendations plan-page"><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<details><summary>'+cautions+'</summary><p>'+esc(warning)+'</p></details>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+reminder+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
+ const fields=()=>[
+   [tr('Rezultat așteptat','Ожидаемый результат','Expected result'),expected],
+   [information,directions],
+   [durationLabel,duration],
+   [overrideLabel,draft.directions],
+   [dayLabel,draft.days],
+   [cautions,warning],
+   [tr('Fișa Felicia','Карточка Felicia','Felicia product information'),sourceUrl],
+   [othersLabel,others.map(nameOf).join('\n')]
+ ].filter(([,value])=>value);
+ const text=()=>[title,nameOf(p),...fields().map(([label,value])=>label+'\n'+value)].join('\n\n');
  const sync=()=>{
-   app.querySelector('#plan-duration').textContent=dayText();
-   app.querySelector('#plan-viber').href='viber://forward?text='+encodeURIComponent(text());
-   app.querySelector('#plan-download').href='data:text/plain;charset=utf-8,'+encodeURIComponent(text());
-   app.querySelector('#plan-email').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text());
+   app.querySelector('#plan-confirmed').textContent=draft.days?dayLabel+' · '+draft.days:'';
+   const body=text();
+   app.querySelector('#plan-viber').href='viber://forward?text='+encodeURIComponent(body);
+   app.querySelector('#plan-email').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+   app.querySelector('#share-text').value=body;
+   app.querySelector('.plan-print-sheet').innerHTML='<h1>'+title+'</h1><h2>'+esc(nameOf(p))+'</h2>'+fields().map(([label,value])=>'<div><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></div>').join('');
  };
+
+
+
+
+
+
  const days=app.querySelector('#plan-days');
  days.oninput=()=>{draft.days=days.validity.valid?days.value:'';sync();};
  app.querySelector('#plan-directions').oninput=e=>{draft.directions=e.target.value.trim();sync();};
- const share=app.querySelector('#plan-share');
- if(share)share.onclick=async()=>{try{await navigator.share({title,text:text()});}catch(error){if(error.name!=='AbortError')app.querySelector('#plan-download').click();}};
+ const share=app.querySelector('#plan-share'), panel=app.querySelector('#plan-share-options');
+ share.onclick=async()=>{
+   if(typeof navigator.share==='function'){
+     try{await navigator.share({title,text:text()});return;}
+     catch(error){if(error.name==='AbortError')return;}
+   }
+   panel.hidden=false;app.querySelector('#share-text').focus();
+ };
+ app.querySelector('#share-copy').onclick=async()=>{
+   const area=app.querySelector('#share-text');area.focus();area.select();
+   const status=app.querySelector('#share-feedback');
+   try{await navigator.clipboard.writeText(area.value);status.textContent=tr('Text copiat.','Текст скопирован.','Text copied.');}
+   catch{status.textContent=tr('Copiază textul selectat.','Скопируйте выделенный текст.','Copy the selected text.');}
+ };
+ app.querySelector('#share-close').onclick=()=>{panel.hidden=true;share.focus();};
+ app.querySelector('#plan-print').onclick=()=>{sync();window.print();};
+
  const date=app.querySelector('#plan-date');
  const now=new Date(),localDate=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
  date.min=localDate;
@@ -1530,7 +1689,7 @@ function advance(action){
    quizView();titleText();app.querySelector('[data-qa="'+action+'"]').focus({preventScroll:true});return;
  }else if(['M','F','kid'].includes(action) && q.step==='who'){
    if(goalGender(q.goal)&&action!==goalGender(q.goal))return;
-   if((q.who==='kid'?'kid':q.gender)!==action){clearQuizAnswers(q);q.who=action==='kid'?'kid':'adult';q.gender=action==='kid'?null:action;q.age=null;q.unit='years';}
+   if((q.who==='kid'?'kid':q.gender)!==action){clearQuizAnswers(q);q.who=action==='kid'?'kid':'adult';q.gender=action==='kid'?null:action;q.ageBand=null;q.age=null;q.unit='years';}
  }else if(action==='back'){
    const steps=quizSteps(q);q.step=q.step==='pharm'?q.reason:steps[Math.max(0,steps.indexOf(q.step)-1)];
    if(q.step!=='category')state.profile=null;
@@ -1702,10 +1861,10 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
  const q=state.quiz;
- if(e.target.id==='adult-age'&&q?.step==='who'&&q.who==='adult'){
-   q.age=e.target.validity.valid&&e.target.value!==''?e.target.valueAsNumber:null;
-   app.querySelector('[data-qa="next"]').disabled=!canContinueQuiz(q);
- }
+
+
+
+
  if(e.target.id==='allergy-notes'&&q?.step==='who'&&q.answers.allergy==='yes'&&q.allergies.includes('medicine'))q.allergyDetails=e.target.value.slice(0,250);
  if(e.target.id==='other-allergen'&&q?.step==='who'&&q.allergies.includes('other')){
    q.otherAllergen=e.target.value.slice(0,250);
@@ -1735,6 +1894,12 @@ document.addEventListener('click',e=>{
  if(el.hasAttribute('data-qa')){advance(el.dataset.qa);return;}
  if(el.hasAttribute('data-quiz-category')){chooseQuizCategory(el.dataset.quizCategory);return;}
 
+ if(el.hasAttribute('data-adult-band')){
+   const q=state.quiz, band=el.dataset.adultBand;
+   if(q?.step!=='who'||q.who!=='adult'||!q.gender||!adultBands.includes(band))return;
+   if(q.ageBand!==band){q.ageBand=band;q.plan=null;state.profile=null;state.selected=null;}
+   quizView();app.querySelector('[data-adult-band="'+band+'"]').focus({preventScroll:true});return;
+ }
  if(el.hasAttribute('data-unit')){
    const q=state.quiz;if(!q||q.step!=='who'||q.who!=='kid'||!['months','years'].includes(el.dataset.unit))return;
    if(q.unit!==el.dataset.unit){clearQuizAnswers(q);q.unit=el.dataset.unit;q.age=null;}quizView();
