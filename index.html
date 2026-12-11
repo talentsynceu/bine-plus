@@ -1052,6 +1052,7 @@ function readVisits(){
  return [...rows.values()];
 }
 function clearCustomer(){
+ discardReloadState();
  visit=null;state.profile=null;state.quiz=null;state.query='';state.sub={};state.origin=null;state.selected=null;state.expanded.clear();
  searchInput.value='';pendingSearch=false;clearTimeout(searchTimer);clearTimeout(idleTimer);lastTouch=0;
 }
@@ -1360,7 +1361,7 @@ function product(p){
    app.innerHTML+='<p class="safepanel">'+tr('Pentru acest ambalaj, cere farmacistului fișa actualizată cu ingredientele, administrarea și atenționările.','Уточните у фармацевта состав, способ применения и предупреждения именно для этой упаковки.','Ask the pharmacist for the current ingredients, directions and warnings for this pack.')+'</p>';
  }else{
    app.innerHTML+=box(tr('Rezultat așteptat:','Ожидаемый результат:','Expected result:'),benefit,'expected-result')+(r.comp.length?'<section class="box"><h2>'+tr('Compoziție','Состав','Ingredients')+(r.compBasis?' · '+esc(r.compBasis):'')+'</h2>'+r.comp.map(([i,d,e])=>'<div class="comp"><b>'+esc(i)+'</b><b>'+esc(d)+'</b><span>'+esc(e)+'</span></div>').join('')+'</section>':'')+'<div class="two">'+box(tr('Mod de administrare','Способ применения','Directions for use'),['88850','103952'].includes(p.id)?planAdministration(p):r.adm)+box(tr('Atenționări','Предупреждения','Warnings'),r.at,'warn')+'</div>';
-   app.innerHTML+='<section class="box"><h2>'+tr('Durata recomandată','Рекомендуемый курс','Recommended duration')+'</h2><p>'+esc(feliciaPeriod(p))+'</p>'+(feliciaCourses[p.id]?'<a class="plan-source" href="https://felicia.md/product/'+esc(feliciaCourses[p.id][0])+'/" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a>':'')+'</section>';
+   app.innerHTML+='<section class="box"><h2>'+tr('Durata recomandată','Рекомендуемый курс','Recommended duration')+'</h2><p>'+esc(feliciaPeriod(p))+'</p></section>';
  }
  if(!flagged)app.innerHTML+=box(tr('Caracteristici pentru selecție','Характеристики для подбора','Selection criteria'),clinicalLabelText(p));
  if(sch.length)app.innerHTML+='<section class="sec"><h2>'+tr('Asocieri validate de farmacist','Сочетания, проверенные фармацевтом','Combinations reviewed by a pharmacist')+'</h2><div class="grid">'+sch.map(card).join('')+'</div></section>';
@@ -1920,8 +1921,10 @@ function planView(p,all,goalId){
  const phoneIcon='<rect x="5.5" y="1.5" width="13" height="21" rx="2.8"/><path d="M10 4.5h4m-3.5 15h3"/>';
  const card=(icon,title,description,tools)=>'<section class="plan-card"><div class="plan-card-heading"><svg class="plan-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg><div><h2>'+title+'</h2>'+description+'</div></div>'+(tools?'<div class="plan-card-tools">'+tools+'</div>':'')+'</section>';
  const duration=feliciaPeriod(p);
- const sourceUrl=feliciaCourses[p.id]?'https://felicia.md/product/'+feliciaCourses[p.id][0]+'/':'';
- const course=card(calendarIcon,durationLabel,'<p id="plan-duration">'+esc(duration)+'</p>',sourceUrl?'<a class="plan-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a>':'');
+ const productRoute='#produs-'+encodeURIComponent(p.id);
+ const productUrl=new URL(location.pathname+productRoute,location.href).href;
+ const productLabel=tr('Fișa produsului BINE+','Карточка товара BINE+','BINE+ product details');
+ const course=card(calendarIcon,durationLabel,'<p id="plan-duration">'+esc(duration)+'</p>','<a class="plan-source" href="'+esc(productRoute)+'">'+productLabel+'</a>');
  const shareTitle=tr('Îl poți salva pe telefon','Сохраните план на телефоне','Save your plan on your phone');
  const shareDescription=tr('Primești planul tău și recomandările principale pe Viber sau prin e-mail.','Получите план и основные рекомендации в Viber или по электронной почте.','Receive your plan and key recommendations via Viber or email.');
  const shareLabel=tr('Distribuie','Поделиться','Share');
@@ -1931,13 +1934,13 @@ function planView(p,all,goalId){
  const save=card(phoneIcon,shareTitle,'<p>'+esc(shareDescription)+'</p>','<div class="plan-actions"><button type="button" class="btn plan-action" id="plan-share" aria-controls="plan-share-options">'+shareLabel+'</button><button type="button" class="btn plan-action" id="plan-print">'+printLabel+'</button><a class="btn plan-action" id="plan-viber" href="viber://forward">Viber</a><a class="btn plan-action" id="plan-email" href="mailto:">E-mail</a></div><div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn plan-action" id="share-copy">'+copyLabel+'</button><button class="btn plan-action" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
  const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
  const cautions=tr('Atenționări','Меры предосторожности','Warnings');
- app.innerHTML='<div class="recommendations plan-page"><div class="quiz-actions">'+backButton()+goalContext(goalId)+'</div><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<div class="plan-warning"><strong>'+cautions+'</strong><br>'+esc(warning)+'</div>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button class="btn back-action" data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button class="btn plan-action" data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
+ app.innerHTML='<div class="recommendations plan-page"><div class="quiz-actions">'+backButton()+goalContext(goalId)+'</div><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<div class="plan-warning"><strong>'+cautions+'</strong><br>'+esc(warning)+'</div>':'')+'<a href="'+esc(productRoute)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button class="btn back-action" data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button class="btn plan-action" data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
  const fields=[
    [tr('Rezultat așteptat','Ожидаемый результат','Expected result'),expected],
    [information,directions],
    [durationLabel,duration],
    [cautions,warning],
-   [tr('Fișa Felicia','Карточка Felicia','Felicia product information'),sourceUrl],
+   [productLabel,productUrl],
    [othersLabel,others.map(nameOf).join('\n')]
  ].filter(([,value])=>value);
  const text=[title,nameOf(p),...fields.map(([label,value])=>label+'\n'+value)].join('\n\n');
@@ -2030,10 +2033,52 @@ function advance(action){
 }
 
 let epoch=randomKey(), searchTimer=null, current='', depth=0;
-// Search text stays in memory for Back/Forward during this customer's session.
 const searchQueries=new Map();
 // Only navigation positions are retained here. Questionnaire answers never enter browser history.
 const quizEntries=new Map();
+// A reload can resume only the same tab and history entry. Never put answers in the URL or history.
+const reloadKey='bineplus.reload.v1:'+location.pathname;
+function discardReloadState(){
+ try{sessionStorage.removeItem(reloadKey);}catch{}
+}
+function saveReloadState(){
+ if(routeName()!==current)return;
+ const {lang,quiz,selected,query,origin,sub,days}=state;
+ const saved={page:current,epoch,depth,lang,quiz,selected,query,origin,sub,days,lastTouch,
+   stages:[...quizEntries],queries:[...searchQueries],scrollY:window.scrollY,visitId:visit?.id};
+ try{sessionStorage.setItem(reloadKey,JSON.stringify(saved));}catch{discardReloadState();}
+}
+function resumeReload(){
+ const marker=history.state;
+ let saved;
+ try{
+   const raw=sessionStorage.getItem(reloadKey);
+   discardReloadState();
+   const navigation=performance.getEntriesByType('navigation')[0];
+   const reloaded=navigation?navigation.type==='reload':performance.navigation?.type===1;
+   if(!raw||!reloaded)return false;
+   saved=JSON.parse(raw);
+ }catch{return false;}
+ if(!saved||!marker||saved.page!==current||saved.epoch!==marker.bp||saved.depth!==marker.depth)return false;
+ const privateVisit=Boolean(saved.quiz||saved.query||saved.queries?.length);
+ if(privateVisit&&(!saved.lastTouch||Date.now()-saved.lastTouch>=VISIT_LIMIT)){
+   endCustomer();return true;
+ }
+ epoch=saved.epoch;depth=saved.depth;
+ state.lang=saved.lang;state.sub=saved.sub;state.days=saved.days;state.selected=saved.selected;
+ state.quiz=saved.quiz;state.origin=saved.origin;setSearchQuery(saved.query);
+ for(const [position,stage] of saved.stages)quizEntries.set(position,stage);
+ for(const [position,query] of saved.queries)searchQueries.set(position,query);
+ if(saved.visitId)visit=readVisits().find(row=>row.id===saved.visitId&&row.branch===branch&&Date.now()-(row.lastActive??row.start)<VISIT_LIMIT)||null;
+ if(state.quiz)restoreQuizStep(state.quiz,state.quiz.step);
+ if(privateVisit){
+   lastTouch=saved.lastTouch;
+   idleTimer=setTimeout(expireInactiveSession,Math.max(0,VISIT_LIMIT-(Date.now()-lastTouch)));
+ }
+ render(false);
+ window.scrollTo(0,saved.scrollY||0);
+ return true;
+}
 function rememberQuizEntry(){
  const q=state.quiz;
  if(q)quizEntries.set(depth,q.step);
@@ -2243,13 +2288,19 @@ document.addEventListener('click',e=>{
  }
 });
 for(const event of ['pointerdown','keydown','touchstart','wheel','scroll'])document.addEventListener(event,touch,{passive:true,capture:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)expireInactiveSession();});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)saveReloadState();
+ else{discardReloadState();expireInactiveSession();}
+});
+window.addEventListener('pagehide',saveReloadState);
 window.addEventListener('pageshow',event=>{if(event.persisted&&privateSessionActive())endCustomer();});
 configureStatistics();
-current=routeName();try{history.replaceState({bp:epoch,depth:0},'');}catch{}
-if(current==='cautare')nav('acasa',{replace:true});else render(current!=='acasa');
-window.scrollTo(0,0);
-touch();
+current=routeName();
+if(!resumeReload()){
+ try{history.replaceState({bp:epoch,depth:0},'');}catch{}
+ if(current==='cautare')nav('acasa',{replace:true});else render(current!=='acasa');
+ window.scrollTo(0,0);touch();
+}
 document.getElementById('contacte').hidden=false;
 </script>
 </body></html>
