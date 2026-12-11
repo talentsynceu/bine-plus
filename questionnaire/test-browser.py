@@ -17,7 +17,7 @@ def check_navigation(page):
     expect(back).to_have_count(1)
     expect(exit_link).to_have_count(1)
     page.mouse.move(0, 0)
-    expect(back).to_have_css("background-color", "rgb(33, 121, 74)")
+    expect(back).to_have_css("background-color", "rgb(206, 240, 216)")
     expect(exit_link).to_have_css("background-color", "rgb(180, 35, 50)")
     assert back.bounding_box()["y"] < exit_link.bounding_box()["y"]
 
@@ -26,7 +26,12 @@ def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
     page.locator('.hero[data-start]').click()
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
     check_navigation(page)
-    page.locator(f'[data-quiz-category="{goal}"]').click()
+    goal_button = page.locator(f'[data-quiz-category="{goal}"]')
+    goal_button.click()
+    selected_fill = goal_button.evaluate("el => getComputedStyle(el).backgroundColor")
+    for button in page.locator('[data-qa="next"]').all():
+        expect(button).to_have_css("background-color", selected_fill)
+        expect(button).to_have_css("color", "rgb(16, 41, 30)")
     next_step(page)
     page.locator(f'[data-qa="{gender}"]').click()
     page.locator('[data-adult-band="18–50"]').click()
@@ -62,7 +67,7 @@ def test_recommendations(page):
     expect(warning).to_be_visible()
     expect(warning).to_have_css("border-top-color", "rgb(204, 112, 36)")
     for button in page.locator(".plan-actions .btn:visible").all():
-        expect(button).to_have_css("background-color", "rgb(33, 121, 74)")
+        expect(button).to_have_css("background-color", "rgb(206, 240, 216)")
     duration = page.locator("#plan-duration").inner_text()
     warning_text = warning.inner_text().split("\n", 1)[1].strip()
     assert duration and warning_text
