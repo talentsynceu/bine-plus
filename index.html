@@ -365,8 +365,8 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 .rec-choice{display:grid;grid-template-columns:clamp(108px,12vw,154px) minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px);padding:12px 20px;cursor:pointer}
 .rec-choice .rec-photo{position:relative;height:clamp(88px,8.1vw,112px);aspect-ratio:auto;background:transparent}
 .rec-choice .rec-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.rec-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-.rec-highlight{max-width:100%;padding:3px 11px;border-radius:12px;background:#def3e5;color:#155337;font-size:.94rem;font-weight:750;line-height:1.4}
+.rec-meta{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;overflow-wrap:anywhere}
+.rec-highlight{justify-self:start;max-width:100%;padding:3px 11px;border-radius:12px;background:#def3e5;color:#155337;font-size:.94rem;font-weight:750;line-height:1.4}
 .rec-meta .rec-period{font-size:.93rem}
 .rec-results .rec-continue{width:auto;min-width:145px}
 .rec-results .btn[data-qa="next"]:enabled{background:#187549;border-color:#187549;color:#fff}
@@ -434,7 +434,7 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
  .rec-copy>strong{grid-area:1/2}
  .rec-choice>input,.rec-link>span:last-child{grid-area:1/3}
  .rec-choice .rec-benefit,.rec-meta,.rec-copy>small{grid-column:1 / -1}
- .rec-meta{gap:5px 10px}
+ .rec-meta{gap:5px}
  .rec-results .rec-continue{min-width:0}
  .rec-choice input{width:21px;height:21px}
  .rec-note,.plan-ready{padding:12px;gap:9px}
@@ -1609,12 +1609,12 @@ const comparisonForms=[
 function recommendationHighlight(p, ingredients){
  if(data.reviewVariant.includes(p.id))return '';
  const form=comparisonForms.find(([pattern])=>pattern.test(data.sku[p.id]?.label||''));
- if(form){
-   const first=p.comp?.[0]?.[0]==='Magneziu (carbonat)'
-     ?tr('Carbonat de magneziu','Карбонат магния','Magnesium carbonate'):ingredients[0];
-   return [first,tr(...form[1])].filter(Boolean).join(' · ');
+ const names=ingredients.slice();
+ if(form && names.length && p.comp?.[0]?.[0]==='Magneziu (carbonat)'){
+   names[0]=tr('Carbonat de magneziu','Карбонат магния','Magnesium carbonate');
  }
- return ingredients.slice(0,2).join(' + ')+(ingredients.length>2?'…':'');
+ const composition=names.join(' + ');
+ return form?[composition,tr(...form[1])].filter(Boolean).join(' · '):composition;
 }
 function recommendationRow(p, select=true) {
  const id=esc(p.id), name=esc(nameOf(p));
