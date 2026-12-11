@@ -360,7 +360,18 @@ footer[hidden] {display:none}
 .rec-section h2{font-size:clamp(1.2rem,2.2vw,1.5rem);margin:0 0 10px}
 .rec-list{border:1px solid #dbe5df;border-radius:18px;background:white;overflow:hidden}
 .rec-item+.rec-item{border-top:1px solid #e2e9e4}
-.rec-choice{display:grid;grid-template-columns:clamp(112px,12vw,148px) minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2.1vw,26px);padding:12px 22px;cursor:pointer}
+main.wrap:has(.rec-results){width:100%;max-width:1240px}
+.rec-results{max-width:none}
+.rec-choice{display:grid;grid-template-columns:clamp(108px,12vw,154px) minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px);padding:12px 20px;cursor:pointer}
+.rec-choice .rec-photo{position:relative;height:clamp(88px,8.1vw,112px);aspect-ratio:auto;background:transparent}
+.rec-choice .rec-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.rec-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.rec-highlight{max-width:100%;padding:3px 11px;border-radius:12px;background:#def3e5;color:#155337;font-size:.94rem;font-weight:750;line-height:1.4}
+.rec-meta .rec-period{font-size:.93rem}
+.rec-results .rec-continue{width:auto;min-width:145px}
+.rec-results .btn[data-qa="next"]:enabled{background:#187549;border-color:#187549;color:#fff}
+.rec-results .btn[data-qa="next"]:enabled:hover{background:#135e3b;border-color:#135e3b}
+.rec-choice .rec-copy{gap:5px}
 .rec-item:has(input:checked){background:#eef8f1}
 .rec-choice:has(input:focus-visible),.rec-link:focus-visible{outline:3px solid #197c49;outline-offset:-4px}
 .rec-photo{width:100%;aspect-ratio:1;display:grid;place-items:center;background:#fff;border-radius:12px;overflow:hidden}
@@ -417,7 +428,14 @@ footer[hidden] {display:none}
 .plan-card .btn{min-height:44px;font-size:1rem;padding:6px 16px}
 .plan-page .rec-nav{margin-top:18px}
 @media(max-width:600px){
- .rec-choice{grid-template-columns:clamp(76px,21vw,108px) minmax(0,1fr) 21px;gap:10px;padding:13px 10px}
+ .rec-choice{grid-template-columns:clamp(55px,16vw,84px) minmax(0,1fr) 22px;gap:7px 10px;padding:13px 12px}
+ .rec-choice .rec-copy{display:contents}
+ .rec-choice .rec-photo{grid-area:1/1;height:58px}
+ .rec-copy>strong{grid-area:1/2}
+ .rec-choice>input,.rec-link>span:last-child{grid-area:1/3}
+ .rec-choice .rec-benefit,.rec-meta,.rec-copy>small{grid-column:1 / -1}
+ .rec-meta{gap:5px 10px}
+ .rec-results .rec-continue{min-width:0}
  .rec-choice input{width:21px;height:21px}
  .rec-note,.plan-ready{padding:12px;gap:9px}
  .rec-section{margin-top:16px}.rec-continue{width:100%}
@@ -1575,18 +1593,43 @@ function resultPhoto(p) {
  const src=img(p);
  return '<span class="rec-photo">'+(src?'<img alt="" loading="lazy" decoding="async" src="'+esc(src)+'">':missingProductPhoto(p,true))+'</span>';
 }
-function resultBenefit(p) {
+function resultBenefit(p, compact=false) {
  const value=data.reviewVariant.includes(p.id)?'':formatExpectedResult(record(p).rez);
- return value?'<span class="rec-benefit"><b>'+tr('Rezultat așteptat','Ожидаемый результат','Expected result')+':</b> '+esc(value)+'</span>':'';
+ if(!value)return '';
+ const label=tr('Rezultat așteptat','Ожидаемый результат','Expected result');
+ return '<span class="rec-benefit"><b'+(compact?' class="sr"':'')+'>'+label+':</b> '+esc(value)+'</span>';
+}
+// Use the package label for distinctive forms and the localized composition for ingredients.
+const comparisonForms=[
+ [/\b(?:mast\.|mastic|de mestecat)/i,['De mestecat','Жевательные таблетки','Chewable']],
+ [/\bfiole\b/i,['Fiole','Ампулы','Ampoules']],
+ [/\beferv/i,['Efervescent','Шипучая форма','Effervescent']],
+ [/\bsirop\b/i,['Sirop','Сироп','Syrup']]
+];
+function recommendationHighlight(p, ingredients){
+ if(data.reviewVariant.includes(p.id))return '';
+ const form=comparisonForms.find(([pattern])=>pattern.test(data.sku[p.id]?.label||''));
+ if(form){
+   const first=p.comp?.[0]?.[0]==='Magneziu (carbonat)'
+     ?tr('Carbonat de magneziu','Карбонат магния','Magnesium carbonate'):ingredients[0];
+   return [first,tr(...form[1])].filter(Boolean).join(' · ');
+ }
+ return ingredients.slice(0,2).join(' + ')+(ingredients.length>2?'…':'');
 }
 function recommendationRow(p, select=true) {
  const id=esc(p.id), name=esc(nameOf(p));
  const info=record(p), verified=!data.reviewVariant.includes(p.id);
  const ingredients=verified?(info.comp||[]).map(row=>row[0]).filter(Boolean):[];
- const summary=ingredients.slice(0,3).join(', ')+(ingredients.length>3?'…':'');
- const copy='<span class="rec-copy"><strong id="rec-name-'+id+'">'+name+'</strong>'+resultBenefit(p)+(feliciaPeriod(p)?'<span class="rec-period"><b>'+tr('Durata recomandată','Рекомендуемый курс','Recommended duration')+':</b> '+esc(feliciaPeriod(p))+'</span>':'')+(summary?'<small>'+esc(summary)+'</small>':'')+(p.showQuizWarnings&&info.at?'<small class="rec-warning"><b>'+tr('Atenționări','Предупреждения','Warnings')+'</b> · '+esc(info.at)+'</small>':'')+(needsPharmacist(p)?'<small class="pharmacist-label">'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</small>':'')+'</span>';
+ const highlight=recommendationHighlight(p,ingredients);
+ const metadata='<span class="rec-meta" id="rec-meta-'+id+'">'+
+   (highlight?'<span class="rec-highlight">'+esc(highlight)+'</span>':'')+
+   '<span class="rec-period"><b>'+tr('Durată','Длительность','Duration')+':</b> '+esc(feliciaPeriod(p,true))+'</span></span>';
+ const copy='<span class="rec-copy"><strong id="rec-name-'+id+'">'+name+'</strong>'+
+   resultBenefit(p,true)+metadata+
+   (p.showQuizWarnings&&info.at?'<small class="rec-warning"><b>'+tr('Atenționări','Предупреждения','Warnings')+'</b> · '+esc(info.at)+'</small>':'')+
+   (needsPharmacist(p)?'<small class="pharmacist-label">'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</small>':'')+'</span>';
  const inside=resultPhoto(p)+copy;
- return '<div class="rec-item">'+(select && !needsPharmacist(p)?'<label class="rec-choice">'+inside+'<input type="radio" name="recommendation" value="'+id+'" aria-labelledby="rec-name-'+id+'"'+(state.selected===p.id?' checked':'')+'></label>':'<a class="rec-choice rec-link" href="#produs-'+id+'">'+inside+'<span aria-hidden="true">›</span></a>')+'</div>';
+ return '<div class="rec-item">'+(select && !needsPharmacist(p)?'<label class="rec-choice">'+inside+'<input type="radio" name="recommendation" value="'+id+'" aria-labelledby="rec-name-'+id+'" aria-describedby="rec-meta-'+id+'"'+(state.selected===p.id?' checked':'')+'></label>':'<a class="rec-choice rec-link" href="#produs-'+id+'">'+inside+'<span aria-hidden="true">›</span></a>')+'</div>';
 }
 function recommendationGroups(q) {
  const sections=additionalSections(q);
@@ -1619,7 +1662,7 @@ function resultsView(q){
  const guidance=tr('Lista ține cont de răspunsurile tale. Discută alegerea finală cu farmacistul.','Список составлен с учётом ваших ответов. Обсудите окончательный выбор с фармацевтом.','This list reflects your answers. Discuss your final choice with the pharmacist.');
  const extraNote=!primary.length&&sections.length?'<p class="rec-allergy">'+tr('Pentru obiectivul ales nu au rămas produse de recomandat automat. Mai jos sunt opțiunile pentru celelalte nevoi bifate.','Для выбранной цели нет товаров для автоматической рекомендации. Ниже приведены варианты для других отмеченных потребностей.','There are no automatic recommendations for the goal you chose. The options below relate to your other selected needs.')+'</p>':'';
  const heading=primary.length?recommendationTitle(q.goal):tr('Recomandările tale','Ваши рекомендации','Your recommendations');
- app.innerHTML='<div class="recommendations">'+quizHeader('',Boolean(state.selected))+'<div class="rec-head">'+back+'<p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div><h1>'+esc(heading)+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+extraNote+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+pharmacistProducts(pharmacistItems,true)+consult+'<div class="rec-footer">'+back+continueButton(Boolean(state.selected),'btn pri rec-continue')+'</div></div>';
+ app.innerHTML='<div class="recommendations rec-results">'+quizHeader('',Boolean(state.selected))+'<div class="rec-head">'+back+'<p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div><h1>'+esc(heading)+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+extraNote+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+pharmacistProducts(pharmacistItems,true)+consult+'<div class="rec-footer">'+back+continueButton(Boolean(state.selected),'btn pri rec-continue')+'</div></div>';
 
 }
 const feliciaCourses = {
@@ -1840,9 +1883,11 @@ const feliciaCourses = {
   "95496": ["balen-omega-3-6-9-400mg-caps-moi-n60"],
   "95521": ["laxit-fibre-aroma-de-portocala-plic-n20"]
 };
-function feliciaPeriod(p) {
+function feliciaPeriod(p, compact=false) {
  const entry=feliciaCourses[p.id];
- return entry?.[1]?tr(entry[1],entry[2],entry[3]):tr('Confirmă durata cu farmacistul.','Уточните длительность у фармацевта.','Confirm the duration with the pharmacist.');
+ if(entry?.[1])return tr(entry[1],entry[2],entry[3]);
+ if(compact)return tr('Confirmă cu farmacistul.','Уточните у фармацевта.','Confirm with the pharmacist.');
+ return tr('Confirmă durata cu farmacistul.','Уточните длительность у фармацевта.','Confirm the duration with the pharmacist.');
 }
 function planAdministration(p) {
  const entry=data.planDirections[p.id];
