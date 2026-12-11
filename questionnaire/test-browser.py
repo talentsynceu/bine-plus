@@ -11,9 +11,21 @@ def next_step(page):
     page.locator('[data-qa="next"]').first.click()
 
 
+def check_navigation(page):
+    back = page.locator("main [data-back]")
+    exit_link = page.locator("main .flow-footer [data-exit]")
+    expect(back).to_have_count(1)
+    expect(exit_link).to_have_count(1)
+    page.mouse.move(0, 0)
+    expect(back).to_have_css("background-color", "rgb(33, 121, 74)")
+    expect(exit_link).to_have_css("background-color", "rgb(180, 35, 50)")
+    assert back.bounding_box()["y"] < exit_link.bounding_box()["y"]
+
+
 def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
     page.locator('.hero[data-start]').click()
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+    check_navigation(page)
     page.locator(f'[data-quiz-category="{goal}"]').click()
     next_step(page)
     page.locator(f'[data-qa="{gender}"]').click()
@@ -123,7 +135,8 @@ def test_refresh_and_product_links(page):
     page.reload()
     expect(page.locator(".ref-number")).to_have_text(item)
     for expected in (link, "#plan", "#chestionar"):
-        page.go_back()
+        check_navigation(page)
+        page.locator("main [data-back]").click()
         expect(page).to_have_url(page.url.split("#")[0] + expected)
     expect(choice).to_be_checked()
     page.go_forward()
@@ -141,6 +154,7 @@ def test_urgent_and_allergy(page):
         page.locator(f'[data-clinical="{key}"][data-value="yes"]').click()
     next_step(page)
     page.reload()
+    check_navigation(page)
     expect(page.locator('[role="alert"]')).to_be_visible()
     expect(page.locator('input[name="recommendation"]')).to_have_count(0)
     page.locator('[data-exit]').first.click()
@@ -149,6 +163,27 @@ def test_urgent_and_allergy(page):
     next_step(page)
     expect(page.locator('input[name="recommendation"]').first).to_be_visible()
     expect(page.locator('input[value="107120"]')).to_have_count(0)
+
+
+def test_direct_expert_and_steps(page):
+    item = "105760"
+    url = page.url.split("#")[0]
+    page.goto("about:blank")
+    page.goto(url + "#tejghea-" + item)
+    expect(page.locator(".ref-number")).to_have_text(item)
+    expect(page.locator("main [data-exit]")).to_have_count(0)
+    page.locator("main [data-back]").click()
+    expect(page.locator(".pinfo h1")).to_contain_text("Triple Defense")
+    page.locator("#brand").click()
+    start_adult(page, "somn", "M")
+    check_navigation(page)
+    page.locator("main [data-back]").click()
+    expect(page.locator('[data-adult-band="18–50"]')).to_have_attribute("aria-pressed", "true")
+    check_navigation(page)
+    page.locator("main [data-back]").click()
+    expect(page.locator('[data-quiz-category="somn"]')).to_have_attribute("aria-pressed", "true")
+    page.locator("main [data-back]").click()
+    expect(page.locator(".hero[data-start]")).to_be_visible()
 
 
 def test_special_search(page):
@@ -161,7 +196,7 @@ def test_special_search(page):
     expect(page.locator('main a[href="#produs-107502"]')).to_be_visible()
     page.go_back()
     expect(page.locator(".plan-product")).to_be_visible()
-    expect(page.locator(".plan-page [data-exit]")).to_have_count(0)
+    expect(page.locator(".plan-page .flow-footer [data-exit]")).to_be_visible()
     page.locator(".plan-page > .quiz-actions").get_by_role("button", name="Înapoi", exact=True).click()
     expect(page.locator('input[value="107502"]')).to_be_checked()
     page.locator('[data-exit]').first.click()
@@ -183,7 +218,7 @@ def main():
     url = "https://bine.test/"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
-        for scenario in (test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search):
+        for scenario in (test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
