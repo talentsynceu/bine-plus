@@ -317,54 +317,67 @@ footer[hidden] {display:none}
 .q h1[tabindex="-1"]:focus{outline:none}
 .clinical-question{min-width:0}
 .clinical-question legend{font-weight:700;padding:0 4px}
-.recommendations {
-  width: 100%;
-  max-width: 820px;
-  margin: 0 auto;
-  color: #172b22;
-}
-.rec-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.rec-profile {margin:0;color:#51635a;font-size:.92rem;font-weight:650}
-.rec-progress {display:flex;gap:4px;align-items:center}
-.rec-progress i {width:9px;height:9px;border-radius:50%;background:#379668}
-.rec-progress i:last-child {width:22px;border-radius:8px}
-.recommendations h1 {margin:12px 0 20px;font-size:clamp(1.75rem,3.6vw,2.65rem);letter-spacing:-.035em;text-wrap:pretty}
-.recommendations h1[tabindex="-1"]:focus {outline:none}
-.rec-note {display:flex;gap:13px;align-items:center;background:#e1f4e7;border:1px solid #cce7d6;border-radius:15px;padding:14px 18px;color:#224b33}
-.rec-note p {margin:0}
-.rec-check {display:grid;place-items:center;flex:0 0 29px;height:29px;border:2px solid #258552;color:#1b7746;border-radius:50%;font-weight:800}
-.rec-allergy {font-size:.9rem;color:var(--ink2);margin:.7rem 0 0}
-.rec-section {margin:23px 0 0}
-.rec-section h2 {font-size:clamp(1.18rem,2.1vw,1.5rem);margin:0 0 10px}
-.rec-list {border:1px solid #dbe5df;border-radius:18px;background:white;overflow:hidden}
-.rec-item + .rec-item {border-top:1px solid #e2e9e4}
-.rec-choice {display:grid;grid-template-columns:80px minmax(0,1fr) auto;align-items:center;gap:19px;padding:12px 20px;cursor:pointer}
-.rec-item:has(input:checked) {background:#f2faf5}
-.rec-choice:has(input:focus-visible) {outline:3px solid #197c49;outline-offset:-4px}
-.rec-photo {height:80px;display:grid;place-items:center;background:#fff;border-radius:10px;padding:3px}
-.rec-photo img {width:100%;height:100%;object-fit:contain}
-.rec-photo small {font-size:.7rem;line-height:1.2;color:var(--mute);text-align:center}
-.rec-copy {display:grid;gap:4px;overflow-wrap:anywhere}
-.rec-copy strong {font-size:clamp(1rem,1.9vw,1.22rem);line-height:1.25}
-.rec-copy small {color:#52645a;font-size:.92rem;line-height:1.4}
-.rec-choice input {width:23px;height:23px;margin:0;accent-color:#21824f;cursor:pointer}
-.rec-details {display:none;padding:0 20px 16px 119px}
-.rec-item:has(input:checked) .rec-details {display:block}
-.rec-details p {margin:0 0 8px;font-size:.93rem;color:#345644}
-.rec-buttons,.rec-nav {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
-.rec-buttons a {display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#17623e}
-.rec-buttons .btn {min-height:44px;padding:8px 14px;font-size:.93rem;background:#21794a;border-color:#21794a;color:white}
-.rec-nav {margin-top:22px;border-top:1px solid #dce5df;padding-top:10px}
-.rec-nav button {cursor:pointer;min-height:44px;color:var(--actd);font-weight:700;font-size:.93rem;border:0;background:transparent;padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+.recommendations{width:100%;max-width:940px;margin-inline:auto;color:#172b22}
+.rec-head,.rec-nav{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.rec-head{justify-content:space-between}
+.rec-profile{margin:0;color:#51635a;font-size:.93rem;font-weight:650}
+.rec-nav button,.rec-menu summary{min-height:44px;padding:8px 0;border:0;background:transparent;color:var(--actd);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.rec-menu{position:relative;font-size:.93rem}
+.rec-menu summary{display:list-item;width:max-content;margin-inline-start:auto}
+.rec-menu .rec-nav{background:#fff;border:1px solid #dbe5df;border-radius:12px;box-shadow:0 4px 18px #17362314;padding:8px 16px;position:absolute;z-index:2;right:0;top:100%;width:max-content;max-width:min(260px,90vw);display:grid}
+.rec-nav button{text-align:left}
+.recommendations h1{margin:8px 0 18px;font-size:clamp(1.7rem,3.3vw,2.6rem);letter-spacing:-.035em;text-wrap:pretty}
+.recommendations h1[tabindex="-1"]:focus{outline:none}
+.rec-note,.plan-ready{display:flex;gap:12px;align-items:center;background:#e3f5eb;border-radius:16px;padding:14px 18px;color:#164a30}
+.rec-note p,.plan-ready h1{margin:0}
+.rec-check,.plan-ready>span{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#19834c;color:#fff;font-weight:800}
+.rec-allergy{font-size:.92rem;color:var(--ink2);margin:.7rem 0 0}
+.rec-section{margin:22px 0 0}
+.rec-section h2{font-size:clamp(1.2rem,2.2vw,1.5rem);margin:0 0 10px}
+.rec-list{border:1px solid #dbe5df;border-radius:18px;background:white;overflow:hidden}
+.rec-item+.rec-item{border-top:1px solid #e2e9e4}
+.rec-choice{display:grid;grid-template-columns:clamp(112px,12vw,148px) minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2.1vw,26px);padding:12px 22px;cursor:pointer}
+.rec-item:has(input:checked){background:#eef8f1}
+.rec-choice:has(input:focus-visible),.rec-link:focus-visible{outline:3px solid #197c49;outline-offset:-4px}
+.rec-photo{width:100%;aspect-ratio:1;display:grid;place-items:center;background:#fff;border-radius:12px;overflow:hidden}
+.rec-photo img{width:100%;height:100%;object-fit:contain}
+.rec-photo small{color:var(--mute);font-size:.78rem;text-align:center}
+.rec-copy{display:grid;gap:6px;overflow-wrap:anywhere}
+.rec-copy>strong{font-size:clamp(1.12rem,2vw,1.5rem);line-height:1.22}
+.rec-benefit{display:block;color:#185f40;line-height:1.45;font-size:clamp(.95rem,1.4vw,1.06rem)}
+.rec-copy small{font-size:.91rem;line-height:1.4;color:#53655b}
+.rec-choice input{width:24px;height:24px;accent-color:#21824f;margin:0;cursor:pointer}
+.rec-link{color:inherit;text-decoration:none}
+.rec-link>span:last-child{color:#24754d;font-size:1.7rem}
+.rec-continue{display:block;width:min(100%,320px);min-height:54px;margin:20px auto 0}
+.rec-continue:disabled{background:#dce6e1;color:#53645b;border-color:#dce6e1;cursor:default}
+.plan-ready{padding:18px 22px}.plan-ready>span{flex-basis:38px;height:38px;font-size:1.4rem}
+.plan-ready h1{font-size:clamp(1.45rem,3vw,2.1rem)}
+.plan-product{display:grid;grid-template-columns:clamp(140px,18vw,195px) minmax(0,1fr);align-items:center;gap:24px;margin:18px 0;padding:20px;background:white;border:1px solid #dbe5df;border-radius:18px}
+.plan-product h2{font-size:clamp(1.25rem,2.4vw,1.75rem);margin-bottom:8px}
+.plan-product p{margin:9px 0;color:#394940}
+.plan-product details,.plan-product a{font-size:.94rem}
+.plan-product a,.plan-actions a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.plan-cards{display:grid;gap:10px}
+.plan-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;background:#edf7f1;border-radius:15px;padding:16px 20px}
+.plan-card h2{font-weight:750;font-family:inherit;font-size:1.15rem;line-height:1.3}
+.plan-card p{margin:4px 0}
+.plan-icon{color:#24754d;font-size:1.55rem;line-height:1.4}
+.plan-page summary{cursor:pointer;padding:9px 0;color:#245f41;font-weight:650}
+.plan-card label{display:grid;gap:4px;margin:7px 0;color:#30483a;font-weight:600}
+.plan-card :is(textarea,input){width:min(100%,360px);font:inherit;padding:8px;border:1px solid #adc4b5;border-radius:8px;background:#fff}
+.plan-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:9px}
+.plan-card .btn{min-height:44px;font-size:1rem;padding:6px 16px}
+.plan-page .rec-nav{margin-top:18px}
 @media(max-width:600px){
-  .recommendations h1 {margin:10px 0 15px}
-  .rec-choice {grid-template-columns:60px minmax(0,1fr) auto;gap:11px;padding:12px}
-  .rec-photo {height:64px}
-  .rec-choice input {width:21px;height:21px}
-  .rec-details {padding:0 12px 14px}
-  .rec-buttons {gap:5px 12px}
-  .rec-note {padding:12px;line-height:1.4}
-  .rec-section {margin-top:17px}
+ .rec-choice{grid-template-columns:clamp(76px,21vw,108px) minmax(0,1fr) 21px;gap:10px;padding:13px 10px}
+ .rec-choice input{width:21px;height:21px}
+ .rec-note,.plan-ready{padding:12px;gap:9px}
+ .rec-section{margin-top:16px}.rec-continue{width:100%}
+ .plan-product{grid-template-columns:85px minmax(0,1fr);gap:10px;padding:12px;align-items:start}
+ .plan-product>.rec-photo{align-self:start}.plan-product p{font-size:.97rem}
+ .plan-card{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:13px}
+ .plan-icon{font-size:1.25rem}
 }
 </style></head>
 <body>
@@ -1256,6 +1269,7 @@ function quizSelectionRows(q){
  return [[tr('Categoria','Категория','Category'),goal?tr(...goal.slice(3,6)):'—']];
 }
 function clearQuizAnswers(q,resetIdentity=false){
+ q.plan=null;
  q.answers={};q.conditions=[];q.clinical={};q.allergies=[];q.allergyDetails='';q.otherAllergen='';q.reason=null;
  state.profile=null;state.selected=null;state.expanded.clear();
  if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=goalGender(q.goal);q.age=null;q.unit='years';}
@@ -1409,39 +1423,101 @@ function recommendationTitle(goal) {
  };
  return topics[goal]?tr('Recomandări pentru ','Рекомендации для ','Recommendations for ')+tr(...topics[goal]):tr('Recomandările tale','Ваши рекомендации','Your recommendations');
 }
-function recommendationRow(p) {
- const r=record(p), title=esc(nameOf(p)), id=esc(p.id), src=img(p);
- const verified=!data.reviewVariant.includes(p.id);
- const ingredients=verified?(r.comp||[]).map(row=>row[0]).filter(Boolean):[];
- const summary=ingredients.slice(0,3).join(', ')+(ingredients.length>3?'…':'');
- const expected=verified?formatExpectedResult(r.rez):'';
- const photo=src?'<img alt="" loading="lazy" decoding="async" src="'+esc(src)+'">':'<small>'+tr('Fără foto','Нет фото','No photo')+'</small>';
- const caution=needsPharmacist(p)?'<small>'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</small>':'';
- return '<div class="rec-item"><label class="rec-choice"><span class="rec-photo">'+photo+'</span><span class="rec-copy"><strong id="rec-name-'+id+'">'+title+'</strong>'+(summary?'<small>'+esc(summary)+'</small>':'')+caution+'</span><input type="radio" name="recommendation" value="'+id+'" aria-labelledby="rec-name-'+id+'"'+(state.selected===p.id?' checked':'')+'></label><div class="rec-details">'+(expected?'<p><strong>'+tr('Rezultat așteptat','Ожидаемый результат','Expected result')+':</strong> '+esc(expected)+'</p>':'')+'<div class="rec-buttons"><button class="btn" data-plan-product="'+id+'">'+tr('Pregătește planul cu farmacistul','Составить план с фармацевтом','Prepare plan with pharmacist')+'</button><a href="#produs-'+id+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></div></div>';
+function resultPhoto(p) {
+ const src=img(p);
+ return '<span class="rec-photo">'+(src?'<img alt="" loading="lazy" decoding="async" src="'+esc(src)+'">':'<small>'+tr('Fără foto','Нет фото','No photo')+'</small>')+'</span>';
 }
-function resultsView(q) {
- bar('none');
+function resultBenefit(p) {
+ const value=data.reviewVariant.includes(p.id)?'':formatExpectedResult(record(p).rez);
+ return value?'<span class="rec-benefit"><b>'+tr('Rezultat așteptat','Ожидаемый результат','Expected result')+':</b> '+esc(value)+'</span>':'';
+}
+function recommendationRow(p, select=true) {
+ const id=esc(p.id), name=esc(nameOf(p));
+ const info=record(p), verified=!data.reviewVariant.includes(p.id);
+ const ingredients=verified?(info.comp||[]).map(row=>row[0]).filter(Boolean):[];
+ const summary=ingredients.slice(0,3).join(', ')+(ingredients.length>3?'…':'');
+ const copy='<span class="rec-copy"><strong id="rec-name-'+id+'">'+name+'</strong>'+resultBenefit(p)+(summary?'<small>'+esc(summary)+'</small>':'')+(needsPharmacist(p)?'<small>'+tr('Prin farmacist','Через фармацевта','Ask a pharmacist')+'</small>':'')+'</span>';
+ const inside=resultPhoto(p)+copy;
+ return '<div class="rec-item">'+(select?'<label class="rec-choice">'+inside+'<input type="radio" name="recommendation" value="'+id+'" aria-labelledby="rec-name-'+id+'"'+(state.selected===p.id?' checked':'')+'></label>':'<a class="rec-choice rec-link" href="#produs-'+id+'">'+inside+'<span aria-hidden="true">›</span></a>')+'</div>';
+}
+function recommendationGroups(q) {
  const sections=additionalSections(q);
- const addOnIds=new Set(sections.flatMap(section=>section.products.map(p=>p.id)));
- const primary=selectedQuizProducts(q).filter(p=>!addOnIds.has(p.id));
- const total=primary.length+addOnIds.size;
- if(!primary.some(p=>p.id===state.selected)&&!addOnIds.has(state.selected))state.selected=null;
- const list=items=>'<div class="rec-list">'+items.map(recommendationRow).join('')+'</div>';
- const extra=sections.map(section=>'<section class="rec-section"><h2>'+esc(section.label)+'</h2>'+list(section.products)+'</section>').join('');
+ const ids=new Set(sections.flatMap(s=>s.products.map(p=>p.id)));
+ const primary=selectedQuizProducts(q).filter(p=>!ids.has(p.id));
+ return {primary,sections,all:[...primary,...sections.flatMap(s=>s.products)]};
+}
+function resultsView(q){
+ bar('none');
+ const {primary,sections,all}=recommendationGroups(q);
+ if(!all.some(p=>p.id===state.selected))state.selected=null;
+ const list=items=>'<div class="rec-list">'+items.map(p=>recommendationRow(p)).join('')+'</div>';
+ const extra=sections.map(s=>'<section class="rec-section"><h2>'+esc(s.label)+'</h2>'+list(s.products)+'</section>').join('');
+ const menu='<details class="rec-menu"><summary>'+tr('Opțiuni','Параметры','Options')+'</summary><nav class="rec-nav"><button data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><button data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav></details>';
+ 
  const allergy=q.answers.allergy==='yes'?'<p class="rec-allergy">'+tr('Lista ține cont de alergenii selectați. Confirmă compoziția de pe ambalaj cu farmacistul.','Список учитывает выбранные аллергены. Проверьте состав на упаковке с фармацевтом.','The list takes your selected allergens into account. Confirm the ingredients on the pack with the pharmacist.')+'</p>':'';
  const guidance=tr('Lista ține cont de răspunsurile tale. Discută alegerea finală cu farmacistul.','Список составлен с учётом ваших ответов. Обсудите окончательный выбор с фармацевтом.','This list reflects your answers. Discuss your final choice with the pharmacist.');
  const heading=primary.length?recommendationTitle(q.goal):tr('Recomandările tale','Ваши рекомендации','Your recommendations');
- app.innerHTML='<div class="recommendations"><div class="rec-head"><p class="rec-profile">'+esc(profileText(q))+' · '+quantity(total)+'</p><span class="rec-progress" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><h1>'+esc(heading)+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+'<nav class="rec-nav"><button data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><button data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav></div>';
+ app.innerHTML='<div class="recommendations"><div class="rec-head"><p class="rec-profile">'+esc(profileText(q))+' · '+quantity(all.length)+'</p>'+menu+'</div><h1>'+esc(heading)+'</h1><div class="rec-note"><span class="rec-check" aria-hidden="true">✓</span><p>'+guidance+'</p></div>'+allergy+(primary.length?'<section class="rec-section">'+list(primary)+'</section>':'')+extra+'<button class="btn pri rec-continue" id="continue-to-plan"'+(state.selected?'':' disabled')+'>'+tr('Continuă','Продолжить','Continue')+'</button></div>';
+ app.querySelector('#continue-to-plan').onclick=()=>{if(all.some(p=>p.id===state.selected))nav('plan');};
 }
-function showCoursePlan(q,p){
- const r=record(p), title=tr('Planul tău BINE+','Ваш план BINE+','Your BINE+ plan');
- app.innerHTML='<section class="q"><h1>'+title+'</h1><h2>'+esc(nameOf(p))+'</h2><p>'+esc(money(p))+'</p><p>'+esc(data.reviewVariant.includes(p.id)?'':r.adm||'')+'</p><form id="course-form"><label>'+tr('Administrarea confirmată de farmacist','Схема, согласованная с фармацевтом','Directions confirmed by the pharmacist')+'<input name="directions" required maxlength="300"></label><label>'+tr('Durata confirmată (zile)','Согласованная длительность (дней)','Confirmed duration (days)')+'<input name="days" type="number" min="1" max="365" required></label><label>'+tr('Câte zile acoperă un ambalaj?','На сколько дней хватает упаковки?','How many days does one pack cover?')+'<input name="coverage" type="number" min="0.01" step="any"></label><p id="course-cost"></p><button class="btn pri">'+tr('Salvează planul','Сохранить план','Save plan')+'</button></form><button class="btn" id="course-back">'+tr('Înapoi la comparație','Назад к сравнению','Back to comparison')+'</button></section>';
- const form=app.querySelector('form'),cost=app.querySelector('#course-cost');
- form.oninput=()=>{const days=form.elements.coverage.valueAsNumber;cost.textContent=p.p!=null&&days>0?(p.p/days).toLocaleString(undefined,{maximumFractionDigits:2})+' MDL / '+tr('zi','день','day'):'';};
- form.onsubmit=e=>{e.preventDefault();const body=[title,nameOf(p),form.elements.directions.value,form.elements.days.value+' '+tr('zile','дн.','days'),money(p),cost.textContent].filter(Boolean).join('\n');const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Plan-BINE+.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
- app.querySelector('#course-back').onclick=()=>resultsView(q);
+function courseDuration(directions) {
+ const sentences=String(directions||'').match(/[^.!?]+(?:[.!?]|$)/g)||[];
+ const explicit=sentences.map(s=>s.trim()).find(s=>/^(?:cură de\s+\d|durata (?:curei|tratamentului)\s*[:-]?\s*\d|(?:the )?course(?: is| of| lasts)?\s+\d|курс(?: при[её]ма| составляет)?\s*[:—–-]?\s*\d|\d+(?:\s*[–-]\s*\d+)?\s+(?:de\s+)?(?:zile|săptămâni|luni)(?=[;,. ]|$))/iu.test(s));
+ return explicit||tr('Confirmă durata cu farmacistul.','Уточните длительность курса у фармацевта.','Confirm the course duration with the pharmacist.');
 }
-app.addEventListener('click',event=>{const b=event.target.closest('[data-plan-product]'),q=state.quiz;if(!b||q?.step!=='results')return;const p=[...selectedQuizProducts(q),...additionalSections(q).flatMap(section=>section.products)].find(p=>String(p.id)===b.dataset.planProduct);if(p)showCoursePlan(q,p);});
+function planDownload(name,body,type){
+ const url=URL.createObjectURL(new Blob([body],{type}));
+ const link=document.createElement('a');link.href=url;link.download=name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function planView(q,p,all){
+ bar('none');
+ const r=record(p),verified=!data.reviewVariant.includes(p.id);
+ const directions=verified&&r.adm?r.adm:tr('Confirmă administrarea cu farmacistul.','Уточните способ приёма у фармацевта.','Confirm directions with the pharmacist.');
+ const expected=verified?formatExpectedResult(r.rez):'';
+ const warning=verified?r.at:'';
+ const others=all.filter(item=>item.id!==p.id);
+ const title=tr('Planul tău BINE+ este gata!','Ваш план BINE+ готов!','Your BINE+ plan is ready!');
+ const durationLabel=tr('Durata curei','Длительность курса','Course duration');
+ const othersLabel=tr('Celelalte produse eligibile','Другие подходящие товары','Other eligible products');
+ const card=(icon,title,body)=>'<section class="plan-card"><span class="plan-icon" aria-hidden="true">'+icon+'</span><div><h2>'+title+'</h2>'+body+'</div></section>';
+ if(q.plan?.id!==p.id)q.plan={id:p.id,days:'',directions:'',date:''};
+ const draft=q.plan;
+ const duration=courseDuration(directions);
+ const overrideLabel=tr('Administrarea confirmată de farmacist','Схема, согласованная с фармацевтом','Directions confirmed by the pharmacist');
+ const dayLabel=tr('Durata confirmată (zile)','Согласованная длительность (дней)','Confirmed duration (days)');
+ const dayText=()=>draft.days?draft.days+' '+tr(Number(draft.days)===1?'zi':'zile',pluralRu(Number(draft.days),'день','дня','дней'),Number(draft.days)===1?'day':'days'):duration;
+ const course=card('🗓',durationLabel,'<p id="plan-duration">'+esc(dayText())+'</p><details><summary>'+tr('Completează cu farmacistul','Заполнить с фармацевтом','Complete with the pharmacist')+'</summary><label>'+overrideLabel+'<textarea id="plan-directions" maxlength="300" rows="2">'+esc(draft.directions)+'</textarea></label><label>'+dayLabel+'<input id="plan-days" type="number" min="1" max="365" step="1" value="'+esc(draft.days)+'"></label></details>');
+ const reminder=card('🔔',tr('Memento în calendar','Напоминание в календаре','Calendar reminder'),'<details><summary>'+tr('Alege data revenirii','Выбрать дату','Choose a follow-up date')+'</summary><form id="plan-reminder"><label>'+tr('Data revenirii','Дата напоминания','Follow-up date')+'<input id="plan-date" type="date" required value="'+esc(draft.date)+'"></label><button class="btn">'+tr('Adaugă în calendar','Добавить в календарь','Add to calendar')+'</button></form></details>');
+ const save=card('⇩',tr('Salvează planul pe telefon','Сохраните план на телефоне','Save the plan on your phone'),'<div class="plan-actions"><button class="btn pri" id="plan-download">'+tr('Descarcă planul','Скачать план','Download plan')+'</button>'+(typeof navigator.share==='function'?'<button class="btn" id="plan-share">'+tr('Distribuie','Поделиться','Share')+'</button>':'')+'<a id="plan-viber" href="viber://forward">Viber</a><a class="plan-email" id="plan-email" href="mailto:">E-mail</a></div>');
+ const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
+ const cautions=tr('Atenționări','Меры предосторожности','Warnings');
+ app.innerHTML='<div class="recommendations plan-page"><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<details><summary>'+cautions+'</summary><p>'+esc(warning)+'</p></details>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+reminder+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav></div>';
+ const text=()=>[title,nameOf(p),expected,information+'\n'+directions,draft.directions?overrideLabel+'\n'+draft.directions:'',durationLabel+'\n'+dayText(),warning?cautions+'\n'+warning:'',others.length?othersLabel+'\n'+others.map(nameOf).join('\n'):''].filter(Boolean).join('\n\n');
+ const sync=()=>{
+   app.querySelector('#plan-duration').textContent=dayText();
+   app.querySelector('#plan-viber').href='viber://forward?text='+encodeURIComponent(text());
+   app.querySelector('#plan-email').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text());
+ };
+ const days=app.querySelector('#plan-days');
+ days.oninput=()=>{draft.days=days.validity.valid?days.value:'';sync();};
+ app.querySelector('#plan-directions').oninput=e=>{draft.directions=e.target.value.trim();sync();};
+ app.querySelector('#plan-download').onclick=()=>planDownload('Plan-BINE+.txt',text(),'text/plain;charset=utf-8');
+ const share=app.querySelector('#plan-share');
+ if(share)share.onclick=async()=>{try{await navigator.share({title,text:text()});}catch(error){if(error.name!=='AbortError')planDownload('Plan-BINE+.txt',text(),'text/plain;charset=utf-8');}};
+ const date=app.querySelector('#plan-date');
+ const now=new Date(),localDate=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ date.min=localDate;date.oninput=()=>{draft.date=date.value;};
+ app.querySelector('#plan-reminder').onsubmit=event=>{
+   event.preventDefault();
+   if(!date.value||!date.validity.valid)return;
+   const day=date.value.replace(/-/g,''), stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+   const reminderTitle=tr('Revenire BINE+','Напоминание BINE+','BINE+ follow-up');
+   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BINE+//Plan//RO','BEGIN:VEVENT','UID:'+day+'-'+p.id+'@bineplus','DTSTAMP:'+stamp,'DTSTART:'+day+'T090000','DURATION:PT15M','SUMMARY:'+reminderTitle,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+reminderTitle,'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+   planDownload('Memento-BINE+.ics',ics,'text/calendar;charset=utf-8');
+ };
+ sync();
+}
 function advance(action){
  const q=state.quiz;if(!q)return;
  if(q.step==='who'&&['allergy-yes','allergy-no','breastfeeding-yes','breastfeeding-no'].includes(action)){
@@ -1544,6 +1620,12 @@ function render(log=false){
  }else if(page.startsWith('tejghea-')){
    const p=byId.get(page.slice(8));counter(p);
    if(log && !privateProduct(p)){tick('pages','tejghea');tick('handoffs');}
+ }else if(page==='plan'){
+   const q=state.quiz;
+   const all=q?.step==='results'&&state.profile?recommendationGroups(q).all:[];
+   const selected=all.find(p=>p.id===state.selected);
+   if(!selected){nav('chestionar',{replace:true});return;}
+   planView(q,selected,all);
  }else if(page==='chestionar'){
    if(!state.quiz)startQuiz(state.origin);
    if(log && state.quiz.step==='who')tick('pages','chestionar');
@@ -1602,7 +1684,12 @@ for(const event of ['pointerdown','focusin']){
  document.addEventListener(event,e=>{if(langMenu.open && !langMenu.contains(e.target))closeLanguageMenu();});
 }
 document.addEventListener('change',e=>{
- if(e.target.name==='recommendation'&&state.quiz?.step==='results'){state.selected=e.target.value;return;}
+ if(e.target.name==='recommendation'&&state.quiz?.step==='results'){
+   if(state.selected!==e.target.value)state.quiz.plan=null;
+   state.selected=e.target.value;
+   const button=app.querySelector('#continue-to-plan');if(button)button.disabled=false;
+   return;
+ }
  if(e.target.hasAttribute('data-condition')&&state.quiz?.step==='chronic'){
    const id=e.target.dataset.condition;
    updateCondition(state.quiz,id,e.target.checked);quizView();
