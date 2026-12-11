@@ -384,11 +384,9 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 .rec-benefit b{font-weight:800}
 .rec-period{justify-self:start;max-width:100%;padding:3px 11px;border-radius:12px;background:#def3e5;color:#155337;font-size:.94rem;font-weight:600;line-height:1.45}
 .plan-product .rec-benefit{margin:9px 0 13px}
-.plan-actions .plan-print-action{color:#aa1c28;border:2px solid #b12532;background:#fff3f3;font-weight:800}
-.plan-actions .plan-print-action:hover,.plan-actions .plan-print-action:focus-visible{background:#ffe4e5}
 #plan-share-options{margin-top:12px}
 #plan-share-options textarea{width:100%;max-width:600px}
-#plan-confirmed:empty,.plan-print-sheet{display:none}
+.plan-print-sheet{display:none}
 .plan-source{display:inline-block;padding:7px 0;font-weight:650}
 @media print{
  body:has(.plan-page){background:#fff!important;color:#14221a!important;font:11pt/1.45 sans-serif}
@@ -403,7 +401,7 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 @media(max-width:600px){.rec-benefit{font-size:1.08rem}.plan-actions .btn{padding:8px 12px}}
 
 .rec-copy small{font-size:.91rem;line-height:1.4;color:#53655b}
-.rec-copy .rec-warning{display:block;justify-self:start;max-width:100%;padding:7px 11px;border:1px solid #cc7024;border-radius:9px;background:#fff5e8;color:#783e10;overflow-wrap:anywhere}
+.rec-copy .rec-warning,.plan-warning{display:block;justify-self:start;max-width:100%;padding:7px 11px;border:1px solid #cc7024;border-radius:9px;background:#fff5e8;color:#783e10;overflow-wrap:anywhere}
 .rec-choice input{width:24px;height:24px;accent-color:#21824f;margin:0;cursor:pointer}
 .rec-link{color:inherit;text-decoration:none}
 .rec-link>span:last-child{color:#24754d;font-size:1.7rem}
@@ -414,16 +412,16 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 .plan-product{display:grid;grid-template-columns:clamp(140px,18vw,195px) minmax(0,1fr);align-items:center;gap:24px;margin:18px 0;padding:20px;background:white;border:1px solid #dbe5df;border-radius:18px}
 .plan-product h2{font-size:clamp(1.25rem,2.4vw,1.75rem);margin-bottom:8px}
 .plan-product p{margin:9px 0;color:#394940}
-.plan-product details,.plan-product a{font-size:.94rem}
+.plan-product .plan-warning{margin:10px 0;line-height:1.5}
+.plan-product a{font-size:.94rem}
 .plan-product a,.plan-actions a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .plan-cards{display:grid;gap:10px}
 .plan-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;background:#edf7f1;border-radius:15px;padding:16px 20px}
 .plan-card h2{font-weight:750;font-family:inherit;font-size:1.15rem;line-height:1.3}
 .plan-card p{margin:4px 0}
 .plan-icon{color:#24754d;font-size:1.55rem;line-height:1.4}
-.plan-page summary{cursor:pointer;padding:9px 0;color:#245f41;font-weight:650}
 .plan-card label{display:grid;gap:4px;margin:7px 0;color:#30483a;font-weight:600}
-.plan-card :is(textarea,input){width:min(100%,360px);font:inherit;padding:8px;border:1px solid #adc4b5;border-radius:8px;background:#fff}
+.plan-card textarea{width:min(100%,360px);font:inherit;padding:8px;border:1px solid #adc4b5;border-radius:8px;background:#fff}
 .plan-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:9px}
 .plan-card .btn{min-height:44px;font-size:1rem;padding:6px 16px}
 .plan-page .rec-nav{margin-top:18px}
@@ -445,10 +443,10 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
  .plan-card{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:13px}
  .plan-icon{font-size:1.25rem}
 }
-.btn.back-action{background:#21794a;border-color:#21794a;color:#fff;text-decoration:none}
-.btn.back-action:hover,.btn.back-action:active{background:#185f39;border-color:#185f39;color:#fff}
-.btn.back-action:focus-visible{outline:3px solid #154f31;outline-offset:3px}
-.rec-nav .btn.back-action{padding:8px 18px;border-radius:12px}
+.btn:is(.back-action,.plan-action){background:#21794a;border-color:#21794a;color:#fff;text-decoration:none}
+.btn:is(.back-action,.plan-action):is(:hover,:active){background:#185f39;border-color:#185f39;color:#fff}
+.btn:is(.back-action,.plan-action):focus-visible{outline:3px solid #154f31;outline-offset:3px}
+.rec-nav .btn:is(.back-action,.plan-action){padding:8px 18px;border-radius:12px}
 .catalog-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:16px;color:var(--ink);background:white}
 .catalog-dialog::backdrop{background:rgba(13,40,35,.5)}
 .catalog-dialog h2{font-size:1.35rem}.catalog-dialog p{margin:12px 0 18px}
@@ -1414,7 +1412,6 @@ function quizSelectionRows(q){
  return [[tr('Categoria','Категория','Category'),goal?tr(...goal.slice(3,6)):'—']];
 }
 function clearQuizAnswers(q,resetIdentity=false){
- q.plan=null;
  q.answers={};q.conditions=[];q.clinical={};q.allergies=[];q.allergyDetails='';q.otherAllergen='';q.reason=null;
  state.profile=null;state.selected=null;state.expanded.clear();
  if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=goalGender(q.goal);q.ageBand=null;q.age=null;q.unit='years';}
@@ -1896,7 +1893,7 @@ function planAdministration(p) {
  return tr('Confirmă administrarea cu farmacistul.','Уточните схему приёма у фармацевта.','Confirm the directions with the pharmacist.');
 }
 
-function planView(q,p,all){
+function planView(p,all){
  if(needsPharmacist(p))return unavailable();
  bar('none');
  const r=record(p),verified=!data.reviewVariant.includes(p.id);
@@ -1908,59 +1905,35 @@ function planView(q,p,all){
  const durationLabel=tr('Durata recomandată','Рекомендуемый курс','Recommended duration');
  const othersLabel=tr('Celelalte produse eligibile','Другие подходящие товары','Other eligible products');
  const card=(icon,title,body)=>'<section class="plan-card"><span class="plan-icon" aria-hidden="true">'+icon+'</span><div><h2>'+title+'</h2>'+body+'</div></section>';
- if(q.plan?.id!==p.id)q.plan={id:p.id,days:'',directions:'',date:''};
- const draft=q.plan;
- const duration=feliciaPeriod(p)||tr('Confirmă durata cu farmacistul.','Уточните длительность у фармацевта.','Confirm the duration with the pharmacist.');
+ const duration=feliciaPeriod(p);
  const sourceUrl=feliciaCourses[p.id]?'https://felicia.md/product/'+feliciaCourses[p.id][0]+'/':'';
- const overrideLabel=tr('Administrarea confirmată de farmacist','Схема, согласованная с фармацевтом','Directions confirmed by the pharmacist');
- const dayLabel=tr('Durata confirmată (zile)','Согласованная длительность (дней)','Confirmed duration (days)');
-
- const course=card('🗓',durationLabel,'<p id="plan-duration">'+esc(duration)+'</p>'+(sourceUrl?'<a class="plan-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a>':'')+'<p id="plan-confirmed"></p><details><summary>'+tr('Completează cu farmacistul','Заполнить с фармацевтом','Complete with the pharmacist')+'</summary><label>'+overrideLabel+'<textarea id="plan-directions" maxlength="300" rows="2">'+esc(draft.directions)+'</textarea></label><label>'+dayLabel+'<input id="plan-days" type="number" min="1" max="365" step="1" value="'+esc(draft.days)+'"></label></details>');
- const reminder=card('🔔',tr('Memento în calendar','Напоминание в календаре','Calendar reminder'),'<details><summary>'+tr('Alege data revenirii','Выбрать дату','Choose a follow-up date')+'</summary><div><label>'+tr('Data revenirii','Дата напоминания','Follow-up date')+'<input id="plan-date" type="date" required value="'+esc(draft.date)+'"></label><a id="plan-calendar" class="btn" download="Memento-BINE+.ics">'+tr('Adaugă în calendar','Добавить в календарь','Add to calendar')+'</a></div></details>');
+ const course=card('🗓',durationLabel,'<p id="plan-duration">'+esc(duration)+'</p>'+(sourceUrl?'<a class="plan-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a>':''));
  const shareTitle=tr('Distribuie planul','Поделиться планом','Share your plan');
  const shareLabel=tr('Distribuie','Поделиться','Share');
  const printLabel=tr('Printează','Распечатать','Print');
  const copyLabel=tr('Copiază textul','Скопировать текст','Copy text');
  const closeLabel=tr('Închide','Закрыть','Close');
- const save=card('↗',shareTitle,'<div class="plan-actions"><button type="button" class="btn pri" id="plan-share" aria-controls="plan-share-options">'+shareLabel+'</button><button type="button" class="btn plan-print-action" id="plan-print">'+printLabel+'</button><a class="btn" id="plan-viber" href="viber://forward">Viber</a><a class="btn" id="plan-email" href="mailto:">E-mail</a></div><div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn" id="share-copy">'+copyLabel+'</button><button class="btn" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
+ const save=card('↗',shareTitle,'<div class="plan-actions"><button type="button" class="btn plan-action" id="plan-share" aria-controls="plan-share-options">'+shareLabel+'</button><button type="button" class="btn plan-action" id="plan-print">'+printLabel+'</button><a class="btn plan-action" id="plan-viber" href="viber://forward">Viber</a><a class="btn plan-action" id="plan-email" href="mailto:">E-mail</a></div><div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn plan-action" id="share-copy">'+copyLabel+'</button><button class="btn plan-action" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
  const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
  const cautions=tr('Atenționări','Меры предосторожности','Warnings');
- app.innerHTML='<div class="recommendations plan-page"><div class="quiz-actions">'+backButton()+'</div><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<details><summary>'+cautions+'</summary><p>'+esc(warning)+'</p></details>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+reminder+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button class="btn back-action" data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
- const followupLabel=tr('Data revenirii','Дата напоминания','Follow-up date');
- const followupDate=()=>draft.date?new Intl.DateTimeFormat(tr('ro-MD','ru-RU','en-GB'),{dateStyle:'long',timeZone:'UTC'}).format(new Date(draft.date+'T12:00:00Z')):'';
- const fields=()=>[
+ app.innerHTML='<div class="recommendations plan-page"><div class="quiz-actions">'+backButton()+'</div><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<div class="plan-warning"><strong>'+cautions+'</strong><br>'+esc(warning)+'</div>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button class="btn back-action" data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button class="btn plan-action" data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
+ const fields=[
    [tr('Rezultat așteptat','Ожидаемый результат','Expected result'),expected],
    [information,directions],
    [durationLabel,duration],
-   [overrideLabel,draft.directions],
-   [dayLabel,draft.days],
-   [followupLabel,followupDate()],
    [cautions,warning],
    [tr('Fișa Felicia','Карточка Felicia','Felicia product information'),sourceUrl],
    [othersLabel,others.map(nameOf).join('\n')]
  ].filter(([,value])=>value);
- const text=()=>[title,nameOf(p),...fields().map(([label,value])=>label+'\n'+value)].join('\n\n');
- const sync=()=>{
-   app.querySelector('#plan-confirmed').textContent=draft.days?dayLabel+' · '+draft.days:'';
-   const body=text();
-   app.querySelector('#plan-viber').href='viber://forward?text='+encodeURIComponent(body);
-   app.querySelector('#plan-email').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
-   app.querySelector('#share-text').value=body;
-   app.querySelector('.plan-print-sheet').innerHTML='<h1>'+title+'</h1><h2>'+esc(nameOf(p))+'</h2>'+fields().map(([label,value])=>'<div><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></div>').join('');
- };
-
-
-
-
-
-
- const days=app.querySelector('#plan-days');
- days.oninput=()=>{draft.days=days.validity.valid?days.value:'';sync();};
- app.querySelector('#plan-directions').oninput=e=>{draft.directions=e.target.value.trim();sync();};
+ const text=[title,nameOf(p),...fields.map(([label,value])=>label+'\n'+value)].join('\n\n');
+ app.querySelector('#plan-viber').href='viber://forward?text='+encodeURIComponent(text);
+ app.querySelector('#plan-email').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text);
+ app.querySelector('#share-text').value=text;
+ app.querySelector('.plan-print-sheet').innerHTML='<h1>'+title+'</h1><h2>'+esc(nameOf(p))+'</h2>'+fields.map(([label,value])=>'<div'+(label===cautions?' class="plan-warning"':'')+'><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></div>').join('');
  const share=app.querySelector('#plan-share'), panel=app.querySelector('#plan-share-options');
  share.onclick=async()=>{
    if(typeof navigator.share==='function'){
-     try{await navigator.share({title,text:text()});return;}
+     try{await navigator.share({title,text});return;}
      catch(error){if(error.name==='AbortError')return;}
    }
    panel.hidden=false;app.querySelector('#share-text').focus();
@@ -1972,23 +1945,7 @@ function planView(q,p,all){
    catch{status.textContent=tr('Copiază textul selectat.','Скопируйте выделенный текст.','Copy the selected text.');}
  };
  app.querySelector('#share-close').onclick=()=>{panel.hidden=true;share.focus();};
- app.querySelector('#plan-print').onclick=()=>{sync();window.print();};
-
- const date=app.querySelector('#plan-date');
- const now=new Date(),localDate=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
- date.min=localDate;
- const calendar=app.querySelector('#plan-calendar');
- const updateReminder=()=>{
-   draft.date=date.validity.valid?date.value:'';
-   sync();
-   calendar.hidden=!draft.date;
-   if(calendar.hidden){calendar.removeAttribute('href');return;}
-   const day=date.value.replace(/-/g,''), stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-   const reminderTitle=tr('Revenire BINE+','Напоминание BINE+','BINE+ follow-up');
-   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BINE+//Plan//RO','BEGIN:VEVENT','UID:'+day+'-'+p.id+'@bineplus','DTSTAMP:'+stamp,'DTSTART:'+day+'T090000','DURATION:PT15M','SUMMARY:'+reminderTitle,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+reminderTitle,'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
-   calendar.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
- };
- date.oninput=date.onchange=updateReminder;updateReminder();
+ app.querySelector('#plan-print').onclick=()=>window.print();
 }
 // Re-evaluate later screens against the current answers on both Continue and browser Forward.
 function restoreQuizStep(q,target){
@@ -2112,7 +2069,7 @@ function render(log=false){
    const all=q?.step==='results'&&state.profile?recommendationGroups(q).all:[];
    const selected=all.find(p=>p.id===state.selected);
    if(!selected){nav('chestionar',{replace:true});return;}
-   planView(q,selected,all);
+   planView(selected,all);
  }else if(page==='chestionar'){
    if(!state.quiz){startQuiz(state.origin);rememberQuizEntry();}
    if(log && state.quiz.step==='who')tick('pages','chestionar');
@@ -2187,7 +2144,6 @@ for(const event of ['pointerdown','focusin']){
 document.addEventListener('change',e=>{
  if(e.target.name==='recommendation'&&state.quiz?.step==='results'){
    if(!recommendationGroups(state.quiz).all.some(p=>p.id===e.target.value)){resultsView(state.quiz);return;}
-   if(state.selected!==e.target.value)state.quiz.plan=null;
    state.selected=e.target.value;
    updateContinueButtons(true);
    return;
@@ -2243,7 +2199,7 @@ document.addEventListener('click',e=>{
  if(el.hasAttribute('data-adult-band')){
    const q=state.quiz, band=el.dataset.adultBand;
    if(q?.step!=='who'||q.who!=='adult'||!q.gender||!adultBands.includes(band))return;
-   if(q.ageBand!==band){q.ageBand=band;q.plan=null;state.profile=null;state.selected=null;}
+   if(q.ageBand!==band){q.ageBand=band;state.profile=null;state.selected=null;}
    quizView();app.querySelector('[data-adult-band="'+band+'"]').focus({preventScroll:true});return;
  }
  if(el.hasAttribute('data-unit')){
