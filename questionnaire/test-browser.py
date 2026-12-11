@@ -23,7 +23,10 @@ def check_navigation(page):
 
 
 def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
-    page.locator('.hero[data-start]').click()
+    hero = page.locator('.hero[data-start]')
+    expect(hero).to_have_css("background-color", "rgb(46, 165, 175)")
+    expect(hero.locator(".go")).to_have_css("background-color", "rgb(206, 240, 216)")
+    hero.click()
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
     check_navigation(page)
     goal_button = page.locator(f'[data-quiz-category="{goal}"]')
@@ -67,7 +70,7 @@ def test_recommendations(page):
     expect(warning).to_be_visible()
     expect(warning).to_have_css("border-top-color", "rgb(204, 112, 36)")
     for button in page.locator(".plan-actions .btn:visible").all():
-        expect(button).to_have_css("background-color", "rgb(206, 240, 216)")
+        expect(button).to_have_css("background-color", "rgb(46, 165, 175)")
     duration = page.locator("#plan-duration").inner_text()
     warning_text = warning.inner_text().split("\n", 1)[1].strip()
     assert duration and warning_text
