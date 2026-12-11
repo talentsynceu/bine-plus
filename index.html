@@ -421,10 +421,12 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
 .plan-product a{font-size:.94rem}
 .plan-product a,.plan-actions a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .plan-cards{display:grid;gap:10px}
-.plan-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;background:#edf7f1;border-radius:15px;padding:16px 20px}
+.plan-card{--icon-size:42px;--icon-gap:18px;background:#eff8f4;border-radius:16px;padding:18px 22px}
+.plan-card-heading{display:grid;grid-template-columns:var(--icon-size) minmax(0,1fr);align-items:center;gap:var(--icon-gap);overflow-wrap:anywhere}
+.plan-card-tools{margin-inline-start:calc(var(--icon-size) + var(--icon-gap))}
 .plan-card h2{font-weight:750;font-family:inherit;font-size:1.15rem;line-height:1.3}
-.plan-card p{margin:4px 0}
-.plan-icon{color:#24754d;font-size:1.55rem;line-height:1.4}
+.plan-card p{margin:4px 0 0;line-height:1.45}
+.plan-icon{display:block;width:var(--icon-size);height:var(--icon-size);color:#17804b}
 .plan-card label{display:grid;gap:4px;margin:7px 0;color:#30483a;font-weight:600}
 .plan-card textarea{width:min(100%,360px);font:inherit;padding:8px;border:1px solid #adc4b5;border-radius:8px;background:#fff}
 .plan-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:9px}
@@ -445,8 +447,8 @@ main.wrap:has(.rec-results){width:100%;max-width:1240px}
  .rec-section{margin-top:16px}.rec-continue{width:100%}
  .plan-product{grid-template-columns:85px minmax(0,1fr);gap:10px;padding:12px;align-items:start}
  .plan-product>.rec-photo{align-self:start}.plan-product p{font-size:.97rem}
- .plan-card{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:13px}
- .plan-icon{font-size:1.25rem}
+ .plan-card{--icon-size:34px;--icon-gap:14px;padding:15px}
+ .plan-card-tools:has(.plan-actions){margin-inline-start:0}
 }
 .btn:is(.back-action,.plan-action){background:#21794a;border-color:#21794a;color:#fff;text-decoration:none}
 .btn:is(.back-action,.plan-action):is(:hover,:active){background:#185f39;border-color:#185f39;color:#fff}
@@ -1912,18 +1914,21 @@ function planView(p,all,goalId){
  const warning=verified && r.at && !/^\s*[-–—]\s*$/.test(r.at)?r.at:'';
  const others=all.filter(item=>item.id!==p.id&&!needsPharmacist(item));
  const title=tr('Planul tău BINE+ este gata!','Ваш план BINE+ готов!','Your BINE+ plan is ready!');
- const durationLabel=tr('Durata recomandată','Рекомендуемый курс','Recommended duration');
+ const durationLabel=tr('Durata curei','Продолжительность курса','Course duration');
  const othersLabel=tr('Celelalte produse eligibile','Другие подходящие товары','Other eligible products');
- const card=(icon,title,body)=>'<section class="plan-card"><span class="plan-icon" aria-hidden="true">'+icon+'</span><div><h2>'+title+'</h2>'+body+'</div></section>';
+ const calendarIcon='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 2.5v5m9-5v5M3 10.5h18"/><path fill="currentColor" stroke="none" d="M7 13h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 4h2v2H7zm4 0h2v2h-2z"/>';
+ const phoneIcon='<rect x="5.5" y="1.5" width="13" height="21" rx="2.8"/><path d="M10 4.5h4m-3.5 15h3"/>';
+ const card=(icon,title,description,tools)=>'<section class="plan-card"><div class="plan-card-heading"><svg class="plan-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg><div><h2>'+title+'</h2>'+description+'</div></div>'+(tools?'<div class="plan-card-tools">'+tools+'</div>':'')+'</section>';
  const duration=feliciaPeriod(p);
  const sourceUrl=feliciaCourses[p.id]?'https://felicia.md/product/'+feliciaCourses[p.id][0]+'/':'';
- const course=card('🗓',durationLabel,'<p id="plan-duration">'+esc(duration)+'</p>'+(sourceUrl?'<a class="plan-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a>':''));
- const shareTitle=tr('Distribuie planul','Поделиться планом','Share your plan');
+ const course=card(calendarIcon,durationLabel,'<p id="plan-duration">'+esc(duration)+'</p>',sourceUrl?'<a class="plan-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+tr('Fișa Felicia','Карточка Felicia','Felicia product information')+'</a>':'');
+ const shareTitle=tr('Îl poți salva pe telefon','Сохраните план на телефоне','Save your plan on your phone');
+ const shareDescription=tr('Primești planul tău și recomandările principale pe Viber sau prin e-mail.','Получите план и основные рекомендации в Viber или по электронной почте.','Receive your plan and key recommendations via Viber or email.');
  const shareLabel=tr('Distribuie','Поделиться','Share');
  const printLabel=tr('Printează','Распечатать','Print');
  const copyLabel=tr('Copiază textul','Скопировать текст','Copy text');
  const closeLabel=tr('Închide','Закрыть','Close');
- const save=card('↗',shareTitle,'<div class="plan-actions"><button type="button" class="btn plan-action" id="plan-share" aria-controls="plan-share-options">'+shareLabel+'</button><button type="button" class="btn plan-action" id="plan-print">'+printLabel+'</button><a class="btn plan-action" id="plan-viber" href="viber://forward">Viber</a><a class="btn plan-action" id="plan-email" href="mailto:">E-mail</a></div><div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn plan-action" id="share-copy">'+copyLabel+'</button><button class="btn plan-action" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
+ const save=card(phoneIcon,shareTitle,'<p>'+esc(shareDescription)+'</p>','<div class="plan-actions"><button type="button" class="btn plan-action" id="plan-share" aria-controls="plan-share-options">'+shareLabel+'</button><button type="button" class="btn plan-action" id="plan-print">'+printLabel+'</button><a class="btn plan-action" id="plan-viber" href="viber://forward">Viber</a><a class="btn plan-action" id="plan-email" href="mailto:">E-mail</a></div><div id="plan-share-options" hidden><label>'+tr('Textul planului','Текст плана','Plan text')+'<textarea id="share-text" rows="4" readonly></textarea></label><div class="plan-actions"><button class="btn plan-action" id="share-copy">'+copyLabel+'</button><button class="btn plan-action" id="share-close">'+closeLabel+'</button></div><p id="share-feedback" role="status"></p></div>');
  const information=tr('Administrare conform fișei','Способ приёма по карточке','Directions from the product record');
  const cautions=tr('Atenționări','Меры предосторожности','Warnings');
  app.innerHTML='<div class="recommendations plan-page"><div class="quiz-actions">'+backButton()+goalContext(goalId)+'</div><div class="plan-ready"><span aria-hidden="true">✓</span><h1>'+title+'</h1></div><section class="plan-product">'+resultPhoto(p)+'<div><h2>'+esc(nameOf(p))+'</h2>'+resultBenefit(p)+'<p><b>'+information+'</b><br>'+esc(directions)+'</p>'+(warning?'<div class="plan-warning"><strong>'+cautions+'</strong><br>'+esc(warning)+'</div>':'')+'<a href="#produs-'+esc(p.id)+'">'+tr('Fișa produsului','Карточка товара','Product details')+'</a></div></section><div class="plan-cards">'+course+save+'</div>'+(others.length?'<section class="rec-section"><h2>'+othersLabel+'</h2><div class="rec-list">'+others.map(item=>recommendationRow(item,false)).join('')+'</div></section>':'')+'<nav class="rec-nav"><button class="btn back-action" data-back>'+tr('Înapoi la recomandări','Назад к рекомендациям','Back to recommendations')+'</button><button class="btn plan-action" data-browse-all>'+browseAllLabel()+'</button></nav><section class="plan-print-sheet"></section></div>';
