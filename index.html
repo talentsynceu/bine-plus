@@ -314,6 +314,10 @@ footer[hidden] {display:none}
 .q:has(.profile-form) .qnav{width:100%;max-width:960px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}
 .q:has(.profile-form) .qnav .next{width:auto;min-width:min(150px,45%);margin:0}
 .q:has(.profile-form) .qnav .btn{margin:0}
+.q h1[tabindex="-1"]:focus{outline:none}
+.clinical-question{min-width:0}
+.clinical-question legend{font-weight:700;padding:0 4px}
+.clinical-results .hint{margin-bottom:12px}
 </style></head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="#acasa" id="brand"><img src="data:image/png;base64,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" alt="Felicia"><i></i><b>BINE<span class="raised-plus">+</span></b></a><label class="search"><span class="sr" id="searchLabel"></span><input id="q" type="search" autocomplete="off" spellcheck="false"><span aria-hidden="true">⌕</span></label><div class="toolbar"><button class="catalogbtn" id="browseAll" data-browse-all type="button" hidden></button>
@@ -363,6 +367,9 @@ footer[hidden] {display:none}
 const data = JSON.parse(document.getElementById('catalog').textContent);
 const products = data.products;
 const byId = new Map(products.map(p => [p.id, p]));
+// Product records authorized for the condition-specific sections only.
+const conditionOnlyProducts = [{"adm":"Capsula twist-off: se taie vârful și se picură conținutul în gură sau pe o linguriță; adulții o pot înghiți. O cutie ajunge 30 de zile la o capsulă pe zi. Doza zilnică pe vârste: consultați eticheta ambalajului.","at":"Nu sub 4 ani. Nu combinați cu alte produse cu vitamina D.","c":1,"comp":[["Vitamina D3","1000 UI (25 µg)","oase, mușchi, imunitate"]],"f":0,"g":"A","id":"105078","img":"img/105078.jpg","ks":-1,"la":"Vitamina D pentru copii peste 4 ani, adolescenți și adulți.","mn":48,"mx":999,"n":"Ibuvit D 1000 UI capsule","p":151,"pack":"N30","rez":"Rezultat așteptat: vitamina D contribuie la absorbția calciului și la menținerea sănătății oaselor.","s":"Vitamina D3 & K2","sch":[],"t":"Supliment alimentar"},{"adm":"1 comprimat de 2 ori pe zi, în cure de 10–15 zile pe lună. O cutie ajunge 20 de zile, adică o cură lunară.","at":"Precauții la administrarea împreună cu anticoagulante Nu se utilizează în caz de calculi renali sau „nisip” la rinichi Preparatele cu calciu se administrează la minimum 4 ore distanță de levotiroxină.","c":4,"comp":[["Calciu (din carbonat 1250 mg)","500 mg",""],["Vitamina D3","5 µg (200 UI)","contribuie la absorbția calciului"]],"f":0,"g":"A","id":"90106","img":"img/90106.jpg","ks":-1,"la":"Completează aportul de calciu în perioade de necesar crescut și ajută la menținerea oaselor.","mn":216,"mx":999,"n":"Alevia Calciu + Vitamina D3 500 mg / 200 UI","p":187,"pack":"N40","rez":"Rezultat așteptat: vitamina D ajută la absorbția calciului, iar împreună contribuie la menținerea sănătății oaselor.","s":"Oase & Calciu","sch":[],"t":"Supliment alimentar"},{"adm":"1 flacon pe zi, înainte de activitatea fizică. Agitați bine flaconul înainte de utilizare. Conținutul se bea direct din flacon. Soluția nu necesită dizolvare în apă. O cutie ajunge 14 de zile; pentru o cură de 28 de zile sunt necesare 2 cutii.","at":"Conține îndulcitori. Cu precauție la persoanele cu diabet","c":4,"comp":[["Colagen hidrolizat","11 000 mg","aminoacizi pentru cartilaj, tendoane, ligamente"],["Colagen nativ tip II","20 mg","susține cartilajul"],["Vitamina C","48 mg","formarea normală a colagenului"],["Vitamina D","10 µg","oase și mușchi"],["Vitamina B6","1,4 mg","metabolism"],["Mangan / Seleniu","0,3 mg / 27,5 µg","țesut conjunctiv; păr și unghii"]],"f":0,"g":"A","id":"107502","img":"img/107502.jpg","ks":-1,"la":"Susține tendoanele, ligamentele și cartilajul supuse efortului; bonus pentru păr și unghii.","mn":216,"mx":999,"n":"Proenzi Active Colagen 11.000","p":483,"pack":"25ml · N14","rez":"Rezultat așteptat: susține sănătatea articulațiilor și mobilitatea în timpul activității fizice.","s":"Articulații & Cartilaj","sch":[],"t":"Supliment alimentar"},{"adm":"1 tabletă pe zi, cu suficient lichid, 10 zile. O cutie = cura completă.","at":"Adresarea la medic dacă persistă febră, durere de spate sau sânge în urină Nu se recomandă pentru copii mai mici de 12 ani, adolescenți, sarcină sau alăptare.","c":5,"comp":[["Merișor (Exocyan™)","90 mg (36 mg PAC)","împiedică bacteriile să se fixeze"],["Splinuță","20 mg","diuretic natural"],["Vitamina D","5 µg","imunitate"]],"f":0,"g":"A","id":"77179","img":"img/77179.jpg","ks":-1,"la":"Confort urinar rapid, de la primele simptome.","mn":144,"mx":999,"n":"Urinal Akut","p":144,"pack":"N10","rez":"Rezultat așteptat: susține sănătatea căilor urinare și confortul la urinare.","s":"Sănătate urinară","sch":[],"t":"Supliment alimentar"}];
+for(const p of conditionOnlyProducts)byId.set(p.id,p);
 const app = document.getElementById('app');
 const searchInput = document.getElementById('q');
 const routeName = () => location.hash.slice(1) || 'acasa';
@@ -488,7 +495,7 @@ const ingredientTerms = {
   pineapple: /ananas|pineapple/i
 };
 const beeAllergens = ['honey','propolis','royalJelly','pollen'];
-const productAllergens = new Map(products.map(p => {
+const productAllergens = new Map([...byId.values()].map(p => {
   const ingredients = (p.comp || []).map(row => row[0]).join(' / ');
   const blocked = new Set(Object.keys(ingredientTerms).filter(key =>
     ingredientTerms[key].test(ingredients) || labelExclusions[key]?.includes(p.id)));
@@ -502,11 +509,148 @@ const incompleteBlendLabels = new Set(['109472','109471','105867','104703']);
 function allowsAllergySelection(p, allergies) {
   if (!allergies?.length) return true;
   if (incompleteBlendLabels.has(p.id) || !p.comp?.length) return false;
-  if (p.id==='104546' && allergies.includes('fish')) return false;
+  if (['104546','107502'].includes(p.id) && allergies.includes('fish')) return false;
   return !allergies.some(key => key==='other' || key==='medicine' || productAllergens.get(p.id)?.has(key));
+}
+const conditionLabels = {
+  diabetes: ['Diabet zaharat','Сахарный диабет','Diabetes'],
+  vision: ['Port ochelari sau lentile de contact','Ношу очки или контактные линзы','I wear glasses or contact lenses'],
+  pressure: ['Hipertensiune arterială','Артериальная гипертензия','High blood pressure'],
+  cholesterol: ['Colesterol crescut / tratament pentru colesterol','Повышенный холестерин / лечение','High cholesterol or cholesterol treatment'],
+  thyroid: ['Hipotiroidism / tiroidită Hashimoto','Гипотиреоз / тиреоидит Хашимото','Hypothyroidism or Hashimoto’s thyroiditis'],
+  bones: ['Osteopenie / osteoporoză','Остеопения / остеопороз','Osteopenia or osteoporosis'],
+  joints: ['Artroză / dureri articulare cronice','Артроз / хроническая боль в суставах','Osteoarthritis or chronic joint pain'],
+  bowel: ['Constipație cronică / colon iritabil cu constipație','Хронический запор / синдром раздражённого кишечника с запором','Chronic constipation or IBS with constipation'],
+  urinary: ['Infecții urinare repetate','Повторяющиеся инфекции мочевых путей','Recurrent urinary tract infections'],
+  kidney: ['Boală renală cronică / dializă','Хроническая болезнь почек / диализ','Chronic kidney disease or dialysis'],
+  liver: ['Boală hepatică cronică / ciroză','Хроническая болезнь печени / цирроз','Chronic liver disease or cirrhosis'],
+  heart: ['Insuficiență cardiacă','Сердечная недостаточность','Heart failure'],
+  other: ['Altă boală cronică','Другое хроническое заболевание','Another chronic condition'],
+  none: ['Niciuna dintre acestea','Ничего из перечисленного','None of these']
+};
+const clinicalChoices = {
+  yes:['Da','Да','Yes'], no:['Nu','Нет','No'], unsure:['Nu știu','Не знаю','I’m not sure'],
+  vitaminD:['Vitamina D','Витамин D','Vitamin D'], calciumD:['Calciu cu vitamina D','Кальций с витамином D','Calcium with vitamin D'],
+  neither:['Nu mi s-a recomandat','Не рекомендовали','Neither was recommended']
+};
+const conditionQuestions = [
+  ['pressure','sodium',['Există o restricție de sodiu (sare)?','Есть ограничение натрия (соли)?','Is sodium (salt) restricted?']],
+  ['cholesterol','lipids',['Se ia în prezent tratament pentru colesterol?','Принимаете сейчас лекарства от холестерина?','Is cholesterol medication being taken now?'],['yes','no','unsure']],
+  ['thyroid','thyroxine',['Se administrează levotiroxină?','Принимаете левотироксин?','Is levothyroxine being taken?']],
+  ['bones','anticoagulant',['Se administrează warfarină sau acenocumarol?','Принимаете варфарин или аценокумарол?','Is warfarin or acenocoumarol being taken?'],['yes','no','unsure']],
+  ['bones','boneAdvice',['Ce supliment a recomandat specialistul pentru completarea aportului?','Какую добавку рекомендовал специалист?','Which supplement did the clinician recommend?'],['vitaminD','calciumD','neither','unsure']],
+  ['bowel','fiberRisk',['Există dificultăți la înghițire sau la consumul unei cantități suficiente de lichide?','Есть трудности с глотанием или с приёмом достаточного количества жидкости?','Is there difficulty swallowing or drinking enough fluid?']],
+  ['urinary','symptoms',['Există simptome urinare în prezent?','Есть сейчас симптомы со стороны мочевых путей?','Are urinary symptoms present now?']],
+  ['urinary','fever',['Există și febră sau durere lombară?','Есть также температура или боль в пояснице?','Is there also fever or flank pain?'],['yes','no'],'yes'],
+  ['urinary','prevention',['Interesează prevenirea recurențelor?','Интересует профилактика повторных инфекций?','Is prevention of recurrences the goal?'],['yes','no'],'no']
+];
+function clinicalQuestions(q) {
+  return conditionQuestions.filter(([condition,, , ,symptoms])=>q.conditions.includes(condition)&&(!symptoms||q.clinical.symptoms===symptoms));
+}
+function urgentUrinary(q) {return q.conditions.includes('urinary')&&q.clinical.symptoms==='yes'&&q.clinical.fever==='yes';}
+function clinicalStop(q) {return urgentUrinary(q)||q.conditions.some(c=>['kidney','liver','heart','other'].includes(c));}
+function clinicalReady(q) {
+  if (!q.conditions.length) return false;
+  if (clinicalStop(q)) return !q.conditions.includes('urinary') || (q.clinical.symptoms==='no'||(q.clinical.symptoms==='yes'&&['yes','no'].includes(q.clinical.fever)));
+  return clinicalQuestions(q).every(([,key,,choices])=>(choices||['yes','no']).includes(q.clinical[key]));
+}
+const medicalAssessment = ['Solicitați evaluare medicală urgentă astăzi pentru simptome urinare cu febră sau durere lombară.','При мочевых симптомах с температурой или болью в пояснице срочно обратитесь к врачу сегодня.','Seek urgent medical assessment today for urinary symptoms with fever or flank pain.'];
+const unavailableClinical = ['Recomandările automate de suplimente sunt indisponibile pentru această selecție.','Для этого выбора автоматические рекомендации по добавкам недоступны.','Automatic supplement recommendations are unavailable for this selection.'];
+function conditionView(q) {
+  const cards=Object.entries(conditionLabels).map(([id,label])=>'<label class="allergy-choice'+(q.conditions.includes(id)?' on':'')+'"><input type="checkbox" data-condition="'+id+'" '+(q.conditions.includes(id)?'checked':'')+'><span>'+esc(tr(...label))+'</span></label>').join('');
+  const questions=clinicalQuestions(q).map(([,key,label,choices])=>'<fieldset class="qbox clinical-question"><legend>'+esc(tr(...label))+'</legend><div class="chips">'+(choices||['yes','no']).map(value=>'<button class="chip" data-clinical="'+key+'" data-value="'+value+'" aria-pressed="'+(q.clinical[key]===value)+'">'+tr(...clinicalChoices[value])+'</button>').join('')+'</div></fieldset>').join('');
+  return '<div class="profile-form"><p class="hint">'+tr('Poți selecta mai multe variante.','Можно выбрать несколько вариантов.','Select all that apply.')+'</p><div class="allergy-options" role="group">'+cards+'</div>'+questions+(q.clinical.symptoms==='yes'&&!urgentUrinary(q)?'<p class="hint">'+tr('Pentru simptomele urinare actuale, solicitați evaluare medicală.','При имеющихся мочевых симптомах обратитесь к врачу.','Seek medical assessment for current urinary symptoms.')+'</p>':'')+(clinicalStop(q)?'<p role="status">'+tr(...(urgentUrinary(q)?medicalAssessment:unavailableClinical))+'</p>':'')+'</div>';
+}
+function updateCondition(q,id,checked) {
+  if(!Object.hasOwn(conditionLabels,id))return;
+  if(id==='none'){q.conditions=checked?['none']:[];q.clinical={};}
+  else{
+    q.conditions=q.conditions.filter(key=>key!=='none'&&key!==id);
+    if(checked)q.conditions.push(id);
+    else for(const [condition,key] of conditionQuestions)if(condition===id)delete q.clinical[key];
+  }
+  clearAfterConditions(q);
+}
+function clearAfterConditions(q){
+  q.answers.chronic=q.conditions.length?(q.conditions.includes('none')?'no':'yes'):null;
+  delete q.answers.supp;q.subcategory=null;state.profile=null;q.reason=null;q.noEligible=false;
+}
+
+// The pharmacy protocol is applied to both the chosen goal and additional sections.
+// Form comes from the SKU / presentation, independently of sweeteners in the ingredients.
+const declaredAddedSugar = new Set(['101594','88165','94397','101463','104358','103599','103600','103956','103597','103883','103598','106678','109635','109634','109636','104295','107172']);
+const diabetesLabelReviewed = new Set(['95521','107117','107262','105761','107115','103584','103587','105764','105078','103951','103590','103952','103593','103586','103578','103577','103953','103704','97118','103581','103582','103576']);
+const diabetesPharmacyPicks = new Set(['109468','104775']);
+
+function conditionTags(p){
+  const name=p.n+' '+(data.sku[p.id]?.label||'');
+  const ingredients=(p.comp||[]).map(row=>row[0]).join(' / ');
+  return {
+    syrup:/\b(?:sirop|syrup)/iu.test(name),
+    addedSugar:declaredAddedSugar.has(p.id)||/(?:^|[^\p{L}])(?:zahăr|zaharoză|sucroză|glucoză|fructoză|dextroză|miere|sirop de agave)(?!\p{L})/iu.test(ingredients),
+    effervescent:/\b(?:eferv|efferv|eff\b)/iu.test(name),
+    liquorice:/(?:lemn[- ]dulce|licorice|glycyrrhiz)/iu.test(ingredients)&&!/deglicirizinat|\bDGL\b/iu.test(ingredients)||p.id==='95491',
+    redYeast:/orez ro[șşs]u|monacolin|monascus/iu.test(ingredients)||p.id==='103577',
+    kelp:/\bkelp\b/iu.test(name),
+    calciumIron:/\b(?:calciu|fier|feros|feric|hemoglobină|calcium|iron)\b/iu.test(ingredients)||p.id==='107117',
+    vitaminK2:/\bK[\s-]?2\b|menachinon/iu.test(ingredients+' '+name),
+    stimulant:p.id==='109830'||/\b(?:senna|sennoside|senozide|crușin|cascara|bisacodil|picosulfat|rheum palmatum|rheum officinale)\b/iu.test(ingredients),
+    psyllium:/psyllium|plantago ovata/iu.test(ingredients),
+    urinary:p.s==='Sănătate urinară'||p.id==='77179'
+  };
+}
+const clinicalProductTags = new Map([...byId.values()].map(p=>[p.id,conditionTags(p)]));
+function allowsConditions(p,profile){
+  const conditions=profile.conditions||[], a=profile.clinical||{}, tags=clinicalProductTags.get(p.id);
+  if(!conditions.length)return true;
+  if(clinicalStop({conditions,clinical:a}))return false;
+  if(conditions.includes('diabetes')&&(tags.syrup||tags.addedSugar||
+     !(diabetesLabelReviewed.has(p.id)||diabetesPharmacyPicks.has(p.id))))return false;
+  if(conditions.includes('pressure')&&(tags.liquorice||(a.sodium==='yes'&&tags.effervescent)))return false;
+  if(conditions.includes('cholesterol')&&a.lipids!=='no'&&tags.redYeast)return false;
+  if(conditions.includes('thyroid')&&(tags.kelp||p.id==='103584'||(a.thyroxine==='yes'&&tags.calciumIron)))return false;
+  if(conditions.includes('bones')&&(['105247','107309'].includes(p.id)||(a.anticoagulant!=='no'&&tags.vitaminK2)))return false;
+  if(conditions.includes('bowel')&&(tags.stimulant||(a.fiberRisk==='yes'&&tags.psyllium)))return false;
+  if(conditions.includes('urinary')&&a.symptoms==='yes'&&tags.urinary)return false;
+  if(p.id==='77179'&&(profile.who!=='adult'||a.symptoms!=='no'||a.prevention!=='yes'))return false;
+  return true;
+}
+const conditionSections=[
+  ['diabetes',['Suplimente de interes în diabet','Добавки при диабете','Supplements of interest in diabetes'],['109468']],
+  ['vision',['Suport nutrițional pentru vedere','Нутритивная поддержка зрения','Nutritional support for vision'],['107117','104775']],
+  ['bones',['Calciu și vitamina D pentru sănătatea oaselor','Кальций и витамин D для здоровья костей','Calcium and vitamin D for bone health'],[]],
+  ['joints',['Suport pentru articulații','Поддержка суставов','Joint support'],['107502']],
+  ['bowel',['Fibre pentru tranzit','Клетчатка для работы кишечника','Fibre for bowel regularity'],['95521']],
+  ['urinary',['Prevenirea recurențelor urinare','Профилактика повторных инфекций мочевых путей','Prevention of recurrent urinary infections'],['77179']]
+];
+function additionalSections(q,profile=state.profile){
+  if(!profile||clinicalStop(q))return [];
+  return conditionSections.flatMap(([key,label,items])=>{
+    if(!q.conditions.includes(key))return [];
+    const ids=key==='bones'?(q.clinical.boneAdvice==='vitaminD'?['105764','105078']:q.clinical.boneAdvice==='calciumD'?['90106']:[]):items;
+    const available=ids.map(id=>byId.get(id)).filter(p=>p&&eligible(p,profile)&&!needsPharmacist(p));
+    return available.length?[{label:tr(...label),products:available}]:[];
+  });
+}
+
+function clinicalLabelText(p){
+ const t=clinicalProductTags.get(p.id);
+ const labels=[
+   [t.addedSugar,['Zahăr adăugat','Добавленный сахар','Added sugar']],
+   [t.syrup,['Sirop','Сироп','Syrup']],
+   [t.effervescent,['Formă efervescentă','Шипучая форма','Effervescent']],
+   [t.redYeast,['Drojdie de orez roșu','Красный дрожжевой рис','Red yeast rice']],
+   [t.kelp,['Iod din alge','Йод из водорослей','Iodine from kelp']],
+   [t.vitaminK2,['Vitamina K2','Витамин K2','Vitamin K2']]
+ ].filter(([show])=>show).map(([,label])=>tr(...label));
+ for(const [key,label,ids] of conditionSections){
+   if(ids.includes(p.id)||(key==='bones'&&['105764','105078','90106'].includes(p.id)))labels.push(tr(...label));
+ }
+ return labels.join(' · ');
 }
 function questionnaireProfile(q) {
   return {who:q.who, gender:q.gender, months:q.who==='kid'?q.age*(q.unit==='months'?1:12):null,
+    conditions:[...q.conditions], clinical:{...q.clinical},
     allergies:q.answers.allergy==='yes'?[...q.allergies]:[]};
 }
 function needsAllergyReview(q) {
@@ -516,6 +660,7 @@ function needsAllergyReview(q) {
 function eligible(p, profile) {
   if (!profile) return true;
   if (!allowsAllergySelection(p,profile.allergies)) return false;
+  if(!allowsConditions(p,profile))return false;
   if (data.reviewAge.includes(p.id) || data.reviewVariant.includes(p.id)) return false;
   if (profile.who==='adult') return p.c!==7 && p.mx>=216 && (p.g==='A' || p.g===profile.gender);
   const m = profile.months;
@@ -552,7 +697,7 @@ function needsPharmacist(p) {return Boolean(p.f || data.reviewVariant.includes(p
 function associated(p,profile=state.profile) {
   return p.sch.flatMap(([id])=>{
     const q=byId.get(id), status=data.approvals[p.id+'/'+id];
-    return q && q.id!==p.id && eligible(q,profile) && status==='Aprobată' && !needsPharmacist(q) ? [q] : [];
+    return q && !conditionOnlyProducts.some(item=>item.id===q.id) && q.id!==p.id && eligible(q,profile) && status==='Aprobată' && !needsPharmacist(q) ? [q] : [];
   });
 }
 function related(p) {
@@ -1012,6 +1157,7 @@ function product(p){
  }else{
    app.innerHTML+=box(tr('Rezultat așteptat:','Ожидаемый результат:','Expected result:'),benefit,'expected-result')+(r.comp.length?'<section class="box"><h2>'+tr('Compoziție','Состав','Ingredients')+(r.compBasis?' · '+esc(r.compBasis):'')+'</h2>'+r.comp.map(([i,d,e])=>'<div class="comp"><b>'+esc(i)+'</b><b>'+esc(d)+'</b><span>'+esc(e)+'</span></div>').join('')+'</section>':'')+'<div class="two">'+box(tr('Mod de administrare','Способ применения','Directions for use'),r.adm)+box(tr('Atenționări','Предупреждения','Warnings'),r.at,'warn')+'</div>';
  }
+ if(!flagged)app.innerHTML+=box(tr('Caracteristici pentru selecție','Характеристики для подбора','Selection criteria'),clinicalLabelText(p));
  if(sch.length)app.innerHTML+='<section class="sec"><h2>'+tr('Asocieri validate de farmacist','Сочетания, проверенные фармацевтом','Combinations reviewed by a pharmacist')+'</h2><div class="grid">'+sch.map(card).join('')+'</div></section>';
  app.innerHTML+='<p class="article-code"><small>'+tr('Articol','Артикул','Item')+' '+esc(p.id)+'</small></p>';
  if(same.length)app.innerHTML+='<section class="sec"><h2>'+tr('Din aceeași categorie','Из той же категории','In the same category')+'</h2><div class="grid">'+same.map(card).join('')+'</div></section>';
@@ -1045,7 +1191,7 @@ const allergyOptions=[
  ['other','Altă alergie','Другая аллергия','Other allergy']
 
 ];
-const blankQuiz=origin=>({step:'category',category:null,subcategory:null,answers:{},allergies:[],allergyDetails:'',otherAllergen:'',who:'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
+const blankQuiz=origin=>({step:'category',category:null,subcategory:null,answers:{},conditions:[],clinical:{},allergies:[],allergyDetails:'',otherAllergen:'',who:'adult',gender:null,unit:'years',age:null,reason:null,origin,finished:false,referred:false});
 const selectedAllergies=q=>allergyOptions.filter(([id])=>q.allergies.includes(id));
 function quizSubgroups(q,profile=state.profile){
  const goal=quizGoals.find(g=>g[0]===q.goal);
@@ -1062,7 +1208,7 @@ function quizSelectionRows(q){
  return [[tr('Categoria','Категория','Category'),q.goal?tr(...quizGoals.find(g=>g[0]===q.goal).slice(3,6)):'—'],[tr('Subcategoria','Подкатегория','Subcategory'),selected.length?subName(selected[0]):'—']];
 }
 function clearQuizAnswers(q,resetIdentity=false){
- q.answers={};q.allergies=[];q.allergyDetails='';q.otherAllergen='';q.reason=null;q.subcategory=null;
+ q.answers={};q.conditions=[];q.clinical={};q.allergies=[];q.allergyDetails='';q.otherAllergen='';q.reason=null;q.subcategory=null;
  state.profile=null;state.selected=null;state.expanded.clear();
  if(resetIdentity){q.who=q.category==='copii'?'kid':'adult';q.gender=null;q.age=null;q.unit='years';}
 }
@@ -1099,6 +1245,7 @@ function chooseQuizSubcategory(key){
  [...app.querySelectorAll('[data-quiz-subcategory]')].find(el=>el.dataset.quizSubcategory===key)?.focus({preventScroll:true});
 }
 function canContinueQuiz(q){
+ if(q.step==='chronic')return clinicalReady(q);
  if(q.step==='category')return Object.hasOwn(catBySlug,q.category);
  if(q.step==='subcategory')return quizSubgroups(q).has(q.subcategory);
  if(q.step==='who')return completeIdentity(q)
@@ -1148,9 +1295,10 @@ function quizView(){
  who:tr('Pentru cine este produsul?','Для кого подбираете товар?','Who is the product for?'),
  breastfeeding:tr('Alăptați?','Вы кормите грудью?','Are you breastfeeding?'),
  allergy:kid?tr('Copilul are vreo alergie?','У ребёнка есть аллергия?','Does the child have any allergies?'):tr('Aveți vreo alergie?','У вас есть аллергия?','Do you have any allergies?'),
- chronic:kid?tr('Copilul are boli cronice?','У ребёнка есть хронические заболевания?','Does the child have any chronic conditions?'):tr('Aveți boli cronice?','У вас есть хронические заболевания?','Do you have any chronic conditions?'),
+ chronic:kid?tr('Care dintre aceste situații se aplică copilului?','Что из перечисленного относится к ребёнку?','Which of these apply to the child?'):tr('Care dintre aceste situații ți se aplică?','Что из перечисленного относится к вам?','Which of these apply to you?'),
  supp:kid?tr('Copilul ia alte suplimente sau medicamente?','Ребёнок принимает добавки или лекарства?','Is the child taking any other supplements or medicines?'):tr('Luați alte suplimente sau medicamente?','Вы принимаете другие добавки или лекарства?','Are you taking any other supplements or medicines?')
  };
+ if(['lipids','thyroxine','anticoagulant'].some(k=>q.clinical[k]==='yes'))titles.supp=tr('Pe lângă tratamentul deja declarat, se iau și alte suplimente sau medicamente?','Помимо уже указанного лечения принимаются другие добавки или лекарства?','Apart from the treatment already reported, are any other supplements or medicines being taken?');
  const opt=(act,label,selected,hint='')=>'<button class="opt'+(selected?' on':'')+'" data-qa="'+act+'" aria-pressed="'+!!selected+'"'+(act==='allergy-yes'?' aria-expanded="'+(q.answers.allergy==='yes')+'" aria-controls="allergy-details"':'')+'><b>'+label+'</b>'+(hint?'<span>'+hint+'</span>':'')+'</button>';
  let controls='';
  if(q.step==='category'){
@@ -1171,6 +1319,8 @@ function quizView(){
    if(q.who==='adult'&&q.gender==='F')controls+='<section class="qbox" id="breastfeeding-panel">'+('<h2>'+titles.breastfeeding+'</h2>')+'<div class="opts">'+opt('breastfeeding-yes',tr('Da','Да','Yes'),q.answers.breastfeeding==='yes')+opt('breastfeeding-no',tr('Nu','Нет','No'),q.answers.breastfeeding==='no')+'</div></section>';
    if(kid||q.gender)controls+='<section class="qbox" id="profile-allergy"><h2>'+titles.allergy+'</h2><div class="opts">'+opt('allergy-yes',tr('Da','Да','Yes'),q.answers.allergy==='yes')+opt('allergy-no',tr('Nu','Нет','No'),q.answers.allergy==='no')+'</div>'+allergyPanel(q)+'</section>';
    controls='<div class="profile-form">'+controls+'</div>';
+ }else if(q.step==='chronic'){
+   controls=conditionView(q);
  }else{
    controls='<div class="opts">'+opt('yes',tr('Da','Да','Yes'),q.answers[q.step]==='yes',tr('Vă îndrumăm la farmacist','Обратитесь к фармацевту','We’ll direct you to a pharmacist'))+opt('no',tr('Nu','Нет','No'),q.answers[q.step]==='no',q.step==='supp'?tr('Vedeți produsele','Посмотреть товары','See products'):tr('Mergem mai departe','Дальше','Go to the next question'))+'</div>';
 
@@ -1181,18 +1331,29 @@ function quizView(){
 function pharmacistView(q){
  const kind={...(q.who==='adult'&&q.gender==='F'?{breastfeeding:tr('Alăptare','Грудное вскармливание','Breastfeeding')} : {}),allergy:tr('Alergii','Аллергия','Allergies'),chronic:tr('Boli cronice','Хронические заболевания','Chronic conditions'),supp:tr('Alte suplimente sau medicamente','Другие добавки или лекарства','Other supplements or medicines')};
  const rows=[...(q.category?quizSelectionRows(q):[]),[tr('Pentru cine','Для кого','Who the product is for'),profileText(q)],...Object.entries(kind).map(([key,label])=>[label,q.answers[key]==='yes'?tr('Da','Да','Yes'):q.answers[key]==='no'?tr('Nu','Нет','No'):'—'])];
+ if(q.reason==='chronic'&&clinicalStop(q)){
+   const selected=q.conditions.map(id=>esc(tr(...conditionLabels[id]))).join(', ');
+   const urgent=urgentUrinary(q)?'<p role="alert">'+tr(...medicalAssessment)+'</p>':'';
+   app.innerHTML='<section class="q"><h1>'+tr(...unavailableClinical)+'</h1>'+urgent+'<p>'+selected+'</p><p>'+showExpertScreen()+'.</p><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button><a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a></div></section>';
+   return;
+ }
  app.innerHTML='<section class="q"><h1>'+tr('Vă rugăm să discutați cu farmacistul','Пожалуйста, обратитесь к фармацевту','Please speak to a pharmacist')+'</h1><p class="farmtxt">'+(q.noEligible?tr('Nu au rămas produse pentru selecția făcută.','Для выбранных ответов не осталось товаров.','No products remain for these selections.')+' ':'')+(needsAllergyReview(q)?tr('Recomandările automate sunt suspendate până când expertul verifică alergenul.','Автоматический подбор приостановлен до проверки аллергена специалистом.','Automated recommendations are paused until the pharmacist checks the allergen.')+' ':'')+showExpertScreen()+'.'+'</p><section class="box sum">'+rows.map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+allergySummary(q)+'</section><div class="btnwrap"><button class="btn" data-qa="back">'+tr('Modific răspunsul','Изменить ответ','Change my answer')+'</button>'+(needsAllergyReview(q)?'<a class="btn pri" data-exit href="#acasa">'+tr('Încheie sesiunea','Завершить сеанс','End session')+'</a>':'<button class="btn pri" data-browse-all>'+browseAllLabel()+'</button>')+'</div></section>';
 }
 function resultsView(q){
  bar('none');
- const list=selectedQuizProducts(q),selection=quizSelectionRows(q);
+ const sections=additionalSections(q);
+ const addOnIds=new Set(sections.flatMap(section=>section.products.map(p=>p.id)));
+ const primary=selectedQuizProducts(q),selection=quizSelectionRows(q);
+ const list=primary.filter(p=>!addOnIds.has(p.id));
+ const total=list.length+addOnIds.size;
  const compare=p=>{
    const r=record(p),checked=!data.reviewVariant.includes(p.id);
    const ingredients=checked?(r.comp||[]).map(row=>row.slice(0,2).filter(Boolean).join(' ')).join(', '):'';
    return '<article class="box">'+card(p)+'<p><strong>'+esc(money(p))+'</strong></p><p>'+esc(ingredients)+'</p><button class="btn pri" data-plan-product="'+esc(p.id)+'">'+tr('Pregătește planul cu farmacistul','Составить план с фармацевтом','Prepare plan with pharmacist')+'</button></article>';
  };
  const content=list.length?'<div class="grid">'+list.slice(0,3).map(compare).join('')+'</div>'+(list.length>3?'<details><summary>'+tr('Alte opțiuni eligibile','Другие подходящие варианты','Other eligible options')+'</summary><div class="grid">'+list.slice(3).map(compare).join('')+'</div></details>':''):'<div class="empty"><h2>'+tr('Niciun produs pentru profilul ales','Нет товаров для выбранного профиля','No products for the selected profile')+'</h2><p>'+tr('În această subcategorie nu sunt produse disponibile pentru profilul ales. Poți schimba subcategoria sau discuta cu expertul.','В этой подкатегории нет товаров для выбранного профиля. Выберите другую подкатегорию или обратитесь к эксперту.','This subcategory has no products for the selected profile. Choose another subcategory or speak to the expert.')+'</p></div>';
- app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для','Products for')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(list.length)+'</span></div><div class="btnwrap"><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button class="btn" data-browse-all>'+browseAllLabel()+'</button></div></section><section class="sec"><div class="ref-group"><button class="btn" data-qa="subcategory">'+tr('Schimbă subcategoria','Изменить подкатегорию','Change subcategory')+'</button><button class="btn" data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><span>'+esc(selection[0][1])+'</span></div><h2>'+esc(selection[1][1])+'</h2>'+(q.answers.allergy==='yes'?'<p class="hint">'+tr('Lista ține cont de alergenii selectați și de informațiile disponibile în fișe. Confirmați compoziția de pe ambalaj cu expertul.','Список учитывает выбранные аллергены и сведения из карточек. Проверьте состав на упаковке со специалистом.','This list uses your selected allergens and the available product information. Check the package ingredients with the pharmacist.')+'</p>':'')+content+'</section>';
+ const supplementary=sections.map(({label,products:items})=>'<section class="sec clinical-results"><h2>'+esc(label)+'</h2><p class="hint">'+tr('Opțiuni de discutat cu farmacistul. Verificați eticheta și tratamentul înainte de utilizare.','Варианты для обсуждения с фармацевтом. Перед применением проверьте состав и совместимость с лечением.','Options to discuss with the pharmacist. Check the label and current treatment before use.')+'</p><div class="grid">'+items.map(compare).join('')+'</div></section>').join('');
+ app.innerHTML='<section class="res"><div><span>'+tr('Produse pentru','Товары для','Products for')+'</span><h1>'+esc(profileText(q))+'</h1><span>'+quantity(total)+'</span></div><div class="btnwrap"><button class="btn" data-qa="restart">'+tr('Modifică răspunsurile','Изменить ответы','Edit answers')+'</button><button class="btn" data-browse-all>'+browseAllLabel()+'</button></div></section><section class="sec"><div class="ref-group"><button class="btn" data-qa="subcategory" '+(quizSubgroups(q).size?'':'hidden')+'>'+tr('Schimbă subcategoria','Изменить подкатегорию','Change subcategory')+'</button><button class="btn" data-qa="category">'+tr('Schimbă categoria','Изменить категорию','Change category')+'</button><span>'+esc(selection[0][1])+'</span></div>'+(q.subcategory?'<h2>'+esc(selection[1][1])+'</h2>':'')+(q.answers.allergy==='yes'?'<p class="hint">'+tr('Lista ține cont de alergenii selectați și de informațiile disponibile în fișe. Confirmați compoziția de pe ambalaj cu expertul.','Список учитывает выбранные аллергены и сведения из карточек. Проверьте состав на упаковке со специалистом.','This list uses your selected allergens and the available product information. Check the package ingredients with the pharmacist.')+'</p>':'')+(list.length||!sections.length?content:'')+'</section>'+supplementary;
 }
 function showCoursePlan(q,p){
  const r=record(p), title=tr('Planul tău BINE+','Ваш план BINE+','Your BINE+ plan');
@@ -1202,7 +1363,7 @@ function showCoursePlan(q,p){
  form.onsubmit=e=>{e.preventDefault();const body=[title,nameOf(p),form.elements.directions.value,form.elements.days.value+' '+tr('zile','дн.','days'),money(p),cost.textContent].filter(Boolean).join('\n');const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Plan-BINE+.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  app.querySelector('#course-back').onclick=()=>resultsView(q);
 }
-app.addEventListener('click',event=>{const b=event.target.closest('[data-plan-product]'),q=state.quiz;if(!b||q?.step!=='results')return;const p=selectedQuizProducts(q).find(p=>String(p.id)===b.dataset.planProduct);if(p)showCoursePlan(q,p);});
+app.addEventListener('click',event=>{const b=event.target.closest('[data-plan-product]'),q=state.quiz;if(!b||q?.step!=='results')return;const p=[...selectedQuizProducts(q),...additionalSections(q).flatMap(section=>section.products)].find(p=>String(p.id)===b.dataset.planProduct);if(p)showCoursePlan(q,p);});
 function advance(action){
  const q=state.quiz;if(!q)return;
  if(q.step==='who'&&['allergy-yes','allergy-no','breastfeeding-yes','breastfeeding-no'].includes(action)){
@@ -1237,15 +1398,19 @@ function advance(action){
  }
  else if(action==='next'&&canContinueQuiz(q)){
    q.noEligible=false;
-   if(q.answers[q.step]==='yes'||(q.step==='who'&&(needsAllergyReview(q)||q.answers.breastfeeding==='yes'))){
-     q.reason=q.step;q.step='pharm';state.profile=null;
+   if((q.step==='supp'&&q.answers.supp==='yes')||(q.step==='chronic'&&clinicalStop(q))||(q.step==='who'&&(needsAllergyReview(q)||q.answers.breastfeeding==='yes'))){
+     q.reason=q.step;q.step='pharm';state.profile=q.reason==='chronic'?questionnaireProfile(q):null;
      if(!q.referred){tick('referrals');q.referred=true;}tick('pages','farmacist');
    }else{
      const steps=quizSteps(q),i=steps.indexOf(q.step);
+     if(q.step==='chronic')q.answers.chronic=q.conditions.includes('none')?'no':'yes';
      if(q.step==='category')tick('pages',q.category);
      if(q.step==='supp'){state.profile=questionnaireProfile(q);if(!q.finished){tick('finished');q.finished=true;}}
      q.step=steps[i+1]||'results';
-     if(q.step==='subcategory'&&!quizSubgroups(q).size){q.noEligible=true;q.reason='supp';q.step='pharm';}
+     if(q.step==='subcategory'&&!quizSubgroups(q).size){
+       if(additionalSections(q).length){q.subcategory=null;q.step='results';}
+       else{q.noEligible=true;q.reason='supp';q.step='pharm';}
+     }
    }
    if(q.step==='results'){
      state.profile=questionnaireProfile(q);
@@ -1358,6 +1523,11 @@ for(const event of ['pointerdown','focusin']){
  document.addEventListener(event,e=>{if(langMenu.open && !langMenu.contains(e.target))closeLanguageMenu();});
 }
 document.addEventListener('change',e=>{
+ if(e.target.hasAttribute('data-condition')&&state.quiz?.step==='chronic'){
+   const id=e.target.dataset.condition;
+   updateCondition(state.quiz,id,e.target.checked);quizView();
+   app.querySelector('[data-condition="'+id+'"]').focus({preventScroll:true});return;
+ }
  if(e.target.hasAttribute('data-allergy')){chooseAllergy(e.target.dataset.allergy,e.target.checked);return;}
  if(e.target.id==='age' && state.quiz?.step==='who'){
    const q=state.quiz,age=e.target.value===''?null:Number(e.target.value);
@@ -1386,6 +1556,17 @@ document.addEventListener('click',e=>{
    startQuiz(origin);nav('chestionar');return;
  }
  if(el.hasAttribute('data-back')){goBack();return;}
+ if(el.hasAttribute('data-clinical')&&state.quiz?.step==='chronic'){
+   const q=state.quiz, key=el.dataset.clinical, value=el.dataset.value;
+   const question=clinicalQuestions(q).find(row=>row[1]===key);
+   if(!question||!(question[3]||['yes','no']).includes(value))return;
+   if(q.clinical[key]!==value){
+     q.clinical[key]=value;
+     if(key==='symptoms'){delete q.clinical.fever;delete q.clinical.prevention;}
+     clearAfterConditions(q);
+   }
+   quizView();app.querySelector('[data-clinical="'+key+'"][data-value="'+value+'"]').focus({preventScroll:true});return;
+ }
  if(el.hasAttribute('data-qa')){advance(el.dataset.qa);return;}
  if(el.hasAttribute('data-quiz-category')){chooseQuizCategory(el.dataset.quizCategory);return;}
  if(el.hasAttribute('data-quiz-subcategory')){chooseQuizSubcategory(el.dataset.quizSubcategory);return;}
