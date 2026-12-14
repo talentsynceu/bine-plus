@@ -23,19 +23,10 @@ def check_navigation(page):
 
 
 def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
-    hero = page.locator('.hero[data-start]')
-    expect(hero).to_have_css("color", "rgb(255, 255, 255)")
-    expect(hero.locator(".go")).to_have_css("background-color", "rgb(255, 255, 255)")
-    hero.click()
+    page.locator(f'.featured [data-goal="{goal}"]').click()
+    expect(page.locator(".quiz-step")).to_have_text("Pasul 1 din 2")
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
     check_navigation(page)
-    goal_button = page.locator(f'[data-quiz-category="{goal}"]')
-    goal_button.click()
-    selected_fill = goal_button.evaluate("el => getComputedStyle(el).backgroundColor")
-    for button in page.locator('[data-qa="next"]').all():
-        expect(button).to_have_css("background-color", selected_fill)
-        expect(button).to_have_css("color", "rgb(16, 41, 30)")
-    next_step(page)
     page.locator(f'[data-qa="{gender}"]').click()
     page.locator('[data-adult-band="18–50"]').click()
     if gender == "F":
@@ -49,6 +40,7 @@ def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
     if allergy:
         page.locator(f'[data-allergy="{allergy}"]').check()
     next_step(page)
+    expect(page.locator(".quiz-step")).to_have_text("Pasul 2 din 2")
 
 
 def select_condition(page, condition):
@@ -161,10 +153,10 @@ def test_recommendations(page):
     page.go_forward()
     expect(page.locator(".plan-product")).to_be_visible()
     page.locator('.plan-page [data-browse-all]').click()
-    expect(page.get_by_role("dialog")).to_be_visible()
-    page.keyboard.press("Escape")
+    expect(page.locator(".cards-home")).to_be_visible()
+    expect(page.locator('main a[href="#categorie-copii"],main a[href="#categorie-femei"]')).to_have_count(0)
+    page.go_back()
     expect(page.locator(".plan-product")).to_be_visible()
-    expect(page.get_by_role("dialog")).to_have_count(0)
     page.go_back()
     page.go_back()
     select_condition(page, "kidney")
@@ -175,12 +167,9 @@ def test_recommendations(page):
 
 
 def test_refresh_and_product_links(page):
-    page.locator(".hero[data-start]").click()
-    category = page.locator('[data-quiz-category="somn"]')
-    category.click()
+    page.locator('.featured [data-goal="somn"]').click()
     page.reload()
-    expect(category).to_have_attribute("aria-pressed", "true")
-    next_step(page)
+    expect(page.locator(".quiz-context")).to_contain_text("Somn mai bun")
     page.locator('[data-qa="M"]').click()
     page.locator('[data-adult-band="51–70"]').click()
     page.reload()
@@ -205,10 +194,10 @@ def test_refresh_and_product_links(page):
     link = f"#produs-{item}"
     expect(page.locator(".plan-product a")).to_have_attribute("href", link)
     expect(page.locator(".plan-card .plan-source")).to_have_attribute("href", link)
-    shared_url = page.url.split("#")[0].split("?")[0] + link
     for selector in ("#plan-viber", "#plan-email"):
-        assert shared_url in unquote(page.locator(selector).get_attribute("href"))
-    assert shared_url in page.locator(".plan-print-sheet").text_content()
+        text = unquote(page.locator(selector).get_attribute("href"))
+        assert item in text and link not in text
+    assert item in page.locator(".plan-print-sheet").text_content()
     page.locator(".plan-card .plan-source").click()
     page.reload()
     expect(page.locator(".pinfo h1")).to_have_text(title)
@@ -250,22 +239,21 @@ def test_urgent_and_allergy(page):
 def test_direct_expert_and_steps(page):
     item = "105760"
     url = page.url.split("#")[0]
-    page.goto("about:blank")
-    page.goto(url + "#tejghea-" + item)
-    expect(page.locator(".ref-number")).to_have_text(item)
-    expect(page.locator("main [data-exit]")).to_have_count(0)
-    page.locator("main [data-back]").click()
-    expect(page.locator(".pinfo h1")).to_contain_text("Triple Defense")
-    page.locator("#brand").click()
+    for route in ("tejghea-" + item, "produs-" + item, "categorie-imunitate",
+                  "categorii", "cautare", "plan", "chestionar"):
+        page.goto("about:blank")
+        page.goto(url + "#" + route)
+        expect(page.locator(".featured .category-card")).to_have_count(15)
+        expect(page.locator(".pinfo, .ref-number, .pc, .plan-product, .cards-home")).to_have_count(0)
     start_adult(page, "somn", "M")
     check_navigation(page)
     page.locator("main [data-back]").click()
     expect(page.locator('[data-adult-band="18–50"]')).to_have_attribute("aria-pressed", "true")
     check_navigation(page)
     page.locator("main [data-back]").click()
-    expect(page.locator('[data-quiz-category="somn"]')).to_have_attribute("aria-pressed", "true")
-    page.locator("main [data-back]").click()
-    expect(page.locator(".hero[data-start]")).to_be_visible()
+    expect(page.locator(".hero .go")).to_be_visible()
+    page.go_forward()
+    expect(page.locator(".featured .category-card")).to_have_count(15)
 
 
 def test_special_search(page):
@@ -286,13 +274,15 @@ def test_special_search(page):
     expect(page.locator("main .empty")).to_be_visible()
     expect(page.locator('main a[href="#produs-107502"]')).to_have_count(0)
     page.clock.fast_forward(301_000)
-    expect(page.locator(".hero[data-start]")).to_be_visible()
+    expect(page.locator(".hero .go")).to_be_visible()
     expect(page.locator("#q")).to_have_value("")
 
 
 def test_landing(page):
-    expect(page.locator(".featured .category-card")).to_have_count(4)
-    expect(page.locator(".bar")).to_be_hidden()
+    cards = page.locator(".featured .category-card")
+    expect(cards).to_have_count(15)
+    expect(page.locator('.bar, .home-shelf, .pc, a[href^="#produs-"], a[href^="#categorie-"]')).to_have_count(0)
+    expect(page.locator("#browseAll")).to_be_hidden()
     assert page.locator(".featured .category-photo").evaluate_all(
         "async images => { await Promise.all(images.map(i => i.decode())); return images.every(i => i.naturalWidth > 0) }"
     )
@@ -301,33 +291,37 @@ def test_landing(page):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         box = page.locator(".featured").bounding_box()
         if width >= 1024:
-            assert box["y"] + box["height"] <= height
+            assert box["y"] + box["height"] <= height, box
         for goal in ("somn", "energie"):
-            expect(page.locator(f'[data-goal="{goal}"]')).to_be_in_viewport()
-
+            expect(page.locator(f'.quick-goals [data-goal="{goal}"]')).to_be_in_viewport()
+    page.locator(".hero .go").click()
+    expect(page.locator(".featured h2")).to_be_focused()
+    page.locator("#q").fill("articulatii")
+    expect(page.locator(".featured .category-card:visible")).to_have_text(["Articulații și oase"])
+    page.locator("#q").fill("105760")
+    expect(page.locator(".featured .category-card:visible, .pc")).to_have_count(0)
+    page.locator(".empty [data-show-goals]").click()
+    expect(page.locator(".featured .category-card:visible")).to_have_count(15)
     for goal, name in [("somn", "Somn mai bun"), ("energie", "Energie și tonus")]:
-        page.locator(f'[data-goal="{goal}"]').click()
+        page.locator(f'.quick-goals [data-goal="{goal}"]').click()
         expect(page.locator(".quiz-context")).to_contain_text(name)
         expect(page.locator('[data-qa="M"]')).to_be_visible()
         page.reload()
         expect(page.locator(".quiz-context")).to_contain_text(name)
         page.locator("main [data-back]").click()
-        expect(page.locator(f'[data-quiz-category="{goal}"]')).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".hero .go")).to_be_visible()
+    for i, title in enumerate(cards.all_inner_texts()):
+        cards.nth(i).click()
+        expect(page.locator(".quiz-context")).to_contain_text(title.strip())
+        expect(page.locator(".quiz-step")).to_have_text("Pasul 1 din 2")
+        expect(page.locator(".pc, .plan-product, .pinfo")).to_have_count(0)
         page.locator("main [data-exit]").click()
-    page.locator('.featured a[href="#categorii"]').click()
-    expect(page.locator(".cards-home .category-card")).to_have_count(10)
-    page.reload()
-    page.locator('.cards-home a[href="#categorie-femei"]').click()
-    expect(page.locator("main h1")).to_contain_text("Pentru femei")
-    page.locator("main [data-back]").click()
-    expect(page.locator(".cards-home .category-card")).to_have_count(10)
-    page.locator("main [data-back]").click()
-    expect(page.locator(".hero .go")).to_be_visible()
+        expect(cards).to_have_count(15)
 
 
 def test_catalogue_appearance(page):
     white = "rgb(255, 255, 255)"
-    expect(page.locator(".sechead .btn.soft").first).to_have_css("color", white)
+    expect(page.locator(".hero .go")).to_have_css("background-color", white)
     language = page.locator("#switchLang")
     language.hover()
     expect(language).to_have_css("background-color", "rgb(46, 165, 175)")
@@ -344,10 +338,8 @@ def test_catalogue_appearance(page):
     expect(card.locator(".category-caption")).to_have_css("color", white)
     expect(card.locator(".category-arrow")).to_have_css("color", white)
     card.click()
-    start = page.locator(".bar [data-start]")
-    expect(start).to_have_css("background-color", "rgb(206, 240, 216)")
-    start.click()
-    expect(page.locator('[data-quiz-category="somn"]')).to_be_visible()
+    expect(page.locator(".quiz-context")).to_contain_text("Energie și tonus")
+    check_navigation(page)
 
 
 def main():
