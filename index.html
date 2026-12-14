@@ -341,7 +341,9 @@ footer[hidden] {display:none}
 .condition-card small{font-size:15px;line-height:1.3;font-weight:700;color:var(--actd)}
 .condition-card input{position:absolute;top:14px;right:13px;width:20px;height:20px;margin:0;accent-color:var(--actd)}
 .condition-card:has(input:focus-visible){outline:3px solid var(--actd);outline-offset:2px}
-.condition-panel{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding:10px;border-radius:16px;background:var(--brand-tint)}
+.condition-panel{grid-column:1/-1;display:grid;gap:10px;padding:10px;border-radius:16px;background:var(--brand-tint)}
+.condition-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.condition-card .pending-answer{color:#814000;background:#fff3dd;border-radius:8px;padding:4px 8px}
 .condition-panel .allergy-choice,.condition-none{background:white;border-width:1px;line-height:1.35}
 .condition-none{justify-content:center;min-height:56px;font-size:18px}
 @media(max-width:700px){
@@ -349,7 +351,8 @@ footer[hidden] {display:none}
  .condition-card{padding:12px 6px;min-height:108px}
  .condition-card small{font-size:14px}
  .condition-card input{top:10px;right:9px}
- .condition-panel{grid-auto-flow:row;padding:8px;gap:8px}
+ .condition-panel{padding:8px;gap:8px}
+ .condition-options{grid-auto-flow:row;gap:8px}
  .condition-panel .allergy-choice{min-height:52px;padding:10px}
 }
 .profile-form .profile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -367,10 +370,25 @@ footer[hidden] {display:none}
 .q:has(.profile-form) .qnav .next{width:auto;min-width:min(150px,45%);margin:0}
 .q:has(.profile-form) .qnav .btn{margin:0}
 .q h1[tabindex="-1"]:focus{outline:none}
-.clinical-question{min-width:0}
-.profile-form .clinical-question{min-width:0;padding:clamp(16px,2vw,24px);gap:12px}
-.clinical-question .clinical-prompt{margin:0;font-size:clamp(1.02rem,1.5vw,1.2rem);font-weight:700;line-height:1.4;overflow-wrap:anywhere}
-.clinical-question .chips{margin:0;justify-content:flex-start}
+.clinical-question{display:grid;gap:12px;padding:16px;background:white;border:1px solid var(--line);border-radius:12px;scroll-margin-bottom:clamp(28px,12vh,110px)}
+.clinical-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.clinical-prompt{margin:0;font-size:clamp(1.05rem,1.5vw,1.2rem);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.clinical-heading small{font-size:15px;font-weight:700;color:var(--brand-ink)}
+.clinical-answers{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.clinical-answer{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;min-height:58px;border:2px solid var(--brand);border-radius:12px;background:#fff;color:var(--brand-ink);cursor:pointer;font-weight:800;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.clinical-answer::before{content:"";flex:none;width:16px;height:16px;border:2px solid currentColor;border-radius:50%}
+.clinical-answer[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--act)}
+.clinical-answer[aria-pressed="true"]::before{background:var(--actd);box-shadow:inset 0 0 0 3px #fff;border-color:var(--actd)}
+@media(max-width:860px){
+ .clinical-answers:has(:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .clinical-question{padding:12px;gap:10px}
+ .clinical-answers{gap:8px}
+ .clinical-answer{min-height:54px;padding:8px;gap:7px;font-size:17px}
+ .clinical-answers:has(:nth-child(3)){grid-auto-flow:row;grid-template-columns:1fr}
+ .clinical-answers:has(:nth-child(3)) .clinical-answer{justify-content:flex-start;text-align:left;padding-inline:12px}
+}
 .q .referral-notice,.q .referral-title,.rec-copy .pharmacist-label,.rec-section .pharmacist-label{color:var(--referral-red)}
 .q .referral-notice{margin:0;font-weight:650;line-height:1.45}
 .q .farmtxt .referral-notice{display:block;margin-bottom:.45em}
@@ -755,20 +773,36 @@ function conditionChoice(q,id) {
   return '<label class="'+style+(checked?' on':'')+'"><input type="checkbox" data-condition="'+id+'"'+(checked?' checked':'')+'>'
     +(other?'<span class="condition-icon" aria-hidden="true">➕</span><b>'+label+'</b>':'<span>'+label+'</span>')+'</label>';
 }
+function clinicalQuestionView(q,[,key,label,choices=['yes','no']]) {
+  const prompt=choices.includes(q.clinical[key])?'':'<small>'+tr('Alege un răspuns','Выберите ответ','Select an answer')+'</small>';
+  const answers=choices.map(value=>'<button type="button" class="clinical-answer" data-clinical="'+key+'" data-value="'+value+'" aria-pressed="'+(q.clinical[key]===value)+'">'+esc(tr(...clinicalChoices[value]))+'</button>').join('');
+  return '<div class="clinical-question" role="group" aria-labelledby="followup-'+key+'">'
+    +'<div class="clinical-heading"><h2 class="clinical-prompt" id="followup-'+key+'">'+esc(tr(...label))+'</h2>'+prompt+'</div>'
+    +'<div class="clinical-answers">'+answers+'</div></div>';
+}
 function conditionView(q) {
+  const questions=clinicalQuestions(q);
   const cards=conditionGroups.map(([id,icon,label,items])=>{
     const open=q.openGroup===id;
     const selected=items.filter(key=>q.conditions.includes(key));
+    const followups=questions.filter(([condition])=>items.includes(condition));
+    const pending=!open&&followups.some(([,key,,choices])=>!(choices||['yes','no']).includes(q.clinical[key]));
+    const reminder=pending?'<small class="pending-answer">'+tr('Răspuns necesar','Нужен ответ','Answer required')+'</small>':'';
     const summary=open?'':selected.map(key=>'<small>✓ '+esc(tr(...conditionLabels[key]))+'</small>').join('');
     return '<button class="goal-card condition-card'+(selected.length?' on':'')+'" id="group-'+id+'" data-condition-group="'+id+'" aria-expanded="'+open+'" aria-controls="conditions-'+id+'">'
-      +'<span class="condition-icon" aria-hidden="true">'+icon+'</span><b>'+esc(tr(...label))+'</b>'+summary+'</button>'
+      +'<span class="condition-icon" aria-hidden="true">'+icon+'</span><b>'+esc(tr(...label))+'</b>'+summary+reminder+'</button>'
       +'<div class="condition-panel" role="group" aria-labelledby="group-'+id+'" id="conditions-'+id+'"'+(open?'':' hidden')+'>'
-      +items.map(key=>conditionChoice(q,key)).join('')+'</div>';
+      +'<div class="condition-options">'+items.map(key=>conditionChoice(q,key)).join('')+'</div>'
+      +followups.map(question=>clinicalQuestionView(q,question)).join('')+'</div>';
   }).join('');
-  const questions=clinicalQuestions(q).map(([,key,label,choices])=>'<div class="qbox clinical-question" role="group" aria-labelledby="followup-'+key+'"><h2 class="clinical-prompt" id="followup-'+key+'">'+esc(tr(...label))+'</h2><div class="chips">'+(choices||['yes','no']).map(value=>'<button class="chip" data-clinical="'+key+'" data-value="'+value+'" aria-pressed="'+(q.clinical[key]===value)+'">'+tr(...clinicalChoices[value])+'</button>').join('')+'</div></div>').join('');
   const hint=tr('Deschide o categorie și bifează ce se aplică. Poți alege din mai multe categorii.','Откройте категорию и отметьте подходящие варианты. Можно выбирать из нескольких категорий.','Open a category and select what applies. You can choose from several categories.');
-  return '<div class="profile-form"><p class="hint">'+hint+'</p><div class="condition-grid">'+cards+conditionChoice(q,'other')+'</div>'+conditionChoice(q,'none')
-    +questions+(q.clinical.symptoms==='yes'&&!urgentUrinary(q)?'<p class="referral-notice">'+tr('Pentru simptomele urinare actuale, solicitați evaluare medicală.','При имеющихся мочевых симптомах обратитесь к врачу.','Seek medical assessment for current urinary symptoms.')+'</p>':'')+(clinicalStop(q)?'<p class="referral-notice" role="status">'+tr(...(urgentUrinary(q)?medicalAssessment:unavailableClinical))+'</p>':'')+'</div>';
+  return '<div class="profile-form"><p class="hint">'+hint+'</p><div class="condition-grid">'+cards+conditionChoice(q,'other')+'</div>'
+    +(q.clinical.symptoms==='yes'&&!urgentUrinary(q)?'<p class="referral-notice">'+tr('Pentru simptomele urinare actuale, solicitați evaluare medicală.','При имеющихся мочевых симптомах обратитесь к врачу.','Seek medical assessment for current urinary symptoms.')+'</p>':'')+(clinicalStop(q)?'<p class="referral-notice" role="status">'+tr(...(urgentUrinary(q)?medicalAssessment:unavailableClinical))+'</p>':'')
+    +conditionChoice(q,'none')+'</div>';
+}
+function revealFollowup(){
+  const next=app.querySelector('.condition-panel:not([hidden]) .clinical-question:not(:has([aria-pressed="true"]))');
+  if(next)next.scrollIntoView({block:'nearest'});
 }
 function updateCondition(q,id,checked) {
   if(!Object.hasOwn(conditionLabels,id))return;
@@ -2303,7 +2337,8 @@ document.addEventListener('change',e=>{
  if(e.target.hasAttribute('data-condition')&&state.quiz?.step==='chronic'){
    const id=e.target.dataset.condition;
    updateCondition(state.quiz,id,e.target.checked);quizView();
-   app.querySelector('[data-condition="'+id+'"]').focus({preventScroll:true});return;
+   app.querySelector('[data-condition="'+id+'"]').focus({preventScroll:true});
+   revealFollowup();return;
  }
  if(e.target.hasAttribute('data-allergy')){chooseAllergy(e.target.dataset.allergy,e.target.checked);return;}
  if(e.target.id==='age' && state.quiz?.step==='who'){
@@ -2341,7 +2376,10 @@ document.addEventListener('click',e=>{
    const group=document.getElementById('group-'+id);
    group.focus({preventScroll:true});
    group.scrollIntoView({block:'nearest'});
-   if(q.openGroup)document.getElementById('conditions-'+id).scrollIntoView({block:'nearest'});
+   if(q.openGroup){
+     document.getElementById('conditions-'+id).querySelector('.condition-options').scrollIntoView({block:'nearest'});
+     revealFollowup();
+   }
    return;
  }
  if(el.hasAttribute('data-clinical')&&state.quiz?.step==='chronic'){
@@ -2353,7 +2391,10 @@ document.addEventListener('click',e=>{
      if(key==='symptoms'){delete q.clinical.fever;delete q.clinical.prevention;}
      clearAfterConditions(q);
    }
-   quizView();app.querySelector('[data-clinical="'+key+'"][data-value="'+value+'"]').focus({preventScroll:true});return;
+   quizView();app.querySelector('[data-clinical="'+key+'"][data-value="'+value+'"]').focus({preventScroll:true});
+   if(key==='fever'&&urgentUrinary(q))app.querySelector('.referral-notice[role="status"]')?.scrollIntoView({block:'nearest'});
+   else revealFollowup();
+   return;
  }
  if(el.hasAttribute('data-qa')){advance(el.dataset.qa);return;}
  if(el.hasAttribute('data-quiz-category')){chooseQuizCategory(el.dataset.quizCategory);return;}
