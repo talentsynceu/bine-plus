@@ -92,6 +92,38 @@ def test_health_groups(page):
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
 
 
+def test_inline_questions(page):
+    start_adult(page, "somn", "M")
+    page.set_viewport_size({"width": 375, "height": 667})
+    select_condition(page, "urinary")
+    panel = page.locator("#conditions-renal")
+    question = panel.locator(".clinical-question").first
+    expect(question).to_contain_text("Există simptome urinare în prezent?")
+    answers = question.get_by_role("button")
+    expect(answers).to_have_text(["Da", "Nu"])
+    for button in answers.all():
+        expect(button).to_be_in_viewport(ratio=1)
+        assert button.bounding_box()["height"] >= 48
+    assert question.bounding_box()["y"] < page.locator(".condition-none").bounding_box()["y"]
+    answers.last.click()
+    expect(answers.last).to_have_attribute("aria-pressed", "true")
+    expect(answers.last).to_have_css("background-color", "rgb(206, 240, 216)")
+    prevention = panel.locator('[data-clinical="prevention"][data-value="no"]')
+    expect(prevention).to_be_in_viewport(ratio=1)
+    page.locator("#group-cardio").click()
+    expect(page.locator("#group-renal .pending-answer")).to_be_visible()
+    expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+    page.locator("#group-renal").click()
+    prevention.click()
+    expect(page.locator('[data-qa="next"]').first).to_be_enabled()
+    answers.first.click()
+    expect(prevention).to_have_count(0)
+    expect(panel.locator('[data-clinical="fever"]').first).to_be_in_viewport(ratio=1)
+    expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+    page.locator('[data-condition="urinary"]').uncheck()
+    expect(panel.locator(".clinical-question")).to_have_count(0)
+
+
 def test_recommendations(page):
     start_adult(page, "digestie", "M")
     for condition in ("diabetes", "joints"):
@@ -293,7 +325,7 @@ def main():
     url = "https://bine.test/"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
-        for scenario in (test_catalogue_appearance, test_health_groups, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
+        for scenario in (test_catalogue_appearance, test_health_groups, test_inline_questions, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
