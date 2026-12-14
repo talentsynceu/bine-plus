@@ -17,7 +17,7 @@ NOW = int(datetime.now(timezone.utc).timestamp() * 1000)
 
 def fixture(id, **values):
     row = dict(id=id, day=TODAY, branch='F43', start=NOW-100000,
-        lastActive=NOW-20000, pages={'imunitate':1}, products={'101594':1},
+        lastActive=NOW-20000, pages={'imunitate':1}, products={'105760':1},
         queries={'alte căutări':1}, starts=1, finished=1, referrals=0,
         handoffs=1, firstMs=10000)
     row.update(values)
@@ -71,7 +71,7 @@ def run(engine='chromium'):
         check(packet['m']==[2,2,1,1,0,2,2,2,2,30],'sum only this branch; preserve weighted timing')
         check(set(packet)=={'v','branch','device','day','m','p','c','active','token','receipt'},'allowed aggregate fields only')
         check('PRIVATE' not in json.dumps(packet) and 'queries' not in packet,'no medical notes or search phrases')
-        check(packet['p']=={'101594':2} and packet['c']=={'imunitate':2},'product and category counters')
+        check(packet['p']=={'105760':2} and packet['c']=={'imunitate':2},'product and category counters')
         check(page.evaluate("dateKey(new Date('2026-12-08T22:30:00Z'))")=='2026-12-09','Chișinău day boundary, independent of browser time zone')
         device=packet['device']
         await_count=len(posts)
@@ -85,14 +85,14 @@ def run(engine='chromium'):
         check(page.evaluate('statsConnection.device')==device,'keep the same device across reloads')
         page.wait_for_timeout(1700)
         mode['accepted']=False
-        page.evaluate("(()=>{const r=JSON.parse(localStorage.getItem('bineplus.visit.v2.qa-1'));r.products['101594']++;localStorage.setItem('bineplus.visit.v2.qa-1',JSON.stringify(r));})()")
+        page.evaluate("(()=>{const r=JSON.parse(localStorage.getItem('bineplus.visit.v2.qa-1'));r.products['105760']++;localStorage.setItem('bineplus.visit.v2.qa-1',JSON.stringify(r));})()")
         old_ack=page.evaluate("localStorage.getItem(ACK_KEY)")
         page.evaluate('syncStatistics(false)')
         check(page.evaluate('statsSyncState')=='waiting','unconfirmed opaque POST must stay pending')
         check(page.evaluate('localStorage.getItem(ACK_KEY)')==old_ack,'never acknowledge an unconfirmed send')
         mode['accepted']=True
         page.evaluate('syncStatistics(false)')
-        check(page.evaluate('statsSyncState')=='sent' and posts[-1]['p']['101594']==3,'retry pending data successfully')
+        check(page.evaluate('statsSyncState')=='sent' and posts[-1]['p']['105760']==3,'retry pending data successfully')
         context.set_offline(True)
         before=len(posts)
         page.evaluate('syncStatistics(true)')
@@ -114,9 +114,9 @@ def run(engine='chromium'):
                 check(box['x']>=0 and box['x']+box['width']<=width+1,f'sync panel fits {width}/{lang}')
         page.evaluate("state.lang='ro';nav('acasa')")
         page.locator('a[href="#categorie-imunitate"]').first.click()
-        page.locator('a[href="#produs-101594"]').first.click()
+        page.locator('a[href="#produs-105760"]').first.click()
         page.evaluate('syncStatistics(false)')
-        check(posts[-1]['p']['101594']==4 and posts[-1]['c']['imunitate']==3,'real category and product UI clicks are counted')
+        check(posts[-1]['p']['105760']==4 and posts[-1]['c']['imunitate']==3,'real category and product UI clicks are counted')
         check(not errors,'no JavaScript page errors: '+repr(errors))
         browser.close()
     print(json.dumps({'browser':engine,'assertions':checks,'network':'mock collector only'}))

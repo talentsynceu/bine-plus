@@ -290,6 +290,41 @@ def test_special_search(page):
     expect(page.locator("#q")).to_have_value("")
 
 
+def test_landing(page):
+    expect(page.locator(".featured .category-card")).to_have_count(4)
+    expect(page.locator(".bar")).to_be_hidden()
+    assert page.locator(".featured .category-photo").evaluate_all(
+        "async images => { await Promise.all(images.map(i => i.decode())); return images.every(i => i.naturalWidth > 0) }"
+    )
+    for width, height in [(1366, 1024), (1024, 768), (390, 844), (320, 568)]:
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        box = page.locator(".featured").bounding_box()
+        if width >= 1024:
+            assert box["y"] + box["height"] <= height
+        for goal in ("somn", "energie"):
+            expect(page.locator(f'[data-goal="{goal}"]')).to_be_in_viewport()
+
+    for goal, name in [("somn", "Somn mai bun"), ("energie", "Energie și tonus")]:
+        page.locator(f'[data-goal="{goal}"]').click()
+        expect(page.locator(".quiz-context")).to_contain_text(name)
+        expect(page.locator('[data-qa="M"]')).to_be_visible()
+        page.reload()
+        expect(page.locator(".quiz-context")).to_contain_text(name)
+        page.locator("main [data-back]").click()
+        expect(page.locator(f'[data-quiz-category="{goal}"]')).to_have_attribute("aria-pressed", "true")
+        page.locator("main [data-exit]").click()
+    page.locator('.featured a[href="#categorii"]').click()
+    expect(page.locator(".cards-home .category-card")).to_have_count(10)
+    page.reload()
+    page.locator('.cards-home a[href="#categorie-femei"]').click()
+    expect(page.locator("main h1")).to_contain_text("Pentru femei")
+    page.locator("main [data-back]").click()
+    expect(page.locator(".cards-home .category-card")).to_have_count(10)
+    page.locator("main [data-back]").click()
+    expect(page.locator(".hero .go")).to_be_visible()
+
+
 def test_catalogue_appearance(page):
     white = "rgb(255, 255, 255)"
     expect(page.locator(".sechead .btn.soft").first).to_have_css("color", white)
@@ -325,7 +360,7 @@ def main():
     url = "https://bine.test/"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
-        for scenario in (test_catalogue_appearance, test_health_groups, test_inline_questions, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
+        for scenario in (test_landing, test_catalogue_appearance, test_health_groups, test_inline_questions, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
