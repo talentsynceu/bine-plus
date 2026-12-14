@@ -281,20 +281,23 @@ def test_special_search(page):
 def test_landing(page):
     cards = page.locator(".featured .category-card")
     expect(cards).to_have_count(15)
+    expect(page.locator(".welcome [data-goal], .hero small")).to_have_count(0)
+    expect(page.locator(".welcome button")).to_have_count(1)
+    expect(page.locator(".featured-head")).to_have_css("text-align", "center")
     expect(page.locator('.bar, .home-shelf, .pc, a[href^="#produs-"], a[href^="#categorie-"]')).to_have_count(0)
     expect(page.locator("#browseAll")).to_be_hidden()
     assert page.locator(".featured .category-photo").evaluate_all(
         "async images => { await Promise.all(images.map(i => i.decode())); return images.every(i => i.naturalWidth > 0) }"
     )
-    for width, height in [(1366, 1024), (1024, 768), (390, 844), (320, 568)]:
+    for width, height in [(1366, 1024), (1366, 768), (1024, 768), (390, 844), (320, 568)]:
         page.set_viewport_size({"width": width, "height": height})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         rows = cards.evaluate_all("cards => cards.map(card => card.offsetTop)")
-        assert len(set(rows)) == 5 and all(rows.count(y) == 3 for y in set(rows)), rows
+        assert [rows.count(y) for y in sorted(set(rows))] == [2] * 7 + [1], rows
+        last = cards.last.bounding_box()
+        assert abs(last["x"] + last["width"] / 2 - page.evaluate("document.documentElement.clientWidth") / 2) < 1, last
         if width >= 1024:
             expect(cards.first).to_be_in_viewport(ratio=1)
-        for goal in ("somn", "energie"):
-            expect(page.locator(f'.quick-goals [data-goal="{goal}"]')).to_be_in_viewport()
     page.locator(".hero .go").click()
     expect(page.locator(".featured h2")).to_be_focused()
     page.locator("#q").fill("articulatii")
@@ -304,7 +307,7 @@ def test_landing(page):
     page.locator(".empty [data-show-goals]").click()
     expect(page.locator(".featured .category-card:visible")).to_have_count(15)
     for goal, name in [("somn", "Somn mai bun"), ("energie", "Energie și tonus")]:
-        page.locator(f'.quick-goals [data-goal="{goal}"]').click()
+        page.locator(f'.featured [data-goal="{goal}"]').click()
         expect(page.locator(".quiz-context")).to_contain_text(name)
         expect(page.locator('[data-qa="M"]')).to_be_visible()
         page.reload()
