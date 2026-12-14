@@ -289,9 +289,10 @@ def test_landing(page):
     for width, height in [(1366, 1024), (1024, 768), (390, 844), (320, 568)]:
         page.set_viewport_size({"width": width, "height": height})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        box = page.locator(".featured").bounding_box()
+        rows = cards.evaluate_all("cards => cards.map(card => card.offsetTop)")
+        assert len(set(rows)) == 5 and all(rows.count(y) == 3 for y in set(rows)), rows
         if width >= 1024:
-            assert box["y"] + box["height"] <= height, box
+            expect(cards.first).to_be_in_viewport(ratio=1)
         for goal in ("somn", "energie"):
             expect(page.locator(f'.quick-goals [data-goal="{goal}"]')).to_be_in_viewport()
     page.locator(".hero .go").click()
