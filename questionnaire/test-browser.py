@@ -17,8 +17,9 @@ def check_navigation(page):
     expect(back).to_have_count(1)
     expect(exit_link).to_have_count(1)
     page.mouse.move(0, 0)
-    expect(back).to_have_css("background-color", "rgb(206, 240, 216)")
-    expect(exit_link).to_have_css("background-color", "rgb(180, 35, 50)")
+    profile = page.locator(".profile-screen").count()
+    expect(back).to_have_css("background-color", "rgb(225, 247, 234)" if profile else "rgb(206, 240, 216)")
+    expect(exit_link).to_have_css("background-color", "rgb(255, 243, 242)" if profile else "rgb(180, 35, 50)")
     assert back.bounding_box()["y"] < exit_link.bounding_box()["y"]
 
 
@@ -27,7 +28,11 @@ def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
     expect(page.locator(".quiz-step")).to_have_text("Pasul 1 din 2")
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
     check_navigation(page)
-    page.locator(f'[data-qa="{gender}"]').click()
+    expect(page.locator(".profile-content h1")).to_have_text("Pentru cine e produsul?")
+    if goal in ("ciclu", "prostata"):
+        expect(page.locator(".profile-fixed")).to_have_text("Femeie" if gender == "F" else "Bărbat")
+    else:
+        page.locator(f'[data-qa="{gender}"]').click()
     page.locator('[data-adult-band="18–50"]').click()
     if gender == "F":
         choices = page.locator("#pregnancy-panel button")
@@ -271,8 +276,8 @@ def test_special_search(page):
     expect(page.locator('input[value="107502"]')).to_be_checked()
     page.locator('[data-exit]').first.click()
     page.locator("#q").fill("107502")
-    expect(page.locator("main .empty")).to_be_visible()
-    expect(page.locator('main a[href="#produs-107502"]')).to_have_count(0)
+    expect(page.locator('main a[href="#produs-107502"]')).to_be_visible()
+    expect(page.locator('.plan-product, input[name="recommendation"]')).to_have_count(0)
     page.clock.fast_forward(301_000)
     expect(page.locator(".hero .go")).to_be_visible()
     expect(page.locator("#q")).to_have_value("")
@@ -304,7 +309,18 @@ def test_landing(page):
     expect(page.locator(".featured .category-card:visible")).to_have_text(["Articulații și oase"])
     page.locator("#q").fill("105760")
     expect(page.locator(".featured .category-card:visible, .pc")).to_have_count(0)
-    page.locator(".empty [data-show-goals]").click()
+    page.locator('.lookup-row[href="#produs-105760"]').click()
+    page.reload()
+    expect(page.locator(".pinfo h1")).to_have_text("Wellvalens Triple Defense efervescent")
+    expect(page.locator('main a[href^="#produs-"], .plan-product, input[name="recommendation"]')).to_have_count(0)
+    page.locator('main [data-back]').click()
+    expect(page.locator("#q")).to_have_value("105760")
+    page.locator("#q").fill("melatonina")
+    for code in ("107120", "103583"):
+        expect(page.locator(f'.lookup-row[href="#produs-{code}"]')).to_be_visible()
+    page.locator("#q").fill("Nutreov Optinuit")
+    expect(page.locator('.lookup-row[href="#produs-101184"]')).to_be_visible()
+    page.locator("#q").fill("")
     expect(page.locator(".featured .category-card:visible")).to_have_count(15)
     for goal, name in [("somn", "Somn mai bun"), ("energie", "Energie și tonus")]:
         page.locator(f'.featured [data-goal="{goal}"]').click()
@@ -321,6 +337,30 @@ def test_landing(page):
         expect(page.locator(".pc, .plan-product, .pinfo")).to_have_count(0)
         page.locator("main [data-exit]").click()
         expect(cards).to_have_count(15)
+
+
+def test_profile_lookup(page):
+    page.locator('[data-goal="articulatii"]').click()
+    page.locator('[data-qa="F"]').click()
+    page.locator('[data-adult-band="18–50"]').click()
+    page.locator('[data-qa="pregnancy-no"]').click()
+    page.locator("#q").fill("Nr. articol 105760")
+    page.locator("#q").press("Enter")
+    expect(page.locator(".pinfo h1")).to_have_text("Wellvalens Triple Defense efervescent")
+    page.reload()
+    page.locator('main [data-back]').click()
+    expect(page.locator("#q")).to_have_value("Nr. articol 105760")
+    page.locator('main [data-back]').click()
+    for selector in ('[data-qa="F"]', '[data-adult-band="18–50"]', '[data-qa="pregnancy-no"]'):
+        expect(page.locator(selector)).to_have_attribute("aria-pressed", "true")
+    page.locator('[data-qa="kid"]').click()
+    expect(page.locator('#pregnancy-panel')).to_have_count(0)
+    page.locator('[data-unit="months"]').click()
+    page.locator('#age').select_option("6")
+    expect(page.locator('[data-qa="allergy-no"]')).to_be_visible()
+    page.reload()
+    expect(page.locator('#age')).to_have_value("6")
+    expect(page.locator('[data-unit="months"]')).to_have_attribute("aria-pressed", "true")
 
 
 def test_catalogue_appearance(page):
@@ -356,7 +396,7 @@ def main():
     url = "https://bine.test/"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
-        for scenario in (test_landing, test_catalogue_appearance, test_health_groups, test_inline_questions, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
+        for scenario in (test_landing, test_profile_lookup, test_catalogue_appearance, test_health_groups, test_inline_questions, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
