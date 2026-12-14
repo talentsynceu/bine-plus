@@ -65,9 +65,9 @@ test('gender-specific objectives and completion of the female profile', () => {
 test('chronic and allergy exclusions outrank additional recommendations', () => {
   for (const lang of ['ro', 'ru', 'en']) {
     app.state.lang = lang;
-    const combined = { conditions: ['diabetes', 'vision'] };
+    const combined = { conditions: ['diabetes', 'joints'] };
     const { ids } = run('digestie', combined);
-    for (const id of ['109468', '107117', '104775']) assert.ok(ids.has(id), id);
+    assert.ok(ids.has('109468'));
     for (const id of ['104291', '104581', '104356']) assert.ok(!ids.has(id), id);
     assert.ok(!run('digestie', { ...combined, answers: { allergy: 'yes' }, allergies: ['propolis'] }).ids.has('109468'));
     const sleep = run('somn', { answers: { allergy: 'yes' }, allergies: ['soy'] });
@@ -85,8 +85,21 @@ test('chronic and allergy exclusions outrank additional recommendations', () => 
   }
 });
 
+test('retired glasses answers cannot trigger recommendations or count as a health answer', () => {
+  const retired = run('somn', { conditions: ['vision'] });
+  assert.equal(retired.quiz.step, 'chronic');
+  assert.equal(retired.quiz.conditions.length, 0);
+  const mixed = run('digestie', { conditions: ['vision', 'diabetes'] });
+  assert.ok(mixed.ids.has('109468'));
+  const eyes = run('vedere');
+  for (const id of ['107117', '104775', '109848', '109439', '109438']) {
+    assert.ok(!mixed.ids.has(id), id);
+    assert.ok(eyes.ids.has(id), id);
+  }
+});
+
 test('referral paths, consult-only products and product directions', () => {
-  for (const reason of ['kidney', 'heart', 'liver']) assert.equal(run('digestie', { conditions: [reason, 'vision'] }).quiz.step, 'pharm');
+  for (const reason of ['kidney', 'heart', 'liver']) assert.equal(run('digestie', { conditions: [reason, 'diabetes'] }).quiz.step, 'pharm');
   assert.equal(run('ciclu', { gender: 'F', answers: { pregnancy: 'yes' } }).quiz.step, 'pharm');
   // A restored answer from the old three-choice question must be answered again.
   assert.equal(run('ciclu', { gender: 'F', answers: { pregnancy: 'unsure' } }).quiz.step, 'who');

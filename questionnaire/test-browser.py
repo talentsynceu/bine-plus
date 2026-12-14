@@ -51,17 +51,59 @@ def start_adult(page, goal, gender, allergy=None, pregnancy="no"):
     next_step(page)
 
 
+def select_condition(page, condition):
+    choice = page.locator(f'[data-condition="{condition}"]')
+    if not choice.is_visible():
+        panel = page.locator(".condition-panel").filter(has=choice).get_attribute("id")
+        page.locator(f'[aria-controls="{panel}"]').click()
+    choice.check()
+
+
+def test_health_groups(page):
+    start_adult(page, "somn", "M")
+    groups = page.locator("[data-condition-group]")
+    expect(groups).to_have_count(5)
+    expect(page.locator('[data-condition="vision"]')).to_have_count(0)
+    expect(page.locator('[data-condition]:visible')).to_have_count(2)
+    expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+    for group in groups.all():
+        group.click()
+        expect(page.locator(".condition-panel:visible")).to_have_count(1)
+        assert page.locator(".condition-panel:visible input").count() in (2, 3)
+    expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+    select_condition(page, "pressure")
+    expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+    page.locator('[data-clinical="sodium"][data-value="no"]').click()
+    select_condition(page, "diabetes")
+    page.reload()
+    expect(page.locator('#group-cardio')).to_contain_text("Hipertensiune arterială")
+    expect(page.locator('#group-metabolic')).to_have_attribute("aria-expanded", "true")
+    expect(page.locator('[data-condition="diabetes"]')).to_be_checked()
+    expect(page.locator('[data-clinical="sodium"][aria-pressed="true"]')).to_have_count(1)
+    select_condition(page, "none")
+    expect(page.locator(".condition-panel:visible, .clinical-question, .condition-card.on")).to_have_count(0)
+    expect(page.locator('[data-condition]:checked')).to_have_count(1)
+    expect(page.locator('[data-qa="next"]').first).to_be_enabled()
+    select_condition(page, "other")
+    expect(page.locator('[data-condition="none"]')).not_to_be_checked()
+    expect(page.locator('.referral-notice')).to_be_visible()
+    page.locator('[data-condition="other"]').uncheck()
+    select_condition(page, "pressure")
+    expect(page.locator('[data-qa="next"]').first).to_be_disabled()
+
+
 def test_recommendations(page):
     start_adult(page, "digestie", "M")
-    for condition in ("diabetes", "vision", "joints"):
-        page.locator(f'[data-condition="{condition}"]').check()
+    for condition in ("diabetes", "joints"):
+        select_condition(page, condition)
     next_step(page)
     products = page.locator('input[name="recommendation"]')
     ids = set(products.evaluate_all("(radios) => radios.map(radio => radio.value)"))
-    assert {"109468", "107117", "104775"} <= ids
+    assert "109468" in ids
+    assert ids.isdisjoint({"107117", "104775", "109848", "109439", "109438"})
     assert "104291" not in ids
     expect(page.locator('[data-qa="next"]').first).to_be_disabled()
-    selected = page.locator('input[value="107117"]')
+    selected = page.locator('input[value="109468"]')
     selected.check()
     next_step(page)
     expect(page.locator(".plan-product")).to_be_visible()
@@ -93,7 +135,7 @@ def test_recommendations(page):
     expect(page.get_by_role("dialog")).to_have_count(0)
     page.go_back()
     page.go_back()
-    page.locator('[data-condition="kidney"]').check()
+    select_condition(page, "kidney")
     next_step(page)
     expect(page.locator('input[name="recommendation"]')).to_have_count(0)
     outcomes = page.evaluate("() => metricsFor(readVisits())")
@@ -157,7 +199,7 @@ def test_refresh_and_product_links(page):
 
 def test_urgent_and_allergy(page):
     start_adult(page, "ciclu", "F", pregnancy="yes")
-    page.locator('[data-condition="urinary"]').check()
+    select_condition(page, "urinary")
     for key in ("symptoms", "fever"):
         page.locator(f'[data-clinical="{key}"][data-value="yes"]').click()
     next_step(page)
@@ -196,7 +238,7 @@ def test_direct_expert_and_steps(page):
 
 def test_special_search(page):
     start_adult(page, "somn", "M")
-    page.locator('[data-condition="joints"]').check()
+    select_condition(page, "joints")
     next_step(page)
     page.locator('input[value="107502"]').check()
     next_step(page)
@@ -251,7 +293,7 @@ def main():
     url = "https://bine.test/"
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch(executable_path=args.executable)
-        for scenario in (test_catalogue_appearance, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
+        for scenario in (test_catalogue_appearance, test_health_groups, test_recommendations, test_refresh_and_product_links, test_urgent_and_allergy, test_special_search, test_direct_expert_and_steps):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
